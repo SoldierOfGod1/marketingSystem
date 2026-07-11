@@ -1,68 +1,50 @@
 import type { ReactNode } from "react";
-import type { ProviderMode } from "../lib/api";
 
-export function ModePill({ mode }: { mode: ProviderMode | string }) {
-  const live = mode === "live";
-  return (
-    <span className={`pill ${live ? "pill-live" : "pill-mock"}`}>
-      <span className={`dot ${live ? "dot-live" : "dot-mock"}`} />
-      {live ? "Live" : "Mock"}
-    </span>
-  );
-}
-
-export function Section({
+export function Card({
   title,
-  subtitle,
-  icon,
-  action,
+  right,
   children,
+  className = "",
+  pad = 22,
 }: {
-  title: string;
-  subtitle?: string;
-  icon?: ReactNode;
-  action?: ReactNode;
+  title?: string;
+  right?: ReactNode;
   children: ReactNode;
+  className?: string;
+  pad?: number;
 }) {
   return (
-    <section className="card">
-      <div className="between card-pad" style={{ borderBottom: "1px solid var(--border)" }}>
-        <div className="row" style={{ gap: 12 }}>
-          {icon && (
-            <span
-              aria-hidden
-              className="row"
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: 9,
-                justifyContent: "center",
-                background: "var(--surface-3)",
-                color: "var(--accent)",
-              }}
-            >
-              {icon}
-            </span>
+    <section className={`card ${className}`} style={{ padding: pad }}>
+      {(title || right) && (
+        <div className="between" style={{ marginBottom: 16 }}>
+          {title && (
+            <h3 className="card-title">
+              <span className="title-dot" />
+              {title}
+            </h3>
           )}
-          <div>
-            <h3 style={{ fontSize: 15 }}>{title}</h3>
-            {subtitle && <div className="dim" style={{ fontSize: 12.5 }}>{subtitle}</div>}
-          </div>
+          {right}
         </div>
-        {action}
-      </div>
-      <div className="card-pad">{children}</div>
+      )}
+      {children}
     </section>
   );
 }
 
-export function Empty({ label }: { label: string }) {
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <div className="section-label">{children}</div>;
+}
+
+export function Badge({ label, cls }: { label: string; cls: string }) {
+  return <span className={`badge ${cls}`}>{label}</span>;
+}
+
+export function Empty({ icon, title, message }: { icon?: string; title: string; message?: string }) {
   return (
-    <div
-      className="dim"
-      style={{ padding: "26px 8px", textAlign: "center", fontSize: 13.5 }}
-    >
-      {label}
+    <div style={{ textAlign: "center", padding: "44px 20px" }}>
+      {icon && <div style={{ fontSize: 30, marginBottom: 8, opacity: 0.7 }} aria-hidden>{icon}</div>}
+      <div style={{ fontWeight: 700, fontSize: 14 }}>{title}</div>
+      {message && <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{message}</div>}
     </div>
   );
 }
@@ -77,11 +59,16 @@ export function Delta({ delta }: { delta?: number }) {
   if (delta === undefined || delta === 0) return null;
   const up = delta > 0;
   return (
-    <span
-      className="tnum"
-      style={{ fontSize: 12.5, fontWeight: 650, color: up ? "var(--live)" : "var(--danger)" }}
-    >
+    <span className="mono tnum" style={{ fontSize: 12.5, fontWeight: 700, color: up ? "var(--green)" : "var(--red)" }}>
       {up ? "▲" : "▼"} {Math.abs(delta * 100).toFixed(0)}%
     </span>
   );
+}
+
+export function Skeleton({ h = 60, w = "100%" }: { h?: number; w?: number | string }) {
+  return <div className="skeleton" style={{ height: h, width: w }} />;
+}
+
+export function SkeletonCard({ h = 120 }: { h?: number }) {
+  return <div className="card" style={{ padding: 20 }}><Skeleton h={h} /></div>;
 }

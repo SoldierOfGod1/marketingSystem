@@ -52,6 +52,16 @@ export interface OwnerReport {
 
 export interface Agent { key: string; name: string; role: string; layer: string; systemPrompt: string; }
 
+export interface Contact {
+  id: string; name: string; email: string | null; phone: string | null;
+  stage: "lead" | "prospect" | "customer" | "churned"; source: string;
+  tags: string[]; createdAt: string; updatedAt: string;
+}
+export interface Review {
+  id: string; author: string; rating: number; text: string;
+  platform: string; respondedAt: string | null; createdAt: string;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(path, { cache: "no-store" });
   if (!res.ok) throw new Error(`${path} → ${res.status}`);
@@ -65,6 +75,8 @@ export const api = {
   tasks: () => get<{ tasks: Task[]; stats: Record<string, number> }>("/api/tasks"),
   events: () => get<{ events: EventRow[] }>("/api/events"),
   agents: () => get<{ agents: Agent[] }>("/api/agents"),
+  contacts: () => get<{ contacts: Contact[] }>("/api/contacts"),
+  reviews: () => get<{ reviews: Review[] }>("/api/reviews"),
 
   async action(type: string, payload: Record<string, unknown>): Promise<{ ok: boolean; task?: Task }> {
     const res = await fetch("/api/actions", {

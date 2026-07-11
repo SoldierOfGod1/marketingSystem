@@ -59,7 +59,7 @@ export function ActionComposer({ onDone }: { onDone: () => void }) {
         {busy ? "Running…" : "Run action"}
       </button>
       {flash && (
-        <div aria-live="polite" style={{ fontSize: 13, textAlign: "center", color: flash.includes("✓") ? "var(--live)" : "var(--danger)" }}>
+        <div aria-live="polite" style={{ fontSize: 13, textAlign: "center", color: flash.includes("✓") ? "var(--green)" : "var(--red)" }}>
           {flash}
         </div>
       )}
