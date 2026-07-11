@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.next/
+out/
+build/
+*.log
+.env
+.env.local
+server/data.json
+.DS_Store
+.turbo/
+coverage/

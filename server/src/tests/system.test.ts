@@ -1,0 +1,75 @@
+/**
+ * Smoke tests: providers mock-fallback, queue retry, orchestrator wiring.
+ * These run with zero credentials (everything in mock mode).
+ */
+import { describe, it, expect, beforeAll } from "vitest";
+import { providers, allProviders, providerStatuses } from "../providers/index.js";
+import { TaskQueue } from "../core/queue/taskQueue.js";
+import { VectorStore } from "../core/memory/vectorStore.js";
+import { registerHandlers, drainNow } from "../core/orchestrator.js";
+import { queue } from "../core/queue/taskQueue.js";
+
+describe("providers", () => {
+  it("registers all 15 boxes from the diagram", () => {
+    expect(allProviders().length).toBe(15);
+  });
+
+  it("every external provider falls back to mock without keys", () => {
+    const statuses = providerStatuses();
+    // CRM is internal (always live); the rest should be mock in a clean env.
+    const external = statuses.filter((s) => s.key !== "crm");
+    expect(external.every((s) => s.mode === "mock")).toBe(true);
+  });
+
+  it("meta.publish returns ok in mock mode with an externalId", async () => {
+    const r = await providers.meta.publish({ message: "hello" });
+    expect(r.ok).toBe(true);
+    expect(r.mode).toBe("mock");
+    expect(r.externalId).toMatch(/^fb_mock_/);
+  });
+
+  it("ai writer produces a draft body", async () => {
+    const r = await providers.aiWriter.write({ topic: "Grand opening", channel: "wordpress" });
+    expect(r.ok).toBe(true);
+    expect(r.data?.body.length).toBeGreaterThan(10);
+  });
+});
+
+describe("task queue", () => {
+  it("retries then dead-letters a failing task", async () => {
+    const q = new TaskQueue();
+    let calls = 0;
+    q.register("send-sms", async () => {
+      calls++;
+      throw new Error("boom");
+    });
+    const t = q.enqueue("send-sms", { to: "x", body: "y" }, { maxAttempts: 2 });
+    await q.drain(); // attempt 1 → failed (backoff in future)
+    // force runAfter into the past and drain again for attempt 2
+    const task = q.get(t.id)!;
+    task.runAfter = new Date(0).toISOString();
+    await q.drain();
+    expect(q.get(t.id)!.status).toBe("dead");
+    expect(calls).toBe(2);
+  });
+});
+
+describe("vector memory", () => {
+  it("ranks a relevant record above an irrelevant one", async () => {
+    const m = new VectorStore();
+    await m.add("insight", "instagram reels drove the most engagement this week");
+    await m.add("insight", "quarterly tax filing deadline reminder");
+    const hits = await m.search("which social channel performed best", 2);
+    expect(hits[0]?.text).toContain("instagram");
+  });
+});
+
+describe("orchestrator", () => {
+  beforeAll(() => registerHandlers());
+  it("drains a publish-social task to success", async () => {
+    queue.enqueue("publish-social", { channel: "meta", message: "launch day" });
+    await drainNow();
+    const succeeded = queue.list({ status: "succeeded" });
+    expect(succeeded.length).toBeGreaterThan(0);
+  });
+});
