@@ -14,7 +14,7 @@ export const viewport: Viewport = {
 };
 
 // Set the theme before first paint to avoid a flash of the wrong theme.
-const themeInit = `(function(){try{var t=localStorage.getItem('ms-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
+const themeInit = `(function(){try{var t=localStorage.getItem('ms-theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

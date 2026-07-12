@@ -2,85 +2,100 @@
 import { useState, type ReactNode } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 import {
-  IconOrbit, IconGrid, IconCpu, IconUsers, IconStar, IconInbox, IconDoc,
-  IconSearch, IconRefresh,
+  IconOrbit, IconGrid, IconShare, IconPin, IconMegaphone, IconUsers, IconPen,
+  IconInbox, IconDoc, IconStar, IconSearch, IconBell, IconClock, IconSidebar, IconRefresh,
 } from "./icons";
 
-const NAV = [
-  { id: "overview", label: "Overview", icon: <IconGrid /> },
-  { id: "stack", label: "Tech Stack", icon: <IconCpu /> },
-  { id: "crm", label: "CRM Contacts", icon: <IconUsers /> },
-  { id: "reviews", label: "Reviews", icon: <IconStar /> },
-  { id: "activity", label: "Activity", icon: <IconInbox /> },
-  { id: "reports", label: "Owner Report", icon: <IconDoc /> },
+const FAVORITES = [
+  { id: "overview", label: "Overview" },
+  { id: "stack", label: "Tech Stack" },
+];
+
+const DASHBOARDS = [
+  { id: "overview", label: "Overview", icon: <IconGrid width={16} height={16} /> },
+  { id: "social", label: "Social", icon: <IconShare width={16} height={16} /> },
+  { id: "seo", label: "Local SEO", icon: <IconPin width={16} height={16} /> },
+  { id: "ads", label: "Ads", icon: <IconMegaphone width={16} height={16} /> },
+];
+
+const PAGES = [
+  { id: "crm", label: "CRM Contacts", icon: <IconUsers width={16} height={16} /> },
+  { id: "content", label: "Content", icon: <IconPen width={16} height={16} /> },
+  { id: "activity", label: "Operations", icon: <IconInbox width={16} height={16} /> },
+  { id: "reports", label: "Reports", icon: <IconDoc width={16} height={16} /> },
 ];
 
 export function Shell({
-  live, total, onRefresh, refreshing, onThemeChange, children,
+  live, total, onRefresh, refreshing, onThemeChange, rail, children,
 }: {
   live: number; total: number;
   onRefresh: () => void; refreshing: boolean;
   onThemeChange: (t: string) => void;
-  children: ReactNode;
+  rail: ReactNode; children: ReactNode;
 }) {
   const [active, setActive] = useState("overview");
+  const [favTab, setFavTab] = useState<"fav" | "recent">("fav");
+
+  const Item = (i: { id: string; label: string; icon?: ReactNode }) => (
+    <a href={`#${i.id}`} className={`nav-item ${active === i.id ? "active" : ""}`} onClick={() => setActive(i.id)}>
+      {i.icon ?? <span className="dot" style={{ background: "var(--muted)", opacity: .5 }} />}
+      {i.label}
+    </a>
+  );
+
   return (
-    <div className="shell">
+    <div className="app">
       <aside className="sidebar">
-        <div className="row" style={{ gap: 11, padding: "4px 10px 16px" }}>
-          <span aria-hidden style={{ display: "grid", placeItems: "center", width: 36, height: 36, borderRadius: 10, background: "rgba(74,158,255,.14)", color: "var(--c2)" }}>
-            <IconOrbit width={21} height={21} />
+        <div className="row" style={{ gap: 10, padding: "6px 8px 14px" }}>
+          <span aria-hidden style={{ display: "grid", placeItems: "center", width: 30, height: 30, borderRadius: 9, background: "var(--accent-soft)", color: "var(--accent)" }}>
+            <IconOrbit width={18} height={18} />
           </span>
-          <div style={{ lineHeight: 1.15 }}>
-            <div style={{ fontWeight: 800, fontSize: 14.5 }}>Marketing System</div>
-            <div className="muted mono" style={{ fontSize: 10.5, letterSpacing: ".08em" }}>COMMAND CENTER</div>
-          </div>
+          <span style={{ fontWeight: 700, fontSize: 14 }}>Marketing System</span>
         </div>
-        <nav style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          {NAV.map((n) => (
-            <a
-              key={n.id}
-              href={`#${n.id}`}
-              className={`nav-item ${active === n.id ? "active" : ""}`}
-              onClick={() => setActive(n.id)}
-            >
-              {n.icon}
-              {n.label}
-            </a>
-          ))}
-        </nav>
-        <div style={{ marginTop: "auto", padding: "10px", fontSize: 11 }} className="muted">
-          <div className="row" style={{ gap: 7 }}>
-            <span className="live-dot" /> Orchestrator online
-          </div>
+
+        <div className="row" style={{ gap: 14, padding: "2px 10px 4px" }}>
+          <button onClick={() => setFavTab("fav")} style={{ fontSize: 12.5, fontWeight: 500, color: favTab === "fav" ? "var(--text-2)" : "var(--muted)" }}>Favorites</button>
+          <button onClick={() => setFavTab("recent")} style={{ fontSize: 12.5, fontWeight: 500, color: favTab === "recent" ? "var(--text-2)" : "var(--muted)" }}>Recently</button>
+        </div>
+        <div style={{ padding: "2px 0 4px" }}>{FAVORITES.map((f) => <Item key={f.id} {...f} />)}</div>
+
+        <div className="nav-group-label">Dashboards</div>
+        {DASHBOARDS.map((d) => <Item key={d.id} {...d} />)}
+
+        <div className="nav-group-label">Pages</div>
+        {PAGES.map((p) => <Item key={p.id} {...p} />)}
+
+        <div className="row" style={{ gap: 8, marginTop: 18, padding: "10px", fontSize: 11.5 }}>
+          <span className="live-dot" /> <span className="muted">Orchestrator online</span>
         </div>
       </aside>
 
-      <div className="main">
+      <div className="center">
         <header className="topbar">
           <div className="row" style={{ gap: 12 }}>
-            <span className="mobile-only" aria-hidden style={{ color: "var(--c2)" }}><IconOrbit /></span>
-            <div>
-              <h1 style={{ fontSize: 19, letterSpacing: "-0.02em" }}>Command Center</h1>
-              <div className="muted" style={{ fontSize: 12 }}>Always-on orchestration · a team of Claude AI</div>
+            <button className="btn icon-btn" aria-label="Toggle sidebar"><IconSidebar width={17} height={17} /></button>
+            <button className="btn icon-btn" aria-label="Favorite"><IconStar width={17} height={17} /></button>
+            <div className="row muted" style={{ gap: 6, fontSize: 13 }}>
+              <span>Dashboards</span><span style={{ opacity: .5 }}>/</span>
+              <span style={{ color: "var(--text)", fontWeight: 500 }}>Overview</span>
             </div>
           </div>
-          <div className="row" style={{ gap: 10 }}>
-            <div className="row no-print" style={{ gap: 7, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 999, padding: "0 12px", height: 38, minWidth: 180 }}>
+          <div className="row" style={{ gap: 8 }}>
+            <div className="row" style={{ gap: 7, background: "var(--panel)", border: "1px solid var(--border-2)", borderRadius: 10, padding: "0 12px", height: 34, minWidth: 190 }}>
               <IconSearch width={15} height={15} style={{ color: "var(--muted)", flex: "none" }} />
-              <input aria-label="Search" placeholder="Search…" style={{ border: "none", background: "transparent", padding: 0, height: 36 }} />
+              <input aria-label="Search" placeholder="Search" style={{ border: "none", background: "transparent", padding: 0, height: 32 }} />
+              <kbd className="muted" style={{ fontSize: 11 }}>/</kbd>
             </div>
-            <span className="badge b-green" title="Live vs mock integrations">
-              <span className="live-dot" style={{ width: 7, height: 7 }} /> {live}/{total} live
-            </span>
-            <button className="btn no-print" onClick={onRefresh} disabled={refreshing} aria-label="Refresh">
-              <IconRefresh width={16} height={16} className={refreshing ? "spin" : ""} />
-            </button>
             <ThemeToggle onChange={onThemeChange} />
+            <button className="btn icon-btn" onClick={onRefresh} disabled={refreshing} aria-label="Refresh"><IconRefresh width={16} height={16} className={refreshing ? "spin" : ""} /></button>
+            <button className="btn icon-btn" aria-label="Notifications"><IconBell width={16} height={16} /></button>
+            <span className="badge b-live" title="Live vs mock integrations"><span className="live-dot" /> {live}/{total}</span>
           </div>
         </header>
         <main className="content">{children}</main>
       </div>
+
+      <aside className="rail">{rail}</aside>
     </div>
   );
 }

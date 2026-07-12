@@ -32,6 +32,8 @@ export interface Analytics {
   kpis: Kpi[];
   funnel: { stage: string; count: number }[];
   channels: { key: string; name: string; layer: string; mode: string; metric: number }[];
+  timeseries: { label: string; contacts: number; activity: number; cumulative: number }[];
+  bySource: { source: string; count: number }[];
   taskStats: Record<string, number>;
   memorySize: number;
   liveProviders: number;

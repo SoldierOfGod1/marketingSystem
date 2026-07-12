@@ -19,18 +19,37 @@ export interface AnalyticsSnapshot {
   kpis: Kpi[];
   funnel: { stage: string; count: number }[];
   channels: { key: string; name: string; layer: string; mode: string; metric: number }[];
+  /** Real weekly buckets derived from CRM records — no invented data. */
+  timeseries: { label: string; contacts: number; activity: number; cumulative: number }[];
+  /** Real contact-source distribution. */
+  bySource: { source: string; count: number }[];
   taskStats: Record<string, number>;
   memorySize: number;
   liveProviders: number;
   totalProviders: number;
 }
 
+/** Bucket ISO timestamps into the last `weeks` weekly buckets. */
+function weeklyBuckets(dates: string[], weeks = 8): number[] {
+  const now = Date.now();
+  const wk = 7 * 86_400_000;
+  const counts = new Array(weeks).fill(0) as number[];
+  for (const d of dates) {
+    const age = now - Date.parse(d);
+    if (age < 0) continue;
+    const idx = weeks - 1 - Math.floor(age / wk);
+    if (idx >= 0 && idx < weeks) counts[idx] = (counts[idx] ?? 0) + 1;
+  }
+  return counts;
+}
+
 export async function snapshot(): Promise<AnalyticsSnapshot> {
-  const [contacts, reviews, campaigns, drafts] = await Promise.all([
+  const [contacts, reviews, campaigns, drafts, events] = await Promise.all([
     db.listContacts(),
     db.listReviews(),
     db.listCampaigns(),
     db.listDrafts(),
+    db.listEvents(500),
   ]);
 
   const statuses = providerStatuses();
@@ -80,11 +99,35 @@ export async function snapshot(): Promise<AnalyticsSnapshot> {
       .map((s) => ({ key: s.key, name: s.name, layer: s.layer, mode: s.mode, metric: 0 })),
   ];
 
+  // Real weekly time-series from CRM records.
+  const WEEKS = 8;
+  const contactBuckets = weeklyBuckets(contacts.map((c) => c.createdAt), WEEKS);
+  const activityBuckets = weeklyBuckets(events.map((e) => e.at), WEEKS);
+  let running = 0;
+  const timeseries = contactBuckets.map((count, i) => {
+    running += count;
+    return {
+      label: `W${i + 1}`,
+      contacts: count,
+      activity: activityBuckets[i] ?? 0,
+      cumulative: running,
+    };
+  });
+
+  // Real contact-source distribution.
+  const sourceMap = new Map<string, number>();
+  for (const c of contacts) sourceMap.set(c.source, (sourceMap.get(c.source) ?? 0) + 1);
+  const bySource = [...sourceMap.entries()]
+    .map(([source, count]) => ({ source, count }))
+    .sort((a, b) => b.count - a.count);
+
   return {
     generatedAt: new Date().toISOString(),
     kpis,
     funnel,
     channels,
+    timeseries,
+    bySource,
     taskStats: queue.stats(),
     memorySize: memory.size(),
     liveProviders: live,
