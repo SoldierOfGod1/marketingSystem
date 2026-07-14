@@ -41,7 +41,7 @@ export function Avatar({ name, size = 30 }: { name: string; size?: number }) {
       style={{
         width: size, height: size, borderRadius: "50%", flex: "none",
         display: "grid", placeItems: "center",
-        background: `var(${tint})`, color: "#1a1c22",
+        background: `var(${tint})`, color: "var(--ink-on-tint)",
         fontSize: size * 0.38, fontWeight: 700,
       }}
     >

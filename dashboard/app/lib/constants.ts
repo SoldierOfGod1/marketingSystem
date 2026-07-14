@@ -36,5 +36,5 @@ export const LAYER_META: Record<Layer, { label: string; varName: string; icon: s
 /** CSS var color for a chart series by key. */
 export const cssVar = (name: string): string =>
   typeof window !== "undefined"
-    ? getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#4A9EFF"
-    : "#4A9EFF";
+    ? getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#0099FF"
+    : "#0099FF";

@@ -15,7 +15,7 @@ export function OwnerReportCard({ report }: { report: OwnerReport | null }) {
       <p className="muted" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65, whiteSpace: "pre-wrap" }}>
         {report.narrative}
       </p>
-      <div className="row" style={{ gap: 11, padding: "13px 15px", borderRadius: 11, background: "rgba(74,158,255,.1)", border: "1px solid rgba(74,158,255,.28)" }}>
+      <div className="row" style={{ gap: 11, padding: "13px 15px", borderRadius: 11, background: "rgba(var(--accent-rgb), .1)", border: "1px solid rgba(var(--accent-rgb), .28)" }}>
         <IconArrow style={{ color: "var(--c2)", flex: "none" }} />
         <div>
           <div className="mono" style={{ fontSize: 11, fontWeight: 700, color: "var(--c2)", textTransform: "uppercase", letterSpacing: ".08em" }}>

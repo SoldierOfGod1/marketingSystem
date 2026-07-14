@@ -14,8 +14,8 @@ ChartJS.register(ArcElement, BarElement, LineElement, PointElement, CategoryScal
 
 function useColors(themeVersion: number) {
   const [c, setC] = useState({
-    p1: "#A8A5F5", p2: "#93E6C0", p3: "#9EC9F5", p4: "#C7BEF7", p5: "#7FE0C4", p6: "#F5C6A8",
-    line: "#7A76E8", line2: "#C7CAD1", muted: "#8A909C", border: "#EEF0F3", panel: "#FFFFFF",
+    p1: "#0099FF", p2: "#00E5C8", p3: "#7C4DFF", p4: "#FF7A8A", p5: "#FFC857", p6: "#36D399",
+    line: "#0099FF", line2: "#5B6675", muted: "#A6A6A6", border: "#383E49", panel: "#282E39",
   });
   useEffect(() => {
     setC({
