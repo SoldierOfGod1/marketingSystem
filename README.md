@@ -47,14 +47,35 @@ Zero-setup defaults mean no Redis/Postgres/native builds are required to run.
 cd server && npm install
 cd ../dashboard && npm install
 
-# 2. run the backend (orchestrator + API on :4000)
-cd ../server && npm run dev
+# 2. secrets — the server fails closed without these three
+cd .. && node -e "const c=require('crypto');console.log(
+  'API_KEY='+c.randomBytes(32).toString('hex')+'\n'+
+  'WEBHOOK_SECRET='+c.randomBytes(32).toString('hex')+'\n'+
+  'CORS_ORIGINS=http://localhost:3000')" >> .env
 
-# 3. in another terminal, run the dashboard (:3000)
+# 3. Postgres (tenant model)
+docker run --name marketing-pg -e POSTGRES_PASSWORD=devpass \
+  -e POSTGRES_USER=marketing -e POSTGRES_DB=marketing \
+  -p 5432:5432 -d postgres:16
+docker exec marketing-pg psql -U marketing -d marketing \
+  -c "CREATE DATABASE marketing_test;"
+
+# 4. run the backend (orchestrator + API on :4000)
+cd server && npm run dev
+
+# 5. in another terminal, run the dashboard (:3000)
 cd ../dashboard && npm run dev
 ```
 
-Open http://localhost:3000. No `.env` needed — everything runs in mock mode.
+Open http://localhost:3000 for the single-business view, or
+http://localhost:3000/portfolio for the three-business command centre.
+
+**No vendor credentials needed.** Every provider runs in mock mode until you add its
+keys — see `businesses/SETUP.md`. But `API_KEY`, `WEBHOOK_SECRET` and `CORS_ORIGINS`
+are mandatory: `assertSecurityConfig()` in `server/src/config.ts` throws at boot if any
+is missing, short, or a placeholder. That is deliberate — a permissive default is how
+the old webhook verifier ended up accepting every request. There is no "open in
+development" escape hatch.
 
 ## Project layout
 

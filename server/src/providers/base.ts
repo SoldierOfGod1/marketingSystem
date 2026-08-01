@@ -100,30 +100,52 @@ export abstract class BaseProvider {
       };
     } catch (err) {
       const latencyMs = Date.now() - started;
-      const message = err instanceof Error ? err.message : String(err);
-      this.log.error("live action failed", { action, latencyMs, error: message });
+      // Full vendor detail goes to the server log; only the redacted summary
+      // crosses the boundary, since ProviderResult.error reaches API clients
+      // and vendor bodies can echo back tokens and account identifiers.
+      const detail = err instanceof VendorError ? err.detail : err instanceof Error ? err.message : String(err);
+      const safe = err instanceof VendorError ? err.message : "provider request failed";
+      this.log.error("live action failed", { action, latencyMs, error: detail });
       return {
         ...base,
         ok: false,
         mode: "live",
         data: null,
-        error: message,
+        error: safe,
         latencyMs,
       };
     }
   }
 
   /**
-   * Minimal fetch wrapper used by live adapters. Throws on non-2xx with the
-   * vendor body attached so `call()` can log full context.
+   * Minimal fetch wrapper used by live adapters. Throws a `VendorError` on
+   * non-2xx: the safe message carries only provider + status code, while the
+   * vendor body is kept in `detail` for logging.
    */
   protected async http<T>(url: string, init?: RequestInit): Promise<T> {
     const res = await fetch(url, init);
     const text = await res.text();
     if (!res.ok) {
-      throw new Error(`${this.name} HTTP ${res.status}: ${text.slice(0, 500)}`);
+      throw new VendorError(
+        `${this.name} request failed (HTTP ${res.status})`,
+        `${this.name} HTTP ${res.status}: ${text.slice(0, 500)}`,
+      );
     }
     return (text ? JSON.parse(text) : {}) as T;
+  }
+}
+
+/**
+ * An error with two audiences: `message` is safe to return to an API client,
+ * `detail` is for the server log only.
+ */
+export class VendorError extends Error {
+  readonly detail: string;
+
+  constructor(message: string, detail: string) {
+    super(message);
+    this.name = "VendorError";
+    this.detail = detail;
   }
 }
 

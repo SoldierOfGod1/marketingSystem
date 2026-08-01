@@ -5,7 +5,6 @@
  */
 import express, { type Request, type Response } from "express";
 import cors from "cors";
-import { z } from "zod";
 import { config } from "../config.js";
 import { createLogger } from "../logger.js";
 import { queue, queueBackend } from "../core/queue/taskQueue.js";
@@ -18,35 +17,55 @@ import { db, dbBackend } from "../data/db.js";
 import { snapshot } from "../data/analytics.js";
 import { generateOwnerReport } from "../data/reports.js";
 import { claudeConfigured } from "../core/claude.js";
+import { ActionSchema } from "./schemas.js";
+import { requireApiKey } from "./middleware/auth.js";
+import { createRateLimit } from "./middleware/rateLimit.js";
 import type { TaskType } from "../types.js";
 
 const log = createLogger("api");
 
-const ActionSchema = z.object({
-  type: z.enum([
-    "publish-social",
-    "generate-content",
-    "sync-reviews",
-    "respond-review",
-    "send-sms",
-    "send-email",
-    "launch-ad",
-    "generate-report",
-    "webhook",
-  ]),
-  payload: z.record(z.unknown()).default({}),
-  delayMs: z.number().int().min(0).max(86_400_000).optional(),
-});
-
 export function createApp() {
   const app = express();
-  app.use(cors());
-  app.use(express.json({ limit: "1mb" }));
 
-  // Health — per observability rules
+  // Trust exactly as many proxy hops as the deployment actually has (0 by
+  // default). Trusting a hop that isn't there lets any direct caller forge
+  // `X-Forwarded-For`, which would both reset its rate-limit bucket and write
+  // attacker-chosen IPs into the audit log.
+  app.set("trust proxy", config.trustProxyHops > 0 ? config.trustProxyHops : false);
+  app.disable("x-powered-by");
+
+  // Minimal security headers — this API serves JSON only, never markup.
+  app.use((_req: Request, res: Response, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Cache-Control", "no-store");
+    next();
+  });
+
+  // Explicit origin allowlist — the old `cors()` with no options emitted
+  // `Access-Control-Allow-Origin: *`, letting any site drive this API.
+  app.use(
+    cors({
+      origin: config.corsOrigins as string[],
+      methods: ["GET", "POST"],
+      allowedHeaders: ["Content-Type", "x-api-key", "Authorization"],
+      credentials: false,
+      maxAge: 600,
+    }),
+  );
+
+  app.use(createRateLimit());
+
+  // Health — per observability rules. Unauthenticated on purpose so load
+  // balancers can probe it; deliberately reveals nothing about configuration.
   app.get("/health", (_req: Request, res: Response) => {
     res.json({ status: "healthy", version: "0.1.0", uptimeSeconds: Math.round(process.uptime()) });
   });
+
+  // Everything under /api requires the key. Registered before the routes below
+  // so a new route cannot accidentally be added unprotected.
+  app.use("/api", requireApiKey, express.json({ limit: "1mb" }));
 
   // System status: the whole stack at a glance
   app.get("/api/status", (_req: Request, res: Response) => {
@@ -98,7 +117,13 @@ export function createApp() {
       return res.status(400).json({ ok: false, error: parsed.error.flatten() });
     }
     const { type, payload, delayMs } = parsed.data;
-    const task = queue.enqueue(type as TaskType, payload, delayMs ? { delayMs } : {});
+    const task = queue.enqueue(
+      type as TaskType,
+      payload as Record<string, unknown>,
+      delayMs ? { delayMs } : {},
+    );
+    // Payload is intentionally not logged — it can carry recipient phone
+    // numbers and email addresses.
     log.info("action enqueued via api", { type, taskId: task.id });
     return res.status(202).json({ ok: true, task });
   });
@@ -114,6 +139,21 @@ export function createApp() {
 
   // 404
   app.use((_req, res) => res.status(404).json({ ok: false, error: "not found" }));
+
+  // Central error handler. Express's default leaks stack traces whenever
+  // NODE_ENV isn't exactly "production"; this never does, regardless of env.
+  // Malformed JSON reaches here from express.json() before any route runs.
+  app.use((err: unknown, req: Request, res: Response, _next: express.NextFunction) => {
+    const isBadJson = err instanceof SyntaxError && "body" in err;
+    const status = isBadJson ? 400 : 500;
+    log.error("unhandled request error", {
+      path: req.path,
+      method: req.method,
+      status,
+      error: err instanceof Error ? err.message : String(err),
+    });
+    res.status(status).json({ ok: false, error: isBadJson ? "malformed JSON body" : "internal error" });
+  });
 
   return app;
 }

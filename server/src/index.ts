@@ -2,7 +2,7 @@
  * Server entry point. Boots the CRM Database, seeds demo data, starts the
  * always-on orchestrator, and serves the REST API for the dashboard.
  */
-import { config } from "./config.js";
+import { assertSecurityConfig, config } from "./config.js";
 import { createLogger } from "./logger.js";
 import { createApp } from "./api/server.js";
 import { startOrchestrator } from "./core/orchestrator.js";
@@ -12,6 +12,9 @@ import { providerStatuses } from "./providers/index.js";
 const log = createLogger("boot");
 
 async function main(): Promise<void> {
+  // Fail closed before anything binds a port or touches the network.
+  assertSecurityConfig();
+
   await seed();
   startOrchestrator();
 

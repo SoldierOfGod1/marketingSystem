@@ -12,10 +12,33 @@ const env = (k: string): string | undefined => {
   return v && v.trim().length > 0 ? v.trim() : undefined;
 };
 
+/** Parse a comma-separated env var into a trimmed, non-empty list. */
+const envList = (k: string): readonly string[] =>
+  (env(k) ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
 export const config = {
   env: env("NODE_ENV") ?? "development",
   port: Number(env("PORT") ?? 4000),
   logLevel: env("LOG_LEVEL") ?? "info",
+
+  // Security — see assertSecurityConfig(); the server refuses to boot without these.
+  apiKey: env("API_KEY"),
+  corsOrigins: envList("CORS_ORIGINS"),
+  rateLimitWindowMs: Number(env("RATE_LIMIT_WINDOW_MS") ?? 60_000),
+  rateLimitMax: Number(env("RATE_LIMIT_MAX") ?? 120),
+  /**
+   * Number of trusted reverse-proxy hops in front of this server.
+   *
+   * Defaults to 0 — meaning `X-Forwarded-For` is IGNORED and `req.ip` is the
+   * real socket address. Only raise this when the server is genuinely
+   * unreachable except through that many proxies; otherwise any direct client
+   * can forge `X-Forwarded-For` to reset its rate-limit bucket and poison the
+   * audit log.
+   */
+  trustProxyHops: Number(env("TRUST_PROXY_HOPS") ?? 0),
 
   // Core / Orchestration layer
   anthropicApiKey: env("ANTHROPIC_API_KEY"),
@@ -58,3 +81,65 @@ export const config = {
 } as const;
 
 export type Config = typeof config;
+
+/** Minimum length we accept for a shared secret. */
+const MIN_SECRET_LENGTH = 32;
+
+/** Obvious placeholders that are long enough to pass a length check. */
+const WEAK_SECRETS = ["changeme", "secret", "password", "your-api-key", "replace-me"];
+
+/**
+ * Reject secrets that are long but trivially guessable — a single repeated
+ * character, or a known placeholder. Length alone is not entropy.
+ */
+function isWeakSecret(secret: string): boolean {
+  if (/^(.)\1+$/.test(secret)) return true;
+  const lower = secret.toLowerCase();
+  return WEAK_SECRETS.some((weak) => lower.includes(weak));
+}
+
+/**
+ * Fail-closed startup validation.
+ *
+ * There is deliberately no "open in development" mode: a silently-permissive
+ * default is exactly how the old webhook verifier ended up accepting every
+ * request. Missing or weak secrets stop the process instead.
+ */
+export function assertSecurityConfig(cfg: Config = config): void {
+  const problems: string[] = [];
+
+  if (!cfg.apiKey) {
+    problems.push("API_KEY is required (generate one: openssl rand -hex 32)");
+  } else if (cfg.apiKey.length < MIN_SECRET_LENGTH) {
+    problems.push(`API_KEY must be at least ${MIN_SECRET_LENGTH} characters`);
+  } else if (isWeakSecret(cfg.apiKey)) {
+    problems.push("API_KEY looks like a placeholder — use: openssl rand -hex 32");
+  }
+
+  if (!cfg.webhookSecret) {
+    problems.push("WEBHOOK_SECRET is required (generate one: openssl rand -hex 32)");
+  } else if (cfg.webhookSecret.length < MIN_SECRET_LENGTH) {
+    problems.push(`WEBHOOK_SECRET must be at least ${MIN_SECRET_LENGTH} characters`);
+  } else if (isWeakSecret(cfg.webhookSecret)) {
+    problems.push("WEBHOOK_SECRET looks like a placeholder — use: openssl rand -hex 32");
+  }
+
+  if (!Number.isInteger(cfg.trustProxyHops) || cfg.trustProxyHops < 0) {
+    problems.push("TRUST_PROXY_HOPS must be a non-negative integer");
+  }
+
+  if (cfg.apiKey && cfg.webhookSecret && cfg.apiKey === cfg.webhookSecret) {
+    problems.push("API_KEY and WEBHOOK_SECRET must be different values");
+  }
+
+  if (cfg.corsOrigins.length === 0) {
+    problems.push("CORS_ORIGINS is required (e.g. http://localhost:3000)");
+  }
+
+  if (problems.length > 0) {
+    throw new Error(
+      `Refusing to start — insecure configuration:\n  - ${problems.join("\n  - ")}\n` +
+        `See .env.example. Copy it to .env and fill these in.`,
+    );
+  }
+}
