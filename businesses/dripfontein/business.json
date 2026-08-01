@@ -1,0 +1,46 @@
+{
+  "slug": "dripfontein",
+  "name": "Dripfontein",
+  "tagline": "Fashion Fades, Drip is Forever",
+  "model": "dtc-ecommerce",
+  "timezone": "Africa/Johannesburg",
+  "currency": "ZAR",
+  "accent": "--p4",
+  "site": {
+    "url": "https://www.dripfontein.co.za/",
+    "platform": "wordpress",
+    "commerce": "woocommerce",
+    "editable": "rest-api"
+  },
+  "contact": {
+    "email": "sales@dripfontein.co.za",
+    "address": "13 Pascali Street, Durbanville, Cape Town, 7005"
+  },
+  "catalogue": {
+    "categories": ["women", "men", "kids", "accessories"],
+    "products": ["hoodies", "t-shirts", "sweatpants", "sweaters", "biker shorts"],
+    "priceRange": { "min": 249, "max": 450, "currency": "ZAR" },
+    "collections": ["limited drops", "Melanin Drip collab"]
+  },
+  "social": {
+    "instagram": { "handle": null, "status": "active", "priority": 1 },
+    "tiktok": { "handle": null, "status": "active", "priority": 2 },
+    "facebook": { "handle": null, "status": "active", "priority": 3 }
+  },
+  "primaryMetrics": ["orders", "revenue", "aov", "repeat_rate"],
+  "secondaryMetrics": ["visitors", "add_to_cart", "post_reach", "newsletter_signups"],
+  "audiences": [
+    { "id": "urban-youth", "label": "SA urban youth, 16-28, streetwear-native", "priority": 1 },
+    { "id": "repeat", "label": "Existing customers — drop notifications", "priority": 2 },
+    { "id": "gifting", "label": "Kids range buyers — parents", "priority": 3 }
+  ],
+  "knownGaps": [
+    "Thin product descriptions — hurts both conversion and search",
+    "Almost no brand storytelling beyond the tagline",
+    "Only 2-3 blog posts",
+    "Newsletter offers 10% but signup is not prominent"
+  ],
+  "expansions": ["revenue-ingest", "creative-gen", "review-replies", "whatsapp"],
+  "notes": "Highest ad-block rate of the three audiences — Cloudflare Analytics matters most here.",
+  "envPrefix": "DRIPFONTEIN"
+}

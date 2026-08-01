@@ -1,0 +1,45 @@
+{
+  "slug": "expressbnb",
+  "name": "Express BNB",
+  "tagline": "Travelling made easy",
+  "model": "marketplace",
+  "timezone": "Africa/Johannesburg",
+  "currency": "ZAR",
+  "accent": "--p2",
+  "site": {
+    "url": "https://www.expressbnb.co.za/",
+    "platform": "wordpress",
+    "commerce": "woocommerce",
+    "editable": "rest-api",
+    "multiCurrency": ["ZAR", "USD", "EUR"]
+  },
+  "contact": {
+    "phone": "+27 74 443 2221",
+    "email": ["support@expressbnb.co.za", "info@expressbnb.co.za"]
+  },
+  "markets": {
+    "domestic": ["Cape Town", "Johannesburg", "Pretoria", "Drakensberg", "Ballito"],
+    "international": ["Maldives", "Thailand", "Zanzibar", "Mozambique"]
+  },
+  "social": {
+    "facebook": { "handle": null, "status": "exists-unlinked" },
+    "instagram": { "handle": null, "status": "exists-unlinked" },
+    "twitter": { "handle": null, "status": "exists-unlinked" },
+    "tiktok": { "handle": null, "status": "not-created" }
+  },
+  "primaryMetrics": ["bookings", "host_signups", "booking_value"],
+  "secondaryMetrics": ["visitors", "search_impressions", "post_reach"],
+  "audiences": [
+    { "id": "leisure-domestic", "label": "SA leisure travellers", "priority": 1 },
+    { "id": "leisure-intl", "label": "Outbound to Zanzibar / Maldives / Thailand", "priority": 2 },
+    { "id": "hosts", "label": "Property owners who could list", "priority": 3 }
+  ],
+  "knownGaps": [
+    "No active blog — zero organic content surface",
+    "No visible reviews or testimonials on listings",
+    "Booking flow unclear from the homepage",
+    "Dated visual design, heavy stock photography"
+  ],
+  "expansions": ["seo-pages", "review-replies", "creative-gen", "whatsapp", "revenue-ingest"],
+  "envPrefix": "EXPRESSBNB"
+}

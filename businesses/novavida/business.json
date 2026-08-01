@@ -1,0 +1,51 @@
+{
+  "slug": "novavida",
+  "name": "NovaVida Business Solutions",
+  "tagline": "South Africa's technology partner for digital transformation",
+  "model": "b2b-services",
+  "timezone": "Africa/Johannesburg",
+  "currency": "ZAR",
+  "accent": "--p3",
+  "site": {
+    "url": "https://novavidabusinesssolutions.co.za/",
+    "platform": "vite-react-spa",
+    "commerce": null,
+    "editable": "source",
+    "sourcePath": "../../../NovaVida",
+    "buildTool": "vite",
+    "fonts": ["Inter", "Space Grotesk"],
+    "themeColor": "#0f172a"
+  },
+  "contact": {
+    "phone": null,
+    "email": null
+  },
+  "services": [
+    "digital transformation",
+    "AI solutions",
+    "cybersecurity",
+    "POPIA compliance"
+  ],
+  "social": {
+    "linkedin": { "handle": null, "status": "not-created", "priority": 1 },
+    "facebook": { "handle": null, "status": "not-created", "priority": 3 },
+    "instagram": { "handle": null, "status": "not-created", "priority": 4 },
+    "tiktok": { "handle": null, "status": "not-applicable" }
+  },
+  "primaryMetrics": ["qualified_leads", "discovery_calls", "proposal_sent"],
+  "secondaryMetrics": ["visitors", "search_impressions", "linkedin_impressions"],
+  "audiences": [
+    { "id": "sme-ops", "label": "SA SME owners facing POPIA deadlines", "priority": 1 },
+    { "id": "midmarket-it", "label": "Mid-market IT / ops managers", "priority": 2 },
+    { "id": "ai-curious", "label": "Businesses exploring AI, no in-house capability", "priority": 3 }
+  ],
+  "knownGaps": [
+    "CRITICAL: SPA serves an empty <div id=\"root\"> — search engines and link-preview crawlers see a blank page",
+    "og:url points to novavida.co.za, not the live novavidabusinesssolutions.co.za domain",
+    "No contact details published anywhere on the site",
+    "No social presence at all",
+    "No case studies, no proof, no named clients"
+  ],
+  "expansions": ["prerender-fix", "review-replies", "creative-gen", "whatsapp"],
+  "envPrefix": "NOVAVIDA"
+}

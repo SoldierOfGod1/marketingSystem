@@ -10,3 +10,4 @@ server/data.json
 .DS_Store
 .turbo/
 coverage/
+*.tsbuildinfo
