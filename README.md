@@ -53,10 +53,13 @@ cd .. && node -e "const c=require('crypto');console.log(
   'WEBHOOK_SECRET='+c.randomBytes(32).toString('hex')+'\n'+
   'CORS_ORIGINS=http://localhost:3000')" >> .env
 
-# 3. Postgres (tenant model)
+# 3. Postgres (tenant model). Host port 55433, not 5432 — this machine
+#    already runs other Postgres instances on 5432 and 5433, and a second
+#    listener on an occupied port produces confusing auth failures rather
+#    than a clean "port in use" error.
 docker run --name marketing-pg -e POSTGRES_PASSWORD=devpass \
   -e POSTGRES_USER=marketing -e POSTGRES_DB=marketing \
-  -p 5432:5432 -d postgres:16
+  -p 55433:5432 -d postgres:16
 docker exec marketing-pg psql -U marketing -d marketing \
   -c "CREATE DATABASE marketing_test;"
 
