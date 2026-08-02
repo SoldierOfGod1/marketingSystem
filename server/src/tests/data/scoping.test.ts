@@ -16,6 +16,17 @@ import { resetTestDb } from "../helpers/testDb.js";
 import { query, closePool } from "../../data/pg.js";
 import type { Business } from "../../types.js";
 
+/**
+ * First row, or a clear failure. `rows[0]` is `T | undefined` under
+ * noUncheckedIndexedAccess, and a bare `!` would turn an empty result into an
+ * unreadable "cannot read property of undefined" instead of naming the problem.
+ */
+const first = <T>(rows: readonly T[]): T => {
+  const row = rows[0];
+  if (!row) throw new Error("expected at least one row, got none");
+  return row;
+};
+
 const contact = (name: string) => ({
   name,
   email: null,
@@ -45,11 +56,11 @@ describe("tenant scoping", () => {
 
     const alphaList = await contacts.list(alpha.id);
     expect(alphaList).toHaveLength(1);
-    expect(alphaList[0].name).toBe("Alpha Person");
+    expect(first(alphaList).name).toBe("Alpha Person");
 
     const betaList = await contacts.list(beta.id);
     expect(betaList).toHaveLength(1);
-    expect(betaList[0].name).toBe("Beta Person");
+    expect(first(betaList).name).toBe("Beta Person");
   });
 
   it("upsert updates in place without crossing businesses", async () => {
@@ -79,7 +90,7 @@ describe("tenant scoping", () => {
     ).rejects.toThrow(/wrong business/i);
 
     const stillMine = await contacts.list(alpha.id);
-    expect(stillMine[0].name).toBe("Alpha Person");
+    expect(first(stillMine).name).toBe("Alpha Person");
     expect(await contacts.list(beta.id)).toHaveLength(0);
   });
 
@@ -93,10 +104,10 @@ describe("tenant scoping", () => {
     });
 
     await reviews.markResponded(beta.id, r.id);
-    expect((await reviews.list(alpha.id))[0].respondedAt).toBeNull();
+    expect(first(await reviews.list(alpha.id)).respondedAt).toBeNull();
 
     await reviews.markResponded(alpha.id, r.id);
-    expect((await reviews.list(alpha.id))[0].respondedAt).not.toBeNull();
+    expect(first(await reviews.list(alpha.id)).respondedAt).not.toBeNull();
   });
 
   it("scopes drafts and campaigns, and keeps NUMERIC budgets exact", async () => {
@@ -119,7 +130,7 @@ describe("tenant scoping", () => {
     expect(await drafts.list(beta.id)).toHaveLength(0);
 
     const camps = await campaigns.list(alpha.id);
-    expect(camps[0].dailyBudget).toBe(25.5);
+    expect(first(camps).dailyBudget).toBe(25.5);
     expect(await campaigns.list(beta.id)).toHaveLength(0);
   });
 
@@ -130,8 +141,8 @@ describe("tenant scoping", () => {
 
     const alphaEvents = await events.list(alpha.id, 10);
     expect(alphaEvents).toHaveLength(2);
-    expect(alphaEvents[0].type).toBe("email.sent");
-    expect(alphaEvents[0].data).toEqual({ ok: false });
+    expect(first(alphaEvents).type).toBe("email.sent");
+    expect(first(alphaEvents).data).toEqual({ ok: false });
 
     expect(await events.list(beta.id, 10)).toHaveLength(1);
   });
