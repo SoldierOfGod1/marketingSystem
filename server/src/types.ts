@@ -49,6 +49,27 @@ export interface ProviderResult<T = unknown> {
 // Marketing domain
 // ─────────────────────────────────────────────────────────────
 
+/**
+ * A tenant. Every CRM record belongs to exactly one.
+ *
+ * There is no "global" business and no nullable business_id — that is what
+ * keeps one business's data out of another's dashboard.
+ */
+export interface Business {
+  id: string;
+  /** URL-safe unique key, e.g. "expressbnb". Matches businesses/{slug}/. */
+  slug: string;
+  name: string;
+  /** IANA timezone, e.g. "Africa/Johannesburg". */
+  timezone: string;
+  status: "active" | "paused";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type NewBusiness = Pick<Business, "name" | "slug"> &
+  Partial<Pick<Business, "timezone" | "status">>;
+
 export type Channel =
   | "meta"
   | "instagram"
@@ -148,4 +169,12 @@ export interface AgentDefinition {
   /** Layer this Claude agent operates in. */
   layer: ProviderLayer | "core";
   systemPrompt: string;
+}
+
+/** A row in the activity feed that backs analytics and the dashboard. */
+export interface EventRecord {
+  id: string;
+  type: string;
+  at: string;
+  data: Record<string, unknown>;
 }
