@@ -21,8 +21,8 @@ export interface OwnerReport {
   mode: "live" | "mock";
 }
 
-export async function generateOwnerReport(): Promise<OwnerReport> {
-  const snap = await snapshot();
+export async function generateOwnerReport(businessId: string): Promise<OwnerReport> {
+  const snap = await snapshot(businessId);
   const kpiLines = snap.kpis
     .map((k) => `- ${k.label}: ${k.value}${k.unit === "percent" ? "%" : ""}`)
     .join("\n");
@@ -54,7 +54,7 @@ export async function generateOwnerReport(): Promise<OwnerReport> {
   };
 
   await memory.add("report", `Owner report: ${headline}`, { kpis: snap.kpis });
-  await db.logEvent("report.generated", { headline, mode: r.mode });
+  await db.logEvent(businessId, "report.generated", { headline, mode: r.mode });
   return report;
 }
 

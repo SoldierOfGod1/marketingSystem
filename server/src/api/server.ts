@@ -20,6 +20,7 @@ import { claudeConfigured } from "../core/claude.js";
 import { ActionSchema } from "./schemas.js";
 import { requireApiKey } from "./middleware/auth.js";
 import { createRateLimit } from "./middleware/rateLimit.js";
+import { resolveBusiness, getBusinessId } from "./middleware/business.js";
 import type { TaskType } from "../types.js";
 
 const log = createLogger("api");
@@ -93,20 +94,34 @@ export function createApp() {
 
   app.get("/api/agents", (_req, res) => res.json({ agents }));
 
-  app.get("/api/analytics", async (_req, res) => {
-    res.json(await snapshot());
+  // The tenant list itself is not business-scoped — it is what the dashboard
+  // reads to populate its business switcher.
+  app.get("/api/businesses", async (_req, res) => {
+    res.json({ businesses: await db.businesses.list(), default: config.defaultBusinessSlug });
   });
 
-  app.get("/api/report", async (_req, res) => {
-    res.json(await generateOwnerReport());
+  // Everything below is answered in the context of exactly one business.
+  app.use("/api", resolveBusiness);
+
+  app.get("/api/analytics", async (req, res) => {
+    res.json(await snapshot(getBusinessId(req)));
   });
 
-  // CRM reads
-  app.get("/api/contacts", async (_req, res) => res.json({ contacts: await db.listContacts() }));
-  app.get("/api/reviews", async (_req, res) => res.json({ reviews: await db.listReviews() }));
-  app.get("/api/campaigns", async (_req, res) => res.json({ campaigns: await db.listCampaigns() }));
-  app.get("/api/drafts", async (_req, res) => res.json({ drafts: await db.listDrafts() }));
-  app.get("/api/events", async (_req, res) => res.json({ events: await db.listEvents(50) }));
+  app.get("/api/report", async (req, res) => {
+    res.json(await generateOwnerReport(getBusinessId(req)));
+  });
+
+  // CRM reads — every one scoped to the resolved business.
+  app.get("/api/contacts", async (req, res) =>
+    res.json({ contacts: await db.listContacts(getBusinessId(req)) }));
+  app.get("/api/reviews", async (req, res) =>
+    res.json({ reviews: await db.listReviews(getBusinessId(req)) }));
+  app.get("/api/campaigns", async (req, res) =>
+    res.json({ campaigns: await db.listCampaigns(getBusinessId(req)) }));
+  app.get("/api/drafts", async (req, res) =>
+    res.json({ drafts: await db.listDrafts(getBusinessId(req)) }));
+  app.get("/api/events", async (req, res) =>
+    res.json({ events: await db.listEvents(getBusinessId(req), 50) }));
 
   // Tasks
   app.get("/api/tasks", (_req, res) => res.json({ tasks: queue.list(), stats: queue.stats() }));
@@ -117,9 +132,12 @@ export function createApp() {
       return res.status(400).json({ ok: false, error: parsed.error.flatten() });
     }
     const { type, payload, delayMs } = parsed.data;
+    // businessId is stamped from the resolved business, never taken from the
+    // request body — otherwise any caller could enqueue work against another
+    // tenant just by naming its id.
     const task = queue.enqueue(
       type as TaskType,
-      payload as Record<string, unknown>,
+      { ...(payload as Record<string, unknown>), businessId: getBusinessId(req) },
       delayMs ? { delayMs } : {},
     );
     // Payload is intentionally not logged — it can carry recipient phone

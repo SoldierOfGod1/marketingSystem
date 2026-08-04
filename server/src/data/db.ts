@@ -1,149 +1,68 @@
 /**
- * CRM Database — persistent store for the marketing system.
+ * CRM Database — Postgres-backed, multi-tenant.
  *
- * Default: lowdb (a JSON file, zero native deps, boots on any OS).
- * Production: set DATABASE_URL and implement a Postgres-backed Db with the same
- * shape; callers depend only on the exported `db` object, not on lowdb.
+ * A thin façade over the per-entity repositories in ./repos. It exists so
+ * callers keep depending on one `db` object rather than six imports.
+ *
+ * Every method takes `businessId` first, with no default. That is the whole
+ * point: an unscoped read is a compile error, not a silent cross-tenant leak.
  */
-import { Low } from "lowdb";
-import { JSONFilePreset } from "lowdb/node";
-import { nanoid } from "nanoid";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { createLogger } from "../logger.js";
-import type { Campaign, Contact, ContentDraft, Review } from "../types.js";
-
-const log = createLogger("data:db");
-
-export interface Schema {
-  contacts: Contact[];
-  reviews: Review[];
-  drafts: ContentDraft[];
-  campaigns: Campaign[];
-  events: Array<{ id: string; type: string; at: string; data: Record<string, unknown> }>;
-}
-
-const DEFAULT: Schema = {
-  contacts: [],
-  reviews: [],
-  drafts: [],
-  campaigns: [],
-  events: [],
-};
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_PATH = path.join(__dirname, "..", "..", "data.json");
-
-let instance: Low<Schema> | null = null;
-
-async function get(): Promise<Low<Schema>> {
-  if (!instance) {
-    instance = await JSONFilePreset<Schema>(DB_PATH, DEFAULT);
-    log.info("crm database ready", { path: DB_PATH });
-  }
-  return instance;
-}
-
-function stamp(): string {
-  return new Date().toISOString();
-}
+import { businesses } from "./repos/businesses.js";
+import { contacts, type ContactInput } from "./repos/contacts.js";
+import { reviews, type ReviewInput } from "./repos/reviews.js";
+import { drafts, type DraftInput } from "./repos/drafts.js";
+import { campaigns, type CampaignInput } from "./repos/campaigns.js";
+import { events } from "./repos/events.js";
+import type { Campaign, Contact, ContentDraft, EventRecord, Review } from "../types.js";
 
 export const db = {
-  async seedIfEmpty(seed: Partial<Schema>): Promise<void> {
-    const d = await get();
-    if (d.data.contacts.length === 0 && seed.contacts) d.data.contacts.push(...seed.contacts);
-    if (d.data.reviews.length === 0 && seed.reviews) d.data.reviews.push(...seed.reviews);
-    if (d.data.campaigns.length === 0 && seed.campaigns) d.data.campaigns.push(...seed.campaigns);
-    await d.write();
-  },
+  /** Tenant root. Not business-scoped, for obvious reasons. */
+  businesses,
 
   // ── Contacts ────────────────────────────────────────────────
-  async listContacts(): Promise<Contact[]> {
-    return (await get()).data.contacts;
+  listContacts(businessId: string): Promise<Contact[]> {
+    return contacts.list(businessId);
   },
-  async upsertContact(input: Omit<Contact, "id" | "createdAt" | "updatedAt"> & { id?: string }): Promise<Contact> {
-    const d = await get();
-    const now = stamp();
-    if (input.id) {
-      const existing = d.data.contacts.find((c) => c.id === input.id);
-      if (existing) {
-        Object.assign(existing, input, { updatedAt: now });
-        await d.write();
-        return existing;
-      }
-    }
-    const contact: Contact = {
-      id: input.id ?? nanoid(),
-      name: input.name,
-      email: input.email ?? null,
-      phone: input.phone ?? null,
-      stage: input.stage,
-      source: input.source,
-      tags: input.tags ?? [],
-      createdAt: now,
-      updatedAt: now,
-    };
-    d.data.contacts.push(contact);
-    await d.write();
-    return contact;
+  upsertContact(businessId: string, input: ContactInput): Promise<Contact> {
+    return contacts.upsert(businessId, input);
   },
 
   // ── Reviews ─────────────────────────────────────────────────
-  async listReviews(): Promise<Review[]> {
-    return (await get()).data.reviews;
+  listReviews(businessId: string): Promise<Review[]> {
+    return reviews.list(businessId);
   },
-  async addReview(review: Omit<Review, "id" | "createdAt">): Promise<Review> {
-    const d = await get();
-    const r: Review = { ...review, id: nanoid(), createdAt: stamp() };
-    d.data.reviews.push(r);
-    await d.write();
-    return r;
+  addReview(businessId: string, input: ReviewInput): Promise<Review> {
+    return reviews.add(businessId, input);
   },
-  async markReviewResponded(id: string): Promise<void> {
-    const d = await get();
-    const r = d.data.reviews.find((x) => x.id === id);
-    if (r) {
-      r.respondedAt = stamp();
-      await d.write();
-    }
+  markReviewResponded(businessId: string, id: string): Promise<void> {
+    return reviews.markResponded(businessId, id);
   },
 
   // ── Content drafts ──────────────────────────────────────────
-  async listDrafts(): Promise<ContentDraft[]> {
-    return (await get()).data.drafts;
+  listDrafts(businessId: string): Promise<ContentDraft[]> {
+    return drafts.list(businessId);
   },
-  async addDraft(draft: Omit<ContentDraft, "id" | "createdAt">): Promise<ContentDraft> {
-    const d = await get();
-    const item: ContentDraft = { ...draft, id: nanoid(), createdAt: stamp() };
-    d.data.drafts.push(item);
-    await d.write();
-    return item;
+  addDraft(businessId: string, input: DraftInput): Promise<ContentDraft> {
+    return drafts.add(businessId, input);
   },
 
   // ── Campaigns ───────────────────────────────────────────────
-  async listCampaigns(): Promise<Campaign[]> {
-    return (await get()).data.campaigns;
+  listCampaigns(businessId: string): Promise<Campaign[]> {
+    return campaigns.list(businessId);
   },
-  async addCampaign(c: Omit<Campaign, "id" | "createdAt">): Promise<Campaign> {
-    const d = await get();
-    const item: Campaign = { ...c, id: nanoid(), createdAt: stamp() };
-    d.data.campaigns.push(item);
-    await d.write();
-    return item;
+  addCampaign(businessId: string, input: CampaignInput): Promise<Campaign> {
+    return campaigns.add(businessId, input);
   },
 
   // ── Events (activity feed / analytics source) ───────────────
-  async logEvent(type: string, data: Record<string, unknown>): Promise<void> {
-    const d = await get();
-    d.data.events.push({ id: nanoid(), type, at: stamp(), data });
-    await d.write();
+  logEvent(businessId: string, type: string, data: Record<string, unknown>): Promise<void> {
+    return events.log(businessId, type, data);
   },
-  async listEvents(limit = 100): Promise<Schema["events"]> {
-    const d = await get();
-    return d.data.events.slice(-limit).reverse();
+  listEvents(businessId: string, limit = 100): Promise<EventRecord[]> {
+    return events.list(businessId, limit);
   },
 };
 
-export function dbBackend(): "lowdb" | "postgres" {
-  return process.env.DATABASE_URL ? "postgres" : "lowdb";
+export function dbBackend(): "postgres" {
+  return "postgres";
 }

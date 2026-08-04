@@ -13,6 +13,7 @@
  */
 import express, { type Request, type Response, type Router } from "express";
 import { config } from "../../config.js";
+import { db } from "../../data/db.js";
 import { createLogger } from "../../logger.js";
 import { queue } from "../queue/taskQueue.js";
 import { PayloadSchemas } from "../../api/schemas.js";
@@ -63,7 +64,7 @@ export function createWebhookRouter(): Router {
     }),
   );
 
-  router.post("/:source", (req: Request, res: Response) => {
+  router.post("/:source", async (req: Request, res: Response) => {
     const source: string = String(req.params.source ?? "unknown");
 
     const verdict = verifySignature(req as RawBodyRequest, config.webhookSecret);
@@ -85,6 +86,21 @@ export function createWebhookRouter(): Router {
       return res.status(404).json({ ok: false, error: `no route for ${source}` });
     }
 
+    // Which business this webhook belongs to. Each business registers its own
+    // callback URL with the vendor, so the slug rides on the query string:
+    //   /webhooks/inbound-sms?business=dripfontein
+    // An unknown slug is a 404 rather than a fallback — routing a real customer
+    // reply into the wrong business's CRM is worse than dropping it.
+    const requested = typeof req.query.business === "string" && req.query.business.trim()
+      ? req.query.business.trim()
+      : config.defaultBusinessSlug;
+
+    const business = await db.businesses.getBySlug(requested);
+    if (!business) {
+      log.warn("webhook names an unknown business", { source, slug: requested });
+      return res.status(404).json({ ok: false, error: "unknown business" });
+    }
+
     const body = (req.body ?? {}) as Record<string, unknown>;
     const normalised = normalisePayload(source, body);
     const parsed = normalised === null ? null : PayloadSchemas[taskType].safeParse(normalised);
@@ -92,6 +108,7 @@ export function createWebhookRouter(): Router {
     if (!parsed?.success) {
       // Park it rather than dispatch a malformed action.
       const task = queue.enqueue("webhook", {
+        businessId: business.id,
         source,
         body,
         receivedAt: new Date().toISOString(),
@@ -99,13 +116,17 @@ export function createWebhookRouter(): Router {
       log.warn("webhook payload did not match handler schema; parked for inspection", {
         source,
         intendedType: taskType,
+        businessId: business.id,
         taskId: task.id,
       });
       return res.status(202).json({ ok: true, taskId: task.id, routedTo: "webhook", parked: true });
     }
 
-    const task = queue.enqueue(taskType, parsed.data as Record<string, unknown>);
-    log.info("webhook routed to task", { source, taskType, taskId: task.id });
+    const task = queue.enqueue(taskType, {
+      ...(parsed.data as Record<string, unknown>),
+      businessId: business.id,
+    });
+    log.info("webhook routed to task", { source, taskType, businessId: business.id, taskId: task.id });
     return res.status(202).json({ ok: true, taskId: task.id, routedTo: taskType });
   });
 

@@ -43,13 +43,13 @@ function weeklyBuckets(dates: string[], weeks = 8): number[] {
   return counts;
 }
 
-export async function snapshot(): Promise<AnalyticsSnapshot> {
+export async function snapshot(businessId: string): Promise<AnalyticsSnapshot> {
   const [contacts, reviews, campaigns, drafts, events] = await Promise.all([
-    db.listContacts(),
-    db.listReviews(),
-    db.listCampaigns(),
-    db.listDrafts(),
-    db.listEvents(500),
+    db.listContacts(businessId),
+    db.listReviews(businessId),
+    db.listCampaigns(businessId),
+    db.listDrafts(businessId),
+    db.listEvents(businessId, 500),
   ]);
 
   const statuses = providerStatuses();

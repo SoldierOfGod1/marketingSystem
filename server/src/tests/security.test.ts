@@ -5,7 +5,7 @@
  * These run with real secrets injected into the environment before the modules
  * under test are imported, since `config` is frozen at import time.
  */
-import { describe, expect, it, beforeAll } from "vitest";
+import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 
 // Fixed, non-repeating values — `assertSecurityConfig` rejects low-entropy
@@ -29,8 +29,22 @@ beforeAll(async () => {
   ({ signPayload } = await import("../core/webhooks/signature.js"));
   ({ assertSecurityConfig } = await import("../config.js"));
   const { registerHandlers } = await import("../core/orchestrator.js");
+
+  // Every /api route resolves a business now, so the default slug must exist
+  // or each request correctly 404s before reaching the code under test.
+  const { resetTestDb } = await import("./helpers/testDb.js");
+  const { db } = await import("../data/db.js");
+  const { config } = await import("../config.js");
+  await resetTestDb();
+  await db.businesses.create({ name: "Test Business", slug: config.defaultBusinessSlug });
+
   registerHandlers();
   app = createApp();
+});
+
+afterAll(async () => {
+  const { closePool } = await import("../data/pg.js");
+  await closePool();
 });
 
 describe("startup configuration", () => {

@@ -6,8 +6,14 @@ Local SEO, Ads, Content, and Operations from one Core / Orchestration layer,
 and reports up to an Analytics Dashboard + Owner Summary Reports.
 
 Every integration ships as a **real vendor adapter with a mock fallback**, so the
-whole system boots and the dashboard works with **zero credentials**. Add keys to
-`.env` and each box flips from mock to live automatically.
+whole system boots and the dashboard works with **zero vendor credentials**. Add
+keys to `.env` and each box flips from mock to live automatically.
+
+It is **multi-business**: one deployment runs ExpressBNB, NovaVida and Dripfontein
+side by side. Each is a row in `businesses`, registered from its workspace folder
+in `businesses/{slug}/`, and every database method takes `businessId` as its first
+argument — so an unscoped query is a TypeScript compile error rather than one
+business's customers appearing in another's dashboard.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
@@ -35,10 +41,10 @@ whole system boots and the dashboard works with **zero credentials**. Add keys t
 | AI | `@anthropic-ai/sdk` (Claude) |
 | Task Queue | in-memory (default) → BullMQ when `REDIS_URL` set |
 | Vector Memory | in-process cosine store → pgvector later |
-| CRM Database | lowdb JSON file (default) → Postgres when `DATABASE_URL` set |
+| CRM Database | Postgres — every row scoped to a `businessId` |
 | Dashboard | Next.js 14 (App Router) + React |
 
-Zero-setup defaults mean no Redis/Postgres/native builds are required to run.
+Redis is optional (the queue falls back to in-process). Postgres is required — it is what makes three businesses in one deployment safe.
 
 ## Quick start
 
@@ -98,7 +104,10 @@ server/src
 │   ├── content/             aiWriter, wordpress
 │   └── operations/          twilio, sendgrid, crm
 ├── data/                    DATA / REPORTING LAYER
-│   ├── db.ts                CRM Database (lowdb → Postgres)
+│   ├── db.ts                CRM Database facade — businessId first on every method
+│   ├── repos/               one repository per entity, all business-scoped
+│   ├── pg.ts                pool + parameterised query helpers
+│   ├── migrate.ts           SQL migration runner
 │   ├── analytics.ts         Analytics Dashboard data
 │   └── reports.ts           Owner Summary Reports (Claude-written)
 ├── agents/registry.ts       The "team of Claude AI" (one agent per layer)
@@ -130,6 +139,7 @@ Go live by filling in the matching keys in `.env` (see `.env.example`):
 |--------|------|---------|
 | GET | `/health` | Liveness |
 | GET | `/api/status` | Whole stack: core + every layer's live/mock state |
+| GET | `/api/businesses` | Registered businesses (drives the dashboard switcher) |
 | GET | `/api/analytics` | KPIs, funnel, channel reach, task stats |
 | GET | `/api/report` | Owner summary (Claude-written) |
 | GET | `/api/tasks` `/api/events` `/api/contacts` `/api/reviews` `/api/campaigns` `/api/drafts` | CRM + orchestration reads |
@@ -137,11 +147,22 @@ Go live by filling in the matching keys in `.env` (see `.env.example`):
 | POST | `/api/run` | Drain the queue now |
 | POST | `/webhooks/:source` | Inbound events → tasks |
 
+Every `/api/*` route below `/api/businesses` is answered for exactly one business.
+Name it with the `x-business-slug` header or `?business=<slug>`; otherwise
+`DEFAULT_BUSINESS_SLUG` applies. An unknown slug is a 404, never a silent fallback.
+Webhooks carry it the same way: `/webhooks/inbound-sms?business=dripfontein`.
+
 ## Tests
 
 ```bash
 cd server && npm test
 ```
 
-Smoke tests cover provider mock-fallback, queue retry/dead-letter, vector ranking,
-and orchestrator task execution — all runnable with zero credentials.
+64 tests. Provider mock-fallback, queue retry/dead-letter, vector ranking,
+orchestrator execution, the full security surface (auth, HMAC webhooks, replay,
+rate limiting, redaction), and — the load-bearing one — tenant isolation:
+cross-business reads, id-guessing hijack attempts, cascade deletes, and a task
+that lost its `businessId` dead-lettering rather than guessing a tenant.
+
+Requires the Postgres from step 3; tests run against `marketing_test` and refuse
+to start if `DATABASE_URL` does not look like a test database.

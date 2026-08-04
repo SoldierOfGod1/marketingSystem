@@ -22,6 +22,22 @@ const log = createLogger("core:orchestrator");
 
 let timer: NodeJS.Timeout | null = null;
 
+/**
+ * The business a task acts for.
+ *
+ * Stamped onto the payload by the API (from the resolved business) or by the
+ * webhook router. Throwing when it is absent is deliberate: a task that has
+ * lost its tenant must fail and land in the dead-letter queue, not silently
+ * write into whichever business happens to be first.
+ */
+function businessIdOf(task: Task<{ businessId?: string }>): string {
+  const id = task.payload.businessId;
+  if (!id) {
+    throw new Error(`task ${task.id} (${task.type}) has no businessId — refusing to guess a tenant`);
+  }
+  return id;
+}
+
 /** Pick the social provider for a channel; defaults to Meta. */
 function socialFor(channel: Channel) {
   switch (channel) {
@@ -40,16 +56,17 @@ function socialFor(channel: Channel) {
 
 export function registerHandlers(): void {
   // ── Social ──────────────────────────────────────────────────
-  queue.register<{ channel: Channel; message: string; link?: string }>(
+  queue.register<{ businessId: string; channel: Channel; message: string; link?: string }>(
     "publish-social",
     async (task) => {
+      const businessId = businessIdOf(task);
       const { channel, message, link } = task.payload;
       const provider = socialFor(channel ?? "meta");
       const r =
         "publish" in provider
           ? await (provider as { publish: Function }).publish({ message, caption: message, text: message, link })
           : { ok: false, error: "provider has no publish()", data: null };
-      await db.logEvent("social.publish", { channel, ok: r.ok, externalId: r.externalId });
+      await db.logEvent(businessId, "social.publish", { channel, ok: r.ok, externalId: r.externalId });
       await memory.add("action", `Published to ${channel}: ${message.slice(0, 80)}`, { channel });
       if (!r.ok) throw new Error(r.error ?? "publish failed");
       return r.data;
@@ -57,13 +74,14 @@ export function registerHandlers(): void {
   );
 
   // ── Content generation ──────────────────────────────────────
-  queue.register<{ topic: string; channel: Channel; audience?: string; tone?: string }>(
+  queue.register<{ businessId: string; topic: string; channel: Channel; audience?: string; tone?: string }>(
     "generate-content",
     async (task) => {
+      const businessId = businessIdOf(task);
       const { topic, channel, audience, tone } = task.payload;
       const r = await providers.aiWriter.write({ topic, channel: channel ?? "wordpress", audience, tone });
       if (r.ok && r.data) {
-        await db.addDraft({
+        await db.addDraft(businessId, {
           title: r.data.title,
           body: r.data.body,
           channel: r.data.channel,
@@ -78,11 +96,12 @@ export function registerHandlers(): void {
   );
 
   // ── Reviews ─────────────────────────────────────────────────
-  queue.register<Record<string, never>>("sync-reviews", async () => {
+  queue.register<{ businessId: string }>("sync-reviews", async (task) => {
+    const businessId = businessIdOf(task);
     const r = await providers.reviews.fetchReviews();
     const list = Array.isArray(r.data) ? (r.data as Array<{ author: string; rating: number; text: string }>) : [];
     for (const rev of list) {
-      await db.addReview({
+      await db.addReview(businessId, {
         author: rev.author,
         rating: rev.rating,
         text: rev.text,
@@ -90,41 +109,46 @@ export function registerHandlers(): void {
         respondedAt: null,
       });
     }
-    await db.logEvent("reviews.synced", { count: list.length, mode: r.mode });
+    await db.logEvent(businessId, "reviews.synced", { count: list.length, mode: r.mode });
     return { synced: list.length };
   });
 
-  queue.register<{ reviewId: string; text: string }>("respond-review", async (task) => {
+  queue.register<{ businessId: string; reviewId: string; text: string }>("respond-review", async (task) => {
+    const businessId = businessIdOf(task);
     const r = await providers.reviews.reply({ reviewId: task.payload.reviewId, text: task.payload.text });
-    if (r.ok) await db.markReviewResponded(task.payload.reviewId);
+    if (r.ok) await db.markReviewResponded(businessId, task.payload.reviewId);
     if (!r.ok) throw new Error(r.error ?? "reply failed");
     return r.data;
   });
 
   // ── Operations ──────────────────────────────────────────────
-  queue.register<{ to: string; body: string }>("send-sms", async (task) => {
+  queue.register<{ businessId: string; to: string; body: string }>("send-sms", async (task) => {
+    const businessId = businessIdOf(task);
     const r = await providers.twilio.sendSms({ to: task.payload.to, body: task.payload.body });
-    await db.logEvent("sms.sent", { to: task.payload.to, ok: r.ok });
+    await db.logEvent(businessId, "sms.sent", { to: task.payload.to, ok: r.ok });
     if (!r.ok) throw new Error(r.error ?? "sms failed");
     return r.data;
   });
 
-  queue.register<{ to: string; subject: string; html: string }>("send-email", async (task) => {
-    const r = await providers.sendgrid.sendEmail(task.payload);
-    await db.logEvent("email.sent", { to: task.payload.to, ok: r.ok });
+  queue.register<{ businessId: string; to: string; subject: string; html: string }>("send-email", async (task) => {
+    const businessId = businessIdOf(task);
+    const { to, subject, html } = task.payload;
+    const r = await providers.sendgrid.sendEmail({ to, subject, html });
+    await db.logEvent(businessId, "email.sent", { to, ok: r.ok });
     if (!r.ok) throw new Error(r.error ?? "email failed");
     return r.data;
   });
 
   // ── Ads ─────────────────────────────────────────────────────
-  queue.register<{ name: string; objective: string; dailyBudget: number; platform: "meta-ads" | "google-ads" }>(
+  queue.register<{ businessId: string; name: string; objective: string; dailyBudget: number; platform: "meta-ads" | "google-ads" }>(
     "launch-ad",
     async (task) => {
+      const businessId = businessIdOf(task);
       const p = task.payload;
       const provider = p.platform === "google-ads" ? providers.googleAds : providers.metaAds;
       const r = await provider.createCampaign({ name: p.name, objective: p.objective, dailyBudget: p.dailyBudget });
       if (r.ok) {
-        await db.addCampaign({
+        await db.addCampaign(businessId, {
           name: p.name,
           platform: p.platform,
           objective: p.objective,
@@ -138,8 +162,8 @@ export function registerHandlers(): void {
   );
 
   // ── Reporting ───────────────────────────────────────────────
-  queue.register<Record<string, never>>("generate-report", async () => {
-    return generateOwnerReport();
+  queue.register<{ businessId: string }>("generate-report", async (task) => {
+    return generateOwnerReport(businessIdOf(task));
   });
 
   // ── Webhook passthrough (routed by the webhook router) ──────

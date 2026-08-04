@@ -6,6 +6,7 @@ import { assertSecurityConfig, config } from "./config.js";
 import { createLogger } from "./logger.js";
 import { createApp } from "./api/server.js";
 import { startOrchestrator } from "./core/orchestrator.js";
+import { runMigrations } from "./data/migrate.js";
 import { seed } from "./data/seed.js";
 import { providerStatuses } from "./providers/index.js";
 
@@ -15,7 +16,11 @@ async function main(): Promise<void> {
   // Fail closed before anything binds a port or touches the network.
   assertSecurityConfig();
 
-  await seed();
+  // Schema first, then register the businesses in businesses/*/business.json.
+  await runMigrations();
+  const registered = await seed();
+  log.info("businesses registered", { count: registered.length, slugs: registered.map((b) => b.slug) });
+
   startOrchestrator();
 
   const app = createApp();

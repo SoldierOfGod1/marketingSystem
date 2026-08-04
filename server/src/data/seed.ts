@@ -1,33 +1,131 @@
 /**
- * Seed data so the dashboard shows a realistic picture on first boot.
- * Idempotent: only fills empty collections.
+ * Seed the tenant table from the business workspaces on disk.
+ *
+ * `businesses/{slug}/business.json` is the source of truth for which businesses
+ * exist — the same file the brand kit and setup checklist live beside. Seeding
+ * reads it rather than hardcoding a list, so adding a fourth business means
+ * adding a folder, not editing this file.
+ *
+ * Idempotent: a business is created only when its slug is absent, and demo CRM
+ * rows are inserted only when that business has none.
  */
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { config } from "../config.js";
+import { createLogger } from "../logger.js";
 import { db } from "./db.js";
-import type { Campaign, Contact, Review } from "../types.js";
+import type { Business } from "../types.js";
 
-const now = new Date();
-const daysAgo = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
+const log = createLogger("data:seed");
 
-const contacts: Contact[] = [
-  { id: "c1", name: "Amara Okafor", email: "amara@example.com", phone: "+14165550101", stage: "customer", source: "google", tags: ["repeat"], createdAt: daysAgo(40), updatedAt: daysAgo(3) },
-  { id: "c2", name: "Liam Chen", email: "liam@example.com", phone: "+14165550102", stage: "prospect", source: "instagram", tags: [], createdAt: daysAgo(20), updatedAt: daysAgo(2) },
-  { id: "c3", name: "Sofia Rossi", email: "sofia@example.com", phone: null, stage: "lead", source: "meta-ads", tags: ["hot"], createdAt: daysAgo(5), updatedAt: daysAgo(1) },
-  { id: "c4", name: "Noah Patel", email: null, phone: "+14165550104", stage: "customer", source: "referral", tags: [], createdAt: daysAgo(60), updatedAt: daysAgo(10) },
-  { id: "c5", name: "Emma Dubois", email: "emma@example.com", phone: "+14165550105", stage: "lead", source: "tiktok", tags: [], createdAt: daysAgo(2), updatedAt: daysAgo(2) },
-  { id: "c6", name: "Kofi Mensah", email: "kofi@example.com", phone: "+14165550106", stage: "churned", source: "google", tags: ["winback"], createdAt: daysAgo(120), updatedAt: daysAgo(30) },
-];
+const WORKSPACES_DIR = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..", "..", "..", "businesses",
+);
 
-const reviews: Review[] = [
-  { id: "r1", author: "Amara O.", rating: 5, text: "Fantastic local service, highly recommend!", platform: "google", respondedAt: daysAgo(3), createdAt: daysAgo(4) },
-  { id: "r2", author: "Liam C.", rating: 4, text: "Great work, quick turnaround.", platform: "google", respondedAt: null, createdAt: daysAgo(2) },
-  { id: "r3", author: "Sofia R.", rating: 5, text: "Best in Toronto. The team really cares.", platform: "meta", respondedAt: null, createdAt: daysAgo(1) },
-];
+/** The subset of business.json this layer cares about. */
+interface WorkspaceConfig {
+  slug: string;
+  name: string;
+  timezone?: string;
+}
 
-const campaigns: Campaign[] = [
-  { id: "cam1", name: "Summer Local Awareness", platform: "meta-ads", objective: "REACH", dailyBudget: 40, status: "active", createdAt: daysAgo(14) },
-  { id: "cam2", name: "Search — Web Design Toronto", platform: "google-ads", objective: "LEADS", dailyBudget: 55, status: "active", createdAt: daysAgo(10) },
-];
+function isWorkspaceConfig(value: unknown): value is WorkspaceConfig {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return typeof v.slug === "string" && v.slug.length > 0 && typeof v.name === "string";
+}
 
-export async function seed(): Promise<void> {
-  await db.seedIfEmpty({ contacts, reviews, campaigns });
+/**
+ * Read every businesses/{slug}/business.json.
+ *
+ * A malformed or unreadable file is logged and skipped rather than aborting
+ * boot — one broken workspace should not take the other two offline.
+ */
+async function readWorkspaces(): Promise<WorkspaceConfig[]> {
+  let entries: string[];
+  try {
+    entries = await fs.readdir(WORKSPACES_DIR);
+  } catch (err) {
+    log.warn("no businesses/ directory found; nothing to seed", {
+      dir: WORKSPACES_DIR,
+      error: err instanceof Error ? err.message : "unknown",
+    });
+    return [];
+  }
+
+  const configs: WorkspaceConfig[] = [];
+  for (const entry of entries) {
+    const file = path.join(WORKSPACES_DIR, entry, "business.json");
+    try {
+      const parsed: unknown = JSON.parse(await fs.readFile(file, "utf8"));
+      if (!isWorkspaceConfig(parsed)) {
+        log.warn("business.json missing slug or name; skipped", { file });
+        continue;
+      }
+      configs.push(parsed);
+    } catch (err) {
+      // ENOENT is expected for non-workspace entries like SETUP.md.
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") {
+        log.warn("could not read business.json; skipped", {
+          file,
+          error: err instanceof Error ? err.message : "unknown",
+        });
+      }
+    }
+  }
+  return configs.sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+/** Demo CRM rows so a fresh dashboard is not blank. Never inserted twice. */
+async function seedDemoRows(business: Business): Promise<void> {
+  if ((await db.listContacts(business.id)).length > 0) return;
+
+  await db.upsertContact(business.id, {
+    name: "Demo Contact",
+    email: "demo@example.com",
+    phone: null,
+    stage: "lead",
+    source: "seed",
+    tags: ["demo"],
+  });
+  await db.logEvent(business.id, "seed.created", { slug: business.slug });
+}
+
+/**
+ * Registers every workspace as a business. Returns them, with the configured
+ * default first so callers that need "the" business get a predictable one.
+ */
+export async function seed(): Promise<Business[]> {
+  const workspaces = await readWorkspaces();
+  const registered: Business[] = [];
+
+  for (const workspace of workspaces) {
+    const existing = await db.businesses.getBySlug(workspace.slug);
+    const business =
+      existing ??
+      (await db.businesses.create({
+        name: workspace.name,
+        slug: workspace.slug,
+        timezone: workspace.timezone ?? "UTC",
+      }));
+
+    if (!existing) log.info("business registered", { slug: business.slug, id: business.id });
+    if (config.seedDemoData) await seedDemoRows(business);
+
+    registered.push(business);
+  }
+
+  if (registered.length === 0) {
+    log.warn("no businesses registered — the dashboard will be empty");
+  }
+
+  // Default first; the rest keep their slug order.
+  return registered.sort((a, b) => {
+    if (a.slug === config.defaultBusinessSlug) return -1;
+    if (b.slug === config.defaultBusinessSlug) return 1;
+    return 0;
+  });
 }

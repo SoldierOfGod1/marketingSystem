@@ -2,7 +2,7 @@
  * Smoke tests: providers mock-fallback, queue retry, orchestrator wiring.
  * These run with zero credentials (everything in mock mode).
  */
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { providers, allProviders, providerStatuses } from "../providers/index.js";
 import { TaskQueue } from "../core/queue/taskQueue.js";
 import { VectorStore } from "../core/memory/vectorStore.js";
@@ -65,11 +65,35 @@ describe("vector memory", () => {
 });
 
 describe("orchestrator", () => {
-  beforeAll(() => registerHandlers());
+  let businessId: string;
+
+  beforeAll(async () => {
+    const { resetTestDb } = await import("../tests/helpers/testDb.js");
+    const { db } = await import("../data/db.js");
+    await resetTestDb();
+    businessId = (await db.businesses.create({ name: "Orch Co", slug: "orch-co" })).id;
+    registerHandlers();
+  });
+
+  afterAll(async () => {
+    const { closePool } = await import("../data/pg.js");
+    await closePool();
+  });
+
   it("drains a publish-social task to success", async () => {
-    queue.enqueue("publish-social", { channel: "meta", message: "launch day" });
+    queue.enqueue("publish-social", { businessId, channel: "meta", message: "launch day" });
     await drainNow();
-    const succeeded = queue.list({ status: "succeeded" });
-    expect(succeeded.length).toBeGreaterThan(0);
+    expect(queue.list({ status: "succeeded" }).length).toBeGreaterThan(0);
+  });
+
+  it("dead-letters a task that lost its businessId rather than guessing a tenant", async () => {
+    queue.enqueue("publish-social", { channel: "meta", message: "orphan" });
+    await drainNow();
+    await drainNow();
+    await drainNow();
+    await drainNow();
+
+    const broken = queue.list().filter((t) => t.lastError?.includes("no businessId"));
+    expect(broken.length).toBeGreaterThan(0);
   });
 });

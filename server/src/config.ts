@@ -5,7 +5,18 @@
  * corresponding provider automatically runs in `mock` mode so the whole
  * system boots with zero setup. Drop the key in `.env` to go live.
  */
-import "dotenv/config";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { config as loadEnv } from "dotenv";
+
+// `import "dotenv/config"` resolves .env from process.cwd(), which is server/
+// when you run `npm run dev` — but the .env lives at the repo root so the
+// dashboard can share it. Resolve both explicitly, relative to this file, so
+// the working directory stops mattering. Neither call overwrites a variable
+// already set in the real environment.
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+loadEnv({ path: path.join(HERE, "..", "..", ".env") }); // repo root
+loadEnv({ path: path.join(HERE, "..", ".env") }); // server/.env, if one exists
 
 const env = (k: string): string | undefined => {
   const v = process.env[k];
@@ -23,6 +34,15 @@ export const config = {
   env: env("NODE_ENV") ?? "development",
   port: Number(env("PORT") ?? 4000),
   logLevel: env("LOG_LEVEL") ?? "info",
+
+  // Tenancy — businesses are registered from businesses/{slug}/business.json.
+  /** Slug used when a request does not name a business. */
+  defaultBusinessSlug: env("DEFAULT_BUSINESS_SLUG") ?? "expressbnb",
+  /**
+   * Insert demo CRM rows on boot so a fresh dashboard is not blank.
+   * Off in production — nobody wants a fake contact in a real pipeline.
+   */
+  seedDemoData: (env("SEED_DEMO_DATA") ?? (env("NODE_ENV") === "production" ? "false" : "true")) === "true",
 
   // Security — see assertSecurityConfig(); the server refuses to boot without these.
   apiKey: env("API_KEY"),
@@ -44,7 +64,7 @@ export const config = {
   anthropicApiKey: env("ANTHROPIC_API_KEY"),
   anthropicModel: env("ANTHROPIC_MODEL") ?? "claude-opus-4-8",
   redisUrl: env("REDIS_URL"), // when set, BullMQ is used instead of the in-memory queue
-  databaseUrl: env("DATABASE_URL"), // when set, Postgres is used instead of the lowdb file
+  databaseUrl: env("DATABASE_URL"), // required — Postgres is the only backend
   orchestratorIntervalMs: Number(env("ORCHESTRATOR_INTERVAL_MS") ?? 15000),
   webhookSecret: env("WEBHOOK_SECRET"),
 
