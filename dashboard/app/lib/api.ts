@@ -64,8 +64,53 @@ export interface Review {
   platform: string; respondedAt: string | null; createdAt: string;
 }
 
-async function get<T>(path: string): Promise<T> {
-  const res = await fetch(path, { cache: "no-store" });
+// ── Approvals ────────────────────────────────────────────────
+// Mirrors the server's Approval exactly. Content lives in `payload` because
+// what a social post carries and what a review reply carries are not the same
+// shape; the UI narrows it at the point of display.
+
+export type ApprovalKind = "social_post" | "blog_post" | "review_reply" | "seo_page";
+export type ApprovalStatus = "pending" | "approved" | "rejected" | "published" | "failed";
+
+export interface ApiApproval {
+  id: string;
+  kind: ApprovalKind;
+  channel: string;
+  payload: Record<string, unknown>;
+  status: ApprovalStatus;
+  urgent: boolean;
+  failureReason: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+  decidedBy: string | null;
+  publishedAt: string | null;
+  externalRef: string | null;
+}
+
+export interface DecisionResult {
+  ok: boolean;
+  /**
+   * False when the item had already been decided — a double tap, or two tabs
+   * open. Not an error; the caller reconciles against `approval`.
+   */
+  changed: boolean;
+  approval: ApiApproval;
+}
+
+export interface PortfolioSummary {
+  businesses: Array<{ id: string; slug: string; name: string; status: "active" | "paused" }>;
+  /** Keyed by business id. Always present for every business, 0 included. */
+  pendingCounts: Record<string, number>;
+  default: string;
+}
+
+/** Names the business a request is answered for. Omit for the default. */
+function scopeHeaders(slug?: string): HeadersInit | undefined {
+  return slug ? { "x-business-slug": slug } : undefined;
+}
+
+async function get<T>(path: string, slug?: string): Promise<T> {
+  const res = await fetch(path, { cache: "no-store", headers: scopeHeaders(slug) });
   if (!res.ok) throw new Error(`${path} → ${res.status}`);
   return res.json() as Promise<T>;
 }
@@ -92,6 +137,33 @@ export const api = {
   async runNow(): Promise<{ ok: boolean; stats: Record<string, number> }> {
     const res = await fetch("/api/run", { method: "POST" });
     return res.json();
+  },
+
+  // ── Approvals ──────────────────────────────────────────────
+
+  /** Every business plus how many items each has waiting. Counts only. */
+  portfolio: () => get<PortfolioSummary>("/api/portfolio"),
+
+  approvals: (slug: string, status?: ApprovalStatus) =>
+    get<{ approvals: ApiApproval[] }>(
+      `/api/approvals${status ? `?status=${status}` : ""}`,
+      slug,
+    ),
+
+  /**
+   * Record the owner's decision.
+   *
+   * Throws on a real failure so the caller can surface it — an approval that
+   * silently did not save is the one outcome this whole gate exists to avoid.
+   */
+  async decide(slug: string, id: string, decision: "approved" | "rejected"): Promise<DecisionResult> {
+    const res = await fetch(`/api/approvals/${encodeURIComponent(id)}/decide`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-business-slug": slug },
+      body: JSON.stringify({ decision }),
+    });
+    if (!res.ok) throw new Error(`decide ${id} → ${res.status}`);
+    return res.json() as Promise<DecisionResult>;
   },
 };
 

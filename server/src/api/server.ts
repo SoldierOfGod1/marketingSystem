@@ -17,13 +17,49 @@ import { db, dbBackend } from "../data/db.js";
 import { snapshot } from "../data/analytics.js";
 import { generateOwnerReport } from "../data/reports.js";
 import { claudeConfigured } from "../core/claude.js";
-import { ActionSchema } from "./schemas.js";
+import { ActionSchema, ApprovalQuerySchema, DecisionSchema } from "./schemas.js";
 import { requireApiKey } from "./middleware/auth.js";
 import { createRateLimit } from "./middleware/rateLimit.js";
 import { resolveBusiness, getBusinessId } from "./middleware/business.js";
 import type { TaskType } from "../types.js";
 
 const log = createLogger("api");
+
+/**
+ * There is exactly one owner (multi-user logins are explicitly out of scope),
+ * so every decision is attributed to them. The column exists so that when a
+ * second person appears, the audit trail already has a place to say who.
+ */
+const DECIDED_BY = "owner";
+
+/**
+ * Wraps an async handler so a rejected promise reaches the error handler.
+ *
+ * Express 4 does not await route handlers: an async handler that throws
+ * produces an unhandled rejection and a request that hangs until the client
+ * gives up. A database blip therefore presents as a dashboard that spins
+ * forever rather than one that says something went wrong.
+ */
+function route(
+  handler: (req: Request, res: Response) => Promise<unknown>,
+): (req: Request, res: Response, next: express.NextFunction) => void {
+  return (req, res, next) => {
+    handler(req, res).catch(next);
+  };
+}
+
+/**
+ * A path parameter as a single string.
+ *
+ * Express types `req.params` loosely enough to admit an array (repeated
+ * captures). An array here can only be a malformed path, so it collapses to
+ * "" and the route answers 404 — rather than being coerced to "a,b" and
+ * queried for, which would be a lookup nobody meant to make.
+ */
+function pathParam(req: Request, name: string): string {
+  const value = req.params[name];
+  return typeof value === "string" ? value : "";
+}
 
 export function createApp() {
   const app = express();
@@ -96,32 +132,106 @@ export function createApp() {
 
   // The tenant list itself is not business-scoped — it is what the dashboard
   // reads to populate its business switcher.
-  app.get("/api/businesses", async (_req, res) => {
+  app.get("/api/businesses", route(async (_req, res) => {
     res.json({ businesses: await db.businesses.list(), default: config.defaultBusinessSlug });
-  });
+  }));
+
+  /**
+   * The portfolio header: every business plus how many items each has waiting.
+   *
+   * Deliberately not business-scoped, and deliberately counts only — no row
+   * content crosses a tenant boundary here, so the cross-business read is safe
+   * on narrow terms. Anything returning actual approvals stays scoped below.
+   *
+   * Businesses with an empty queue are reported as 0 rather than omitted: a
+   * missing key renders as a blank badge, which reads as "unknown" when the
+   * truth is "clear".
+   */
+  app.get("/api/portfolio", route(async (_req, res) => {
+    const [list, counts] = await Promise.all([
+      db.businesses.list(),
+      db.pendingApprovalCounts(),
+    ]);
+    const pendingCounts = Object.fromEntries(list.map((b) => [b.id, counts[b.id] ?? 0]));
+    res.json({ businesses: list, pendingCounts, default: config.defaultBusinessSlug });
+  }));
 
   // Everything below is answered in the context of exactly one business.
   app.use("/api", resolveBusiness);
 
-  app.get("/api/analytics", async (req, res) => {
+  app.get("/api/analytics", route(async (req, res) => {
     res.json(await snapshot(getBusinessId(req)));
-  });
+  }));
 
-  app.get("/api/report", async (req, res) => {
+  app.get("/api/report", route(async (req, res) => {
     res.json(await generateOwnerReport(getBusinessId(req)));
-  });
+  }));
 
   // CRM reads — every one scoped to the resolved business.
-  app.get("/api/contacts", async (req, res) =>
-    res.json({ contacts: await db.listContacts(getBusinessId(req)) }));
-  app.get("/api/reviews", async (req, res) =>
-    res.json({ reviews: await db.listReviews(getBusinessId(req)) }));
-  app.get("/api/campaigns", async (req, res) =>
-    res.json({ campaigns: await db.listCampaigns(getBusinessId(req)) }));
-  app.get("/api/drafts", async (req, res) =>
-    res.json({ drafts: await db.listDrafts(getBusinessId(req)) }));
-  app.get("/api/events", async (req, res) =>
-    res.json({ events: await db.listEvents(getBusinessId(req), 50) }));
+  app.get("/api/contacts", route(async (req, res) =>
+    res.json({ contacts: await db.listContacts(getBusinessId(req)) })));
+  app.get("/api/reviews", route(async (req, res) =>
+    res.json({ reviews: await db.listReviews(getBusinessId(req)) })));
+  app.get("/api/campaigns", route(async (req, res) =>
+    res.json({ campaigns: await db.listCampaigns(getBusinessId(req)) })));
+  app.get("/api/drafts", route(async (req, res) =>
+    res.json({ drafts: await db.listDrafts(getBusinessId(req)) })));
+  app.get("/api/events", route(async (req, res) =>
+    res.json({ events: await db.listEvents(getBusinessId(req), 50) })));
+
+  // ── Approvals — the autonomy gate ──────────────────────────────────────────
+
+  app.get("/api/approvals", route(async (req, res) => {
+    const parsed = ApprovalQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      res.status(400).json({ ok: false, error: parsed.error.flatten() });
+      return;
+    }
+    const { status, limit, offset } = parsed.data;
+    res.json({ approvals: await db.listApprovals(getBusinessId(req), { status, limit, offset }) });
+  }));
+
+  app.get("/api/approvals/:id", route(async (req, res) => {
+    const approval = await db.getApproval(getBusinessId(req), pathParam(req, "id"));
+    // Another tenant's id and a nonexistent id are the same 404 by design —
+    // distinguishing them would turn this route into a probe for whether a
+    // given id exists somewhere else in the system.
+    if (!approval) {
+      res.status(404).json({ ok: false, error: "not found" });
+      return;
+    }
+    res.json({ approval });
+  }));
+
+  /**
+   * The tap. `changed: false` means the row was already decided — a second tap
+   * or a duplicate submit — and is answered 200, because neither of those is a
+   * fault. The caller reconciles against the returned row.
+   */
+  app.post("/api/approvals/:id/decide", route(async (req, res) => {
+    const parsed = DecisionSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ ok: false, error: parsed.error.flatten() });
+      return;
+    }
+
+    const businessId = getBusinessId(req);
+    const result = await db.decideApproval(businessId, pathParam(req, "id"), parsed.data.decision, DECIDED_BY);
+    if (!result) {
+      res.status(404).json({ ok: false, error: "not found" });
+      return;
+    }
+
+    // Logged with business_id per the observability rule, and without payload:
+    // an approval body can carry a customer's review text.
+    log.info("approval decided", {
+      businessId,
+      approvalId: result.approval.id,
+      decision: parsed.data.decision,
+      changed: result.changed,
+    });
+    res.json({ ok: true, changed: result.changed, approval: result.approval });
+  }));
 
   // Tasks
   app.get("/api/tasks", (_req, res) => res.json({ tasks: queue.list(), stats: queue.stats() }));

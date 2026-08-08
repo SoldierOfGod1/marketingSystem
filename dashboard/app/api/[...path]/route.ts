@@ -37,6 +37,12 @@ async function proxy(req: Request, path: string[]): Promise<Response> {
   const contentType = req.headers.get("content-type");
   if (contentType) headers["content-type"] = contentType;
 
+  // Which business the request is answered for. Forwarded rather than pinned
+  // here because the portfolio view legitimately reads several in turn; the
+  // backend still 404s an unknown slug, so this cannot widen access.
+  const businessSlug = req.headers.get("x-business-slug");
+  if (businessSlug) headers["x-business-slug"] = businessSlug;
+
   // `fetch` sets no forwarding header, so without this every dashboard user
   // shares one rate-limit bucket. Only honoured when the backend is configured
   // with TRUST_PROXY_HOPS>0, which is valid only if it sits behind this proxy.

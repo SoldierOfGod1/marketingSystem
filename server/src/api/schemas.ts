@@ -123,3 +123,44 @@ function delay() {
 }
 
 export type ActionRequest = z.infer<typeof ActionSchema>;
+
+// ─────────────────────────────────────────────────────────────
+// Approvals
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * The queue read.
+ *
+ * An unparseable or out-of-range value is a 400 rather than a silent fallback
+ * to the default: `?status=pendign` returning the whole queue reads as "nothing
+ * is pending", which is the opposite of the truth.
+ */
+export const ApprovalQuerySchema = z
+  .object({
+    status: z.enum(["pending", "approved", "rejected", "published", "failed"]).optional(),
+    // Coerced because query strings are always strings; capped because an
+    // uncapped limit is a way to ask one request to serialise the whole table.
+    limit: z.coerce.number().int().min(1).max(200).optional(),
+    offset: z.coerce.number().int().min(0).optional(),
+    // `business` is consumed by resolveBusiness upstream; allowed through here
+    // so a scoped request is not rejected as an unknown parameter.
+    business: z.string().optional(),
+  })
+  .strict();
+
+/**
+ * The owner's tap.
+ *
+ * Only the two decisions a human can make. `published` and `failed` are real
+ * statuses but not decisions — reaching them requires an actual publish
+ * attempt, so they are not offered here.
+ *
+ * `.strict()` is doing real work: it rejects a body carrying `businessId`
+ * outright rather than ignoring it, so a caller attempting to name a tenant
+ * gets a 400 instead of a 200 that silently did something else.
+ */
+export const DecisionSchema = z
+  .object({
+    decision: z.enum(["approved", "rejected"]),
+  })
+  .strict();

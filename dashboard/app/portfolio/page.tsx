@@ -6,32 +6,84 @@
  * how are we doing → which business → what is still fake. Numbers come last
  * because a number you cannot act on is decoration.
  */
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { RollupRow } from "../components/portfolio/RollupRow";
 import { ApprovalQueue } from "../components/portfolio/ApprovalQueue";
 import { BusinessGrid, SetupChecklist } from "../components/portfolio/BusinessGrid";
 import { BusinessTab, HealthDot } from "../components/portfolio/bits";
+import { api } from "../lib/api";
 import {
-  BUSINESSES, BUSINESS_BY_SLUG, DEMO_APPROVALS, DEMO_METRICS, METRICS_BY_SLUG,
-  type BusinessSlug,
+  BUSINESSES, BUSINESS_BY_SLUG, toUiApproval,
+  type Approval, type BusinessSlug,
 } from "../lib/businesses";
 
 type Scope = BusinessSlug | "all";
 
 export default function PortfolioPage() {
   const [scope, setScope] = useState<Scope>("all");
+  const [approvals, setApprovals] = useState<readonly Approval[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  /**
+   * One request per business rather than one for all three.
+   *
+   * The scoped endpoint is the only one that returns approval *content*, and
+   * keeping it that way is what makes a cross-tenant leak structurally
+   * impossible rather than merely unlikely. Three small requests is a cheap
+   * price for that; the roll-up counts come from `/api/portfolio` separately.
+   */
+  const load = useCallback(async () => {
+    try {
+      const results = await Promise.all(
+        BUSINESSES.map(async (b) => {
+          const { approvals: rows } = await api.approvals(b.slug);
+          return rows.map((row) => toUiApproval(row, b.slug));
+        }),
+      );
+      setApprovals(results.flat());
+      setError(null);
+    } catch (err) {
+      // Keep whatever was already on screen — blanking the queue because one
+      // refresh failed would look like "you are clear" when you are not.
+      setError(err instanceof Error ? err.message : "could not reach the API");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const decide = useCallback(
+    async (item: Approval, decision: "approved" | "rejected") => {
+      await api.decide(item.business, item.id, decision);
+      // Refetch rather than patching local state: if the server disagreed
+      // (already decided elsewhere), its answer is the one that is true.
+      await load();
+    },
+    [load],
+  );
 
   const pendingByBusiness = useMemo(() => {
     const counts = {} as Record<BusinessSlug, number>;
     for (const b of BUSINESSES) counts[b.slug] = 0;
-    for (const a of DEMO_APPROVALS) counts[a.business] += 1;
+    for (const a of approvals) {
+      if ((a.status ?? "pending") === "pending") counts[a.business] += 1;
+    }
     return counts;
-  }, []);
+  }, [approvals]);
 
-  const pendingTotal = DEMO_APPROVALS.length;
+  const isPending = (a: Approval) => (a.status ?? "pending") === "pending";
+  const inScope = (a: Approval) => scope === "all" || a.business === scope;
+  const pendingTotal = approvals.filter(isPending).length;
   const pendingScoped = scope === "all" ? pendingTotal : pendingByBusiness[scope];
-  const urgent = DEMO_APPROVALS.filter((a) => a.urgent && (scope === "all" || a.business === scope));
+  const publishedScoped = approvals.filter((a) => a.status === "published" && inScope(a)).length;
+  const urgent = approvals.filter(
+    (a) => a.urgent && isPending(a) && (scope === "all" || a.business === scope),
+  );
   const scoped = scope === "all" ? null : BUSINESS_BY_SLUG[scope];
   const troubled = BUSINESSES.filter((b) => b.health !== "ok");
 
@@ -128,21 +180,27 @@ export default function PortfolioPage() {
           </div>
         )}
 
-        <RollupRow metrics={DEMO_METRICS} scope={scope} />
+        <RollupRow scope={scope} published={publishedScoped} pending={pendingScoped} />
 
         <div
           className="grid"
           style={{ gridTemplateColumns: "minmax(0,1.55fr) minmax(0,1fr)", gap: 18, alignItems: "start" }}
         >
           <div id="queue" style={{ scrollMarginTop: 120 }}>
-            <ApprovalQueue approvals={DEMO_APPROVALS} scope={scope} />
+            <ApprovalQueue
+              approvals={approvals}
+              scope={scope}
+              onDecide={decide}
+              loading={loading}
+              error={error}
+            />
           </div>
 
           <div className="grid" style={{ gap: 18 }}>
             {scope === "all" ? (
-              <BusinessGrid onSelect={setScope} />
+              <BusinessGrid onSelect={setScope} pendingByBusiness={pendingByBusiness} />
             ) : (
-              <ScopedDetail slug={scope} />
+              <ScopedDetail slug={scope} published={publishedScoped} pending={pendingScoped} />
             )}
             <SetupChecklist scope={scope} />
           </div>
@@ -152,7 +210,11 @@ export default function PortfolioPage() {
           className="row"
           style={{ gap: 18, flexWrap: "wrap", paddingTop: 14, borderTop: "1px solid var(--border)", fontSize: 12 }}
         >
-          <span className="muted">mode: demo data</span>
+          {/* Precise about which half is real. "demo data" across the board was
+              true yesterday and would now be a lie about the queue; "live"
+              across the board would be a lie about the metrics. */}
+          <span className="muted">approvals: live</span>
+          <span className="muted">metrics: demo until GA4 connects</span>
           <span className="muted">autonomy: draft → your approval → publish</span>
           <span className="muted">currency: ZAR</span>
           <span className="muted" style={{ marginLeft: "auto" }}>
@@ -165,17 +227,23 @@ export default function PortfolioPage() {
 }
 
 /** Single-business context card. Replaces the comparison grid when scoped. */
-function ScopedDetail({ slug }: { slug: BusinessSlug }) {
+function ScopedDetail({
+  slug, published, pending,
+}: {
+  slug: BusinessSlug; published: number; pending: number;
+}) {
   const b = BUSINESS_BY_SLUG[slug];
-  const m = METRICS_BY_SLUG[slug];
   const accent = `var(${b.accent})`;
 
+  // Search impressions used to sit here on a made-up figure. It is named but
+  // left blank instead — knowing a number is missing is useful; being handed a
+  // fictional one is not.
   const rows: ReadonlyArray<[string, string]> = [
     ["Model", b.model],
     ["Measured on", b.primaryMetricLabel.toLowerCase()],
-    ["Published this month", String(m.published)],
-    ["Awaiting approval", String(m.pendingApproval)],
-    ["Search impressions", m.searchImpressions.toLocaleString()],
+    ["Published", String(published)],
+    ["Awaiting approval", String(pending)],
+    ["Search impressions", "— needs Search Console"],
   ];
 
   return (
