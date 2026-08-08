@@ -123,6 +123,55 @@ export interface Campaign {
 }
 
 // ─────────────────────────────────────────────────────────────
+// Approvals — the autonomy gate
+// ─────────────────────────────────────────────────────────────
+
+/** What is waiting to be approved. */
+export type ApprovalKind = "social_post" | "blog_post" | "review_reply" | "seo_page";
+
+/**
+ * Where an approval is in its life.
+ *
+ * `rejected` and `published` are terminal. `failed` is not — a publish that
+ * failed because a site was down is requeueable once the site is back.
+ */
+export type ApprovalStatus = "pending" | "approved" | "rejected" | "published" | "failed";
+
+export interface Approval {
+  id: string;
+  kind: ApprovalKind;
+  /** Where it would publish: "instagram", "wordpress", "google", … */
+  channel: string;
+  /** Kind-specific content: title, excerpt, body, rating, … */
+  payload: Record<string, unknown>;
+  status: ApprovalStatus;
+  /** Sorts above age in the queue regardless of when it arrived. */
+  urgent: boolean;
+  /** Why a publish failed, or why an approved item was sent back to the queue. */
+  failureReason: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+  decidedBy: string | null;
+  publishedAt: string | null;
+  /** Vendor-native id of the published artifact — the rollback handle. */
+  externalRef: string | null;
+}
+
+/**
+ * The result of attempting a status transition.
+ *
+ * `changed: false` means the transition was refused because the row was not in
+ * the expected state — a second approve tap, or a publish callback arriving
+ * twice. The caller gets the current row back rather than an error, because
+ * neither of those is a fault; they are the normal consequence of a queue that
+ * a human and a retrying worker both touch.
+ */
+export interface TransitionResult {
+  approval: Approval;
+  changed: boolean;
+}
+
+// ─────────────────────────────────────────────────────────────
 // Orchestration
 // ─────────────────────────────────────────────────────────────
 

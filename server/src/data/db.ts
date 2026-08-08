@@ -13,7 +13,10 @@ import { reviews, type ReviewInput } from "./repos/reviews.js";
 import { drafts, type DraftInput } from "./repos/drafts.js";
 import { campaigns, type CampaignInput } from "./repos/campaigns.js";
 import { events } from "./repos/events.js";
-import type { Campaign, Contact, ContentDraft, EventRecord, Review } from "../types.js";
+import { approvals, type ApprovalInput, type ListOptions } from "./repos/approvals.js";
+import type {
+  Approval, Campaign, Contact, ContentDraft, EventRecord, Review, TransitionResult,
+} from "../types.js";
 
 export const db = {
   /** Tenant root. Not business-scoped, for obvious reasons. */
@@ -52,6 +55,41 @@ export const db = {
   },
   addCampaign(businessId: string, input: CampaignInput): Promise<Campaign> {
     return campaigns.add(businessId, input);
+  },
+
+  // ── Approvals (the autonomy gate) ───────────────────────────
+  listApprovals(businessId: string, opts?: ListOptions): Promise<Approval[]> {
+    return approvals.list(businessId, opts);
+  },
+  getApproval(businessId: string, id: string): Promise<Approval | null> {
+    return approvals.get(businessId, id);
+  },
+  addApproval(businessId: string, input: ApprovalInput): Promise<Approval> {
+    return approvals.add(businessId, input);
+  },
+  decideApproval(
+    businessId: string,
+    id: string,
+    decision: "approved" | "rejected",
+    decidedBy: string,
+  ): Promise<TransitionResult | null> {
+    return approvals.decide(businessId, id, decision, decidedBy);
+  },
+  markApprovalPublished(businessId: string, id: string, externalRef: string): Promise<TransitionResult | null> {
+    return approvals.markPublished(businessId, id, externalRef);
+  },
+  markApprovalFailed(businessId: string, id: string, reason: string): Promise<TransitionResult | null> {
+    return approvals.markFailed(businessId, id, reason);
+  },
+  requeueApproval(businessId: string, id: string): Promise<TransitionResult | null> {
+    return approvals.requeue(businessId, id);
+  },
+  revertApprovalToPending(businessId: string, id: string, reason: string): Promise<TransitionResult | null> {
+    return approvals.revertToPending(businessId, id, reason);
+  },
+  /** Counts only, keyed by business id — see the note on the repo method. */
+  pendingApprovalCounts(): Promise<Record<string, number>> {
+    return approvals.pendingCounts();
   },
 
   // ── Events (activity feed / analytics source) ───────────────

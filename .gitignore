@@ -11,3 +11,5 @@ server/data.json
 .turbo/
 coverage/
 *.tsbuildinfo
+# vitest writes a transient config beside vitest.config.ts on each run
+vitest.config.ts.timestamp-*.mjs

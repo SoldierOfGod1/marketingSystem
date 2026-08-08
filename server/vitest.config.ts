@@ -18,5 +18,11 @@ export default defineConfig({
     // Every repository test shares one Postgres database. Run files serially or
     // they truncate each other's rows mid-test.
     fileParallelism: false,
+    // The security suite's beforeAll cold-imports the whole app graph (express,
+    // supertest, orchestrator, 15 providers, pg) through tsx and then runs
+    // migrations. That is real work, and it exceeds vitest's 10s default on a
+    // cold cache — which presented as 40 silently *skipped* tests rather than a
+    // failure, the worst possible way for a security suite to stop running.
+    hookTimeout: 30_000,
   },
 });
