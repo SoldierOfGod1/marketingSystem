@@ -26,12 +26,13 @@ export interface SystemStatus {
   totalCount: number;
 }
 
-export interface Kpi { label: string; value: number; unit: "count" | "currency" | "percent"; delta?: number; }
+export interface Kpi { label: string; value: number | null; unit: "count" | "currency" | "percent"; delta?: number; awaiting?: string; }
 export interface Analytics {
   generatedAt: string;
   kpis: Kpi[];
   funnel: { stage: string; count: number }[];
-  channels: { key: string; name: string; layer: string; mode: string; metric: number }[];
+  /** `metric` is null when the channel's adapter is not live — nothing measured it. */
+  channels: { key: string; name: string; layer: string; mode: string; metric: number | null }[];
   timeseries: { label: string; contacts: number; activity: number; cumulative: number }[];
   bySource: { source: string; count: number }[];
   taskStats: Record<string, number>;

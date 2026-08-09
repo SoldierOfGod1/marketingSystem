@@ -9,16 +9,29 @@ import { memory } from "../core/memory/vectorStore.js";
 
 export interface Kpi {
   label: string;
-  value: number;
+  /**
+   * Null when no connected source can answer this yet. Rendered as an em-dash
+   * with `awaiting` beside it, never as a zero — "we have not measured this"
+   * and "we measured this and it is zero" are different facts.
+   */
+  value: number | null;
   unit: "count" | "currency" | "percent";
-  delta?: number; // vs previous period, as a fraction
+  /**
+   * Change vs the previous period, as a fraction. Only ever set when an actual
+   * previous period was computed. It used to be hardcoded here — six constants
+   * that claimed growth nobody had measured — which is exactly the kind of
+   * number that survives into a decision because it looks like the rest.
+   */
+  delta?: number;
+  /** What has to be connected before `value` can stop being null. */
+  awaiting?: string;
 }
 
 export interface AnalyticsSnapshot {
   generatedAt: string;
   kpis: Kpi[];
   funnel: { stage: string; count: number }[];
-  channels: { key: string; name: string; layer: string; mode: string; metric: number }[];
+  channels: { key: string; name: string; layer: string; mode: string; metric: number | null }[];
   /** Real weekly buckets derived from CRM records — no invented data. */
   timeseries: { label: string; contacts: number; activity: number; cumulative: number }[];
   /** Real contact-source distribution. */
@@ -67,22 +80,23 @@ export async function snapshot(businessId: string): Promise<AnalyticsSnapshot> {
       ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
       : 0;
 
+  /** A mock adapter's output is not a measurement. Only live numbers count. */
+  const liveOnly = (result: { mode: string }, value: number | undefined): number | null =>
+    result.mode === "live" ? value ?? 0 : null;
+
   const kpis: Kpi[] = [
-    { label: "Total Contacts", value: contacts.length, unit: "count", delta: 0.12 },
-    {
-      label: "Customers",
-      value: contacts.filter((c) => c.stage === "customer").length,
-      unit: "count",
-      delta: 0.08,
-    },
-    { label: "Avg Review Rating", value: Number(avgRating.toFixed(2)), unit: "count", delta: 0.03 },
+    // These four are counted from rows this system actually holds, so they are
+    // true the moment there is anything to count.
+    { label: "Total Contacts", value: contacts.length, unit: "count" },
+    { label: "Customers", value: contacts.filter((c) => c.stage === "customer").length, unit: "count" },
+    { label: "Avg Review Rating", value: reviews.length > 0 ? Number(avgRating.toFixed(2)) : null, unit: "count", awaiting: "No reviews synced yet" },
     { label: "Active Campaigns", value: campaigns.filter((c) => c.status === "active").length, unit: "count" },
-    { label: "Content Drafts", value: drafts.length, unit: "count", delta: 0.25 },
+    { label: "Content Drafts", value: drafts.length, unit: "count" },
     {
       label: "Ad Spend (30d)",
-      value: (ga.data as { spend?: number } | null)?.spend ?? 0,
+      value: liveOnly(ga, (ga.data as { spend?: number } | null)?.spend),
       unit: "currency",
-      delta: -0.05,
+      awaiting: "Connect Meta Ads",
     },
   ];
 
@@ -91,12 +105,14 @@ export async function snapshot(businessId: string): Promise<AnalyticsSnapshot> {
     count: contacts.filter((c) => c.stage === stage).length,
   }));
 
+  // A follower count from a mock adapter is invented, so it is reported as null
+  // rather than as a number the strip would happily draw a bar for.
   const channels = [
-    { key: "meta", name: "Meta", layer: "social", mode: fb.mode, metric: (fb.data as { followers?: number } | null)?.followers ?? 0 },
-    { key: "instagram", name: "Instagram", layer: "social", mode: ig.mode, metric: (ig.data as { followers?: number } | null)?.followers ?? 0 },
+    { key: "meta", name: "Meta", layer: "social", mode: fb.mode, metric: liveOnly(fb, (fb.data as { followers?: number } | null)?.followers) },
+    { key: "instagram", name: "Instagram", layer: "social", mode: ig.mode, metric: liveOnly(ig, (ig.data as { followers?: number } | null)?.followers) },
     ...statuses
       .filter((s) => !["meta", "instagram"].includes(s.key))
-      .map((s) => ({ key: s.key, name: s.name, layer: s.layer, mode: s.mode, metric: 0 })),
+      .map((s) => ({ key: s.key, name: s.name, layer: s.layer, mode: s.mode, metric: null })),
   ];
 
   // Real weekly time-series from CRM records.

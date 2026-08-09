@@ -23,9 +23,16 @@ export interface OwnerReport {
 
 export async function generateOwnerReport(businessId: string): Promise<OwnerReport> {
   const snap = await snapshot(businessId);
-  const kpiLines = snap.kpis
-    .map((k) => `- ${k.label}: ${k.value}${k.unit === "percent" ? "%" : ""}`)
-    .join("\n");
+  // Unmeasured KPIs are named as unmeasured rather than interpolated, which
+  // would put the literal "null" in the prompt and invite the model to write a
+  // paragraph about a number that does not exist.
+  const measured = snap.kpis.filter((k) => k.value !== null);
+  const unmeasured = snap.kpis.filter((k) => k.value === null);
+
+  const kpiLines = [
+    ...measured.map((k) => `- ${k.label}: ${k.value}${k.unit === "percent" ? "%" : ""}`),
+    ...unmeasured.map((k) => `- ${k.label}: not measured yet (${k.awaiting ?? "source not connected"})`),
+  ].join("\n");
 
   const prompt = [
     "This week's marketing numbers:",
@@ -33,6 +40,12 @@ export async function generateOwnerReport(businessId: string): Promise<OwnerRepo
     "",
     `Funnel: ${snap.funnel.map((f) => `${f.stage}=${f.count}`).join(", ")}`,
     `Live integrations: ${snap.liveProviders}/${snap.totalProviders}`,
+    "",
+    // Without this the model fills the silence — a summary that infers a trend
+    // from a metric marked "not measured yet" is worse than a short summary.
+    "Only draw conclusions from numbers given above. Where something is marked",
+    "not measured yet, say it is not connected rather than estimating it, and do",
+    "not infer trends from a single period.",
     "",
     "Write the owner summary now.",
   ].join("\n");
