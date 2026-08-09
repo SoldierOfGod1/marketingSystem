@@ -14,10 +14,11 @@ import { createWebhookRouter, webhookRoutes } from "../core/webhooks/router.js";
 import { providerStatuses } from "../providers/index.js";
 import { agents } from "../agents/registry.js";
 import { db, dbBackend } from "../data/db.js";
+import { credentials, vaultAvailable } from "../data/repos/credentials.js";
 import { snapshot } from "../data/analytics.js";
 import { generateOwnerReport } from "../data/reports.js";
 import { claudeConfigured } from "../core/claude.js";
-import { ActionSchema, ApprovalQuerySchema, DecisionSchema } from "./schemas.js";
+import { ActionSchema, ApprovalQuerySchema, CredentialSchema, DecisionSchema } from "./schemas.js";
 import { requireApiKey } from "./middleware/auth.js";
 import { createRateLimit } from "./middleware/rateLimit.js";
 import { resolveBusiness, getBusinessId } from "./middleware/business.js";
@@ -31,6 +32,10 @@ const log = createLogger("api");
  * second person appears, the audit trail already has a place to say who.
  */
 const DECIDED_BY = "owner";
+
+/** Shown verbatim in the dashboard when no master key is configured. */
+const VAULT_SETUP_HINT =
+  "Credential storage is off. Add CREDENTIAL_KEY to .env (openssl rand -hex 32) and restart the server.";
 
 /**
  * Wraps an async handler so a rejected promise reaches the error handler.
@@ -261,6 +266,57 @@ export function createApp() {
     const stats = await drainNow();
     res.json({ ok: true, stats });
   });
+
+  // ── Credentials — connect a vendor account to a business ───────────────────
+  //
+  // Write-only by design. There is no route that returns a stored secret: the
+  // dashboard is told which providers are connected and when, and nothing more.
+  // A "reveal" endpoint would turn one leaked API key into every vendor token
+  // for all three businesses.
+
+  app.get("/api/credentials", route(async (req, res) => {
+    if (!vaultAvailable()) {
+      // 200 with an explicit flag, not an error — "no vault configured" is a
+      // setup state the dashboard should render, not a failure it should retry.
+      res.json({ available: false, credentials: [], reason: VAULT_SETUP_HINT });
+      return;
+    }
+    res.json({ available: true, credentials: await credentials.list(getBusinessId(req)) });
+  }));
+
+  app.post("/api/credentials", route(async (req, res) => {
+    const parsed = CredentialSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ ok: false, error: parsed.error.flatten() });
+      return;
+    }
+    if (!vaultAvailable()) {
+      res.status(503).json({ ok: false, error: VAULT_SETUP_HINT });
+      return;
+    }
+
+    const businessId = getBusinessId(req);
+    const summary = await credentials.put(businessId, parsed.data.provider, parsed.data.secret);
+    // Provider and business only. The secret is never logged, and the response
+    // echoes metadata rather than what was sent.
+    log.info("credential connected", { businessId, provider: parsed.data.provider });
+    res.status(201).json({ ok: true, credential: summary });
+  }));
+
+  app.post("/api/credentials/:provider/disconnect", route(async (req, res) => {
+    if (!vaultAvailable()) {
+      res.status(503).json({ ok: false, error: VAULT_SETUP_HINT });
+      return;
+    }
+    const businessId = getBusinessId(req);
+    const removed = await credentials.remove(businessId, pathParam(req, "provider"));
+    if (!removed) {
+      res.status(404).json({ ok: false, error: "not connected" });
+      return;
+    }
+    log.info("credential disconnected", { businessId, provider: pathParam(req, "provider") });
+    res.json({ ok: true });
+  }));
 
   // Inbound webhooks
   app.use("/webhooks", createWebhookRouter());

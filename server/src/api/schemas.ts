@@ -164,3 +164,33 @@ export const DecisionSchema = z
     decision: z.enum(["approved", "rejected"]),
   })
   .strict();
+
+// ─────────────────────────────────────────────────────────────
+// Credentials
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Providers a credential may be stored for.
+ *
+ * A closed list rather than a free string: an open one lets a typo create a
+ * credential under "instgram" that is stored, encrypted, listed as connected,
+ * and never read by anything.
+ */
+export const CREDENTIAL_PROVIDERS = [
+  "meta", "instagram", "tiktok", "youtube",
+  "wordpress", "googleBusinessProfile", "googleMaps",
+  "metaAds", "googleAds", "woocommerce", "ga4", "searchConsole",
+  "cloudflare", "twilio", "sendgrid", "whatsapp",
+] as const;
+
+export const CredentialSchema = z
+  .object({
+    provider: z.enum(CREDENTIAL_PROVIDERS),
+    /**
+     * Capped generously — an OAuth refresh token can be long — but capped, and
+     * required to be non-empty. An empty secret would store cleanly and then
+     * present as a configured provider that fails at the vendor.
+     */
+    secret: z.string().min(1).max(8_000),
+  })
+  .strict();

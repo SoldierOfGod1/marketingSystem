@@ -11,6 +11,7 @@ import { ThemeToggle } from "../components/ThemeToggle";
 import { RollupRow } from "../components/portfolio/RollupRow";
 import { ApprovalQueue } from "../components/portfolio/ApprovalQueue";
 import { BusinessGrid, SetupChecklist } from "../components/portfolio/BusinessGrid";
+import { ConnectAccounts } from "../components/portfolio/ConnectAccounts";
 import { BusinessTab, HealthDot } from "../components/portfolio/bits";
 import { api } from "../lib/api";
 import {
@@ -202,7 +203,12 @@ export default function PortfolioPage() {
             ) : (
               <ScopedDetail slug={scope} published={publishedScoped} pending={pendingScoped} />
             )}
-            <SetupChecklist scope={scope} />
+            {/* Credentials are per business, so connecting them only makes
+                sense once one is selected. The all-businesses view keeps the
+                read-only checklist. */}
+            {scope === "all"
+              ? <SetupChecklist scope={scope} />
+              : <ConnectAccounts slug={scope} />}
           </div>
         </div>
 

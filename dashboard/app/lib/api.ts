@@ -105,6 +105,23 @@ export interface PortfolioSummary {
   default: string;
 }
 
+// ── Credentials ──────────────────────────────────────────────
+// Metadata only. There is no endpoint that returns a stored secret and this
+// client deliberately has no method that would call one.
+
+export interface CredentialSummary {
+  provider: string;
+  connectedAt: string;
+  rotatedAt: string | null;
+}
+
+export interface CredentialsResponse {
+  /** False when the server has no CREDENTIAL_KEY — a setup state, not an error. */
+  available: boolean;
+  credentials: CredentialSummary[];
+  reason?: string;
+}
+
 /** Names the business a request is answered for. Omit for the default. */
 function scopeHeaders(slug?: string): HeadersInit | undefined {
   return slug ? { "x-business-slug": slug } : undefined;
@@ -165,6 +182,41 @@ export const api = {
     });
     if (!res.ok) throw new Error(`decide ${id} → ${res.status}`);
     return res.json() as Promise<DecisionResult>;
+  },
+
+  // ── Connected accounts ─────────────────────────────────────
+
+  credentials: (slug: string) => get<CredentialsResponse>("/api/credentials", slug),
+
+  /**
+   * Store or rotate one vendor secret for a business.
+   *
+   * The secret leaves the browser once, over the same-origin proxy, and is
+   * never read back — the only way to change it afterwards is to send a new
+   * one, which is the intended shape.
+   */
+  async connect(slug: string, provider: string, secret: string): Promise<void> {
+    const res = await fetch("/api/credentials", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-business-slug": slug },
+      body: JSON.stringify({ provider, secret }),
+    });
+    if (!res.ok) {
+      // Surface the server's reason (missing CREDENTIAL_KEY, bad provider)
+      // rather than a bare status — this is a setup flow and the reason is
+      // the whole point.
+      const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+      const reason = typeof body?.error === "string" ? body.error : `HTTP ${res.status}`;
+      throw new Error(reason);
+    }
+  },
+
+  async disconnect(slug: string, provider: string): Promise<void> {
+    const res = await fetch(`/api/credentials/${encodeURIComponent(provider)}/disconnect`, {
+      method: "POST",
+      headers: { "x-business-slug": slug },
+    });
+    if (!res.ok) throw new Error(`disconnect ${provider} → ${res.status}`);
   },
 };
 

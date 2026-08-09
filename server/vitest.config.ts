@@ -14,6 +14,10 @@ export default defineConfig({
       API_KEY: process.env.API_KEY ?? "test-api-key-at-least-32-characters-long",
       WEBHOOK_SECRET: process.env.WEBHOOK_SECRET ?? "test-webhook-secret-at-least-32-chars-long",
       CORS_ORIGINS: process.env.CORS_ORIGINS ?? "http://localhost:3000",
+      // The credential vault is optional in production but must be present for
+      // its own suite. A fixed test key keeps the suite deterministic.
+      CREDENTIAL_KEY:
+        process.env.CREDENTIAL_KEY ?? "5c1f4a2e9d70b83c6a15e0f27d4b98c3e6a70f1d52b8c94e03a6d1f782b5c40e",
     },
     // Every repository test shares one Postgres database. Run files serially or
     // they truncate each other's rows mid-test.

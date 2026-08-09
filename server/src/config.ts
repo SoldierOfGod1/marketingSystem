@@ -8,6 +8,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as loadEnv } from "dotenv";
+import { deriveKey } from "./core/security/credentialCrypto.js";
 
 // `import "dotenv/config"` resolves .env from process.cwd(), which is server/
 // when you run `npm run dev` — but the .env lives at the repo root so the
@@ -67,6 +68,16 @@ export const config = {
   databaseUrl: env("DATABASE_URL"), // required — Postgres is the only backend
   orchestratorIntervalMs: Number(env("ORCHESTRATOR_INTERVAL_MS") ?? 15000),
   webhookSecret: env("WEBHOOK_SECRET"),
+  /**
+   * Master key for the credential vault (32 bytes hex).
+   *
+   * Optional, unlike API_KEY and WEBHOOK_SECRET: without it the system runs
+   * exactly as before, with providers configured from .env. It is only needed
+   * to connect accounts from the dashboard. When it *is* set it must be a real
+   * key — a malformed one throws at boot rather than at the moment someone
+   * tries to read a token.
+   */
+  credentialKey: env("CREDENTIAL_KEY"),
 
   // Social Media layer
   metaAccessToken: env("META_ACCESS_TOKEN"),
@@ -154,6 +165,20 @@ export function assertSecurityConfig(cfg: Config = config): void {
 
   if (cfg.corsOrigins.length === 0) {
     problems.push("CORS_ORIGINS is required (e.g. http://localhost:3000)");
+  }
+
+  // Absent is fine — the credential vault is simply unavailable. Present but
+  // malformed is not: it would boot cleanly and then fail on the first attempt
+  // to read a token, long after whoever set it has moved on.
+  if (cfg.credentialKey) {
+    try {
+      deriveKey(cfg.credentialKey);
+    } catch (err) {
+      problems.push(err instanceof Error ? err.message : "CREDENTIAL_KEY is invalid");
+    }
+    if (cfg.credentialKey === cfg.apiKey || cfg.credentialKey === cfg.webhookSecret) {
+      problems.push("CREDENTIAL_KEY must differ from API_KEY and WEBHOOK_SECRET");
+    }
   }
 
   if (problems.length > 0) {
