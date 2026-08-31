@@ -14,6 +14,7 @@ import { drafts, type DraftInput } from "./repos/drafts.js";
 import { campaigns, type CampaignInput } from "./repos/campaigns.js";
 import { events } from "./repos/events.js";
 import { approvals, type ApprovalInput, type ListOptions } from "./repos/approvals.js";
+import { metrics, type MetricPoint, type MetricSource, type StoredMetric } from "./repos/metrics.js";
 import type {
   Approval, Campaign, Contact, ContentDraft, EventRecord, Review, TransitionResult,
 } from "../types.js";
@@ -90,6 +91,29 @@ export const db = {
   /** Counts only, keyed by business id — see the note on the repo method. */
   pendingApprovalCounts(): Promise<Record<string, number>> {
     return approvals.pendingCounts();
+  },
+
+  // ── Metrics (measurements, never invented) ──────────────────
+  /**
+   * Exposed as the repository rather than flattened into methods like the rest.
+   *
+   * Every other entity here has two or three operations; metrics has six reads
+   * whose distinctions are load-bearing — `total` refuses money, `series` is
+   * for charting, `latest` is for tiles — and flattening them would produce
+   * `db.totalMetricByCurrency(...)` names that hide which rule applies.
+   */
+  metrics,
+
+  recordMetrics(businessId: string, points: readonly MetricPoint[]): Promise<void> {
+    return metrics.record(businessId, points);
+  },
+  latestMetric(businessId: string, source: MetricSource, metric: string): Promise<StoredMetric | null> {
+    return metrics.latest(businessId, source, metric);
+  },
+  metricSeries(
+    businessId: string, source: MetricSource, metric: string, since: string,
+  ): Promise<StoredMetric[]> {
+    return metrics.series(businessId, source, metric, since);
   },
 
   // ── Events (activity feed / analytics source) ───────────────

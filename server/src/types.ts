@@ -15,7 +15,11 @@ export type ProviderLayer =
   | "seo"
   | "ads"
   | "content"
-  | "operations";
+  | "operations"
+  // Measurement, not marketing. GA4 and Search Console tell you what happened;
+  // they do not act. Filing them under "seo" would put a read-only source in a
+  // layer that publishes.
+  | "analytics";
 
 /** Health/credential status of a single integration. */
 export type ProviderMode = "live" | "mock";
@@ -184,6 +188,7 @@ export type TaskType =
   | "send-email"
   | "launch-ad"
   | "generate-report"
+  | "ingest-metrics"
   | "webhook";
 
 export type TaskStatus = "queued" | "running" | "succeeded" | "failed" | "dead";

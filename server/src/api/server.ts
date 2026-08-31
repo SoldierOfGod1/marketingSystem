@@ -127,6 +127,11 @@ export function createApp() {
         ads: statuses.filter((s) => s.layer === "ads"),
         content: statuses.filter((s) => s.layer === "content"),
         operations: statuses.filter((s) => s.layer === "operations"),
+        // Measurement sources. `mode` here reports whether the OAuth client is
+        // configured, not whether any given business has connected — that is
+        // per business, and answered by the ingest summary rather than a
+        // singleton provider that would have to claim one answer for all three.
+        analytics: statuses.filter((s) => s.layer === "analytics"),
       },
       liveCount: statuses.filter((s) => s.mode === "live").length,
       totalCount: statuses.length,

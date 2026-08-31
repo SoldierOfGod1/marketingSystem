@@ -7,6 +7,7 @@
  * which means adding a TaskType without a schema is a compile error.
  */
 import { z } from "zod";
+import { parseGa4Secret, parseGscSecret } from "../providers/analytics/connection.js";
 import type { TaskType } from "../types.js";
 
 const CHANNELS = ["meta", "instagram", "tiktok", "youtube", "buffer", "wordpress", "sms", "email"] as const;
@@ -93,6 +94,18 @@ export const PayloadSchemas = {
     .strict(),
 
   "generate-report": empty,
+
+  /**
+   * `days` is how far back to ask each source for.
+   *
+   * Capped at 365 because both Google APIs slow sharply over longer windows and
+   * an accidental 10-year backfill would burn the daily quota in one request.
+   */
+  "ingest-metrics": z
+    .object({
+      days: z.number().int().positive().max(365).default(28),
+    })
+    .strict(),
 
   webhook: z
     .object({
@@ -193,4 +206,30 @@ export const CredentialSchema = z
      */
     secret: z.string().min(1).max(8_000),
   })
-  .strict();
+  .strict()
+  /**
+   * The two Google providers carry a structured connection, not a bare token —
+   * a refresh token plus the property it grants access to. Validated with the
+   * same parser the ingest loop reads it back with, so a connection that would
+   * be unusable is refused here rather than stored, encrypted, and listed as
+   * connected while returning nothing forever.
+   */
+  .superRefine((value, ctx) => {
+    const parse =
+      value.provider === "ga4" ? parseGa4Secret
+      : value.provider === "searchConsole" ? parseGscSecret
+      : null;
+    if (!parse) return;
+
+    try {
+      parse(value.secret);
+    } catch (err) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["secret"],
+        // The parser's messages name the missing field and never echo the
+        // secret, so they are safe to return to the dashboard.
+        message: err instanceof Error ? err.message : "connection is not valid",
+      });
+    }
+  });

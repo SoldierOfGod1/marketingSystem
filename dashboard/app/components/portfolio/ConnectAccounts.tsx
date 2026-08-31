@@ -18,6 +18,20 @@ import { Panel } from "../primitives";
 import { api, type CredentialSummary } from "../../lib/api";
 import { BUSINESS_BY_SLUG, type BusinessSlug } from "../../lib/businesses";
 
+/**
+ * One input in a connection form.
+ *
+ * `secret: false` marks a value that is not sensitive — a GA4 property id is
+ * printed on a Google settings page. Those render as ordinary text so they can
+ * be checked for typos, which matters: a mistyped property id produces a
+ * connection that saves cleanly and then measures nothing.
+ */
+interface ConnectionField {
+  key: string;
+  label: string;
+  secret: boolean;
+}
+
 interface ProviderSpec {
   id: string;
   label: string;
@@ -26,6 +40,33 @@ interface ProviderSpec {
   hint: string;
   /** Set when the account cannot go live today however correct the secret is. */
   blocked?: string;
+  /**
+   * Set when the connection needs more than one value.
+   *
+   * Google is the case that needs it: a refresh token alone grants access to
+   * nothing in particular, and a property id alone grants nothing at all. They
+   * are stored as one credential so that disconnecting Google cannot leave a
+   * stale property id behind to be paired with the next token.
+   */
+  fields?: ConnectionField[];
+}
+
+/** Every spec as a list of fields, so the form has one shape to render. */
+function fieldsOf(spec: ProviderSpec): ConnectionField[] {
+  return spec.fields ?? [{ key: "secret", label: spec.secretLabel, secret: true }];
+}
+
+/**
+ * What actually goes to the server.
+ *
+ * A single-field provider sends the bare secret it always did. A multi-field
+ * one sends JSON, which is the shape the server parses and refuses to store if
+ * it is incomplete.
+ */
+function composeSecret(spec: ProviderSpec, values: Record<string, string>): string {
+  if (!spec.fields) return (values.secret ?? "").trim();
+  const entries = spec.fields.map((f) => [f.key, (values[f.key] ?? "").trim()] as const);
+  return JSON.stringify(Object.fromEntries(entries));
 }
 
 /**
@@ -33,6 +74,33 @@ interface ProviderSpec {
  * order worth doing them in — not alphabetically, and not by how interesting
  * the platform is.
  */
+/**
+ * Measurement first, because nothing else in the dashboard is real until this
+ * is done — and because it is the fastest of the three groups to finish.
+ */
+const MEASUREMENT: ProviderSpec[] = [
+  {
+    id: "ga4",
+    label: "Google Analytics 4",
+    secretLabel: "Connection",
+    hint: "Visitors, sessions and conversions. Property id is the number in GA4 → Admin → Property details.",
+    fields: [
+      { key: "propertyId", label: "GA4 property id", secret: false },
+      { key: "refreshToken", label: "OAuth refresh token", secret: true },
+    ],
+  },
+  {
+    id: "searchConsole",
+    label: "Google Search Console",
+    secretLabel: "Connection",
+    hint: "Clicks, impressions and the queries people actually typed. Site URL exactly as Search Console lists it.",
+    fields: [
+      { key: "siteUrl", label: "Site URL, e.g. sc-domain:example.co.za", secret: false },
+      { key: "refreshToken", label: "OAuth refresh token", secret: true },
+    ],
+  },
+];
+
 const READY_NOW: ProviderSpec[] = [
   {
     id: "wordpress",
@@ -92,19 +160,24 @@ function Row({
   slug: BusinessSlug;
   onChanged: () => Promise<void>;
 }) {
-  const [secret, setSecret] = useState("");
+  const fields = fieldsOf(spec);
+  const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Every field is required. A half-filled Google connection is exactly what
+  // the server refuses, so there is no reason to let it be sent.
+  const complete = fields.every((f) => (values[f.key] ?? "").trim().length > 0);
+
   const submit = async () => {
-    if (!secret.trim()) return;
+    if (!complete) return;
     setBusy(true);
     setError(null);
     try {
-      await api.connect(slug, spec.id, secret.trim());
-      // Clear immediately — the value is stored and must not linger in a field
-      // where a screenshot or a shoulder would catch it.
-      setSecret("");
+      await api.connect(slug, spec.id, composeSecret(spec, values));
+      // Clear immediately — the values are stored and must not linger in a
+      // field where a screenshot or a shoulder would catch them.
+      setValues({});
       await onChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : "could not save");
@@ -153,22 +226,25 @@ function Row({
         {spec.blocked && <><br />{spec.blocked}.</>}
       </div>
 
-      <div className="row" style={{ gap: 8 }}>
-        <input
-          type="password"
-          value={secret}
-          disabled={busy}
-          onChange={(e) => setSecret(e.target.value)}
-          placeholder={connected ? `Replace ${spec.secretLabel.toLowerCase()}` : spec.secretLabel}
-          aria-label={`${spec.label} ${spec.secretLabel}`}
-          autoComplete="off"
-          spellCheck={false}
-          style={{ flex: 1, minWidth: 0, height: 32, fontSize: 12.5 }}
-        />
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        {fields.map((field) => (
+          <input
+            key={field.key}
+            type={field.secret ? "password" : "text"}
+            value={values[field.key] ?? ""}
+            disabled={busy}
+            onChange={(e) => setValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
+            placeholder={connected ? `Replace ${field.label.toLowerCase()}` : field.label}
+            aria-label={`${spec.label} ${field.label}`}
+            autoComplete="off"
+            spellCheck={false}
+            style={{ width: "100%", minWidth: 0, height: 32, fontSize: 12.5 }}
+          />
+        ))}
         <button
           className="btn btn-primary"
-          style={{ height: 32, paddingInline: 13, fontSize: 12 }}
-          disabled={busy || !secret.trim()}
+          style={{ height: 32, paddingInline: 13, fontSize: 12, alignSelf: "flex-start" }}
+          disabled={busy || !complete}
           onClick={submit}
         >
           {busy ? "…" : connected ? "Rotate" : "Connect"}
@@ -244,6 +320,13 @@ export function ConnectAccounts({ slug }: { slug: BusinessSlug }) {
           </div>
 
           <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".07em", color: "var(--text-2)", marginTop: 6 }}>
+            Measurement — do these first, every number depends on them
+          </div>
+          {MEASUREMENT.map((spec) => (
+            <Row key={spec.id} spec={spec} connected={byProvider.get(spec.id)} slug={slug} onChanged={load} />
+          ))}
+
+          <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".07em", color: "var(--text-2)", marginTop: 16 }}>
             Works today
           </div>
           {READY_NOW.map((spec) => (

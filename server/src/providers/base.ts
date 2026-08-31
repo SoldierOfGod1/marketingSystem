@@ -62,15 +62,26 @@ export abstract class BaseProvider {
     action: string,
     live: () => Promise<{ data: T; externalId?: string }>,
     mock: () => { data: T; externalId?: string },
+    /**
+     * Overrides `configured` for this one call.
+     *
+     * Most providers are configured once, globally, from .env. The analytics
+     * adapters are not: GA4 is live for ExpressBNB and mock for NovaVida at the
+     * same moment, because liveness depends on which business holds a stored
+     * credential. Without this, a singleton provider would have to claim one
+     * answer for all three.
+     */
+    liveOverride?: boolean,
   ): Promise<ProviderResult<T>> {
     const started = Date.now();
+    const isLive = liveOverride ?? this.configured;
     const base = {
       provider: this.key,
       action,
       at: new Date().toISOString(),
     };
 
-    if (!this.configured) {
+    if (!isLive) {
       const m = mock();
       const latencyMs = Date.now() - started;
       this.log.debug("mock action", { action, latencyMs });

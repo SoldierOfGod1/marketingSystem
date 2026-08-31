@@ -14,14 +14,30 @@ Keys go in `.env` at the repo root, prefixed per business: `EXPRESSBNB_`, `NOVAV
 Nothing in the dashboard is real until this is done. This is also the fastest win: data
 starts flowing within about 24 hours.
 
+**One OAuth client, then one connection per business.** The client id and secret are
+the only Google values that go in `.env`. Everything per-business is entered in the
+dashboard and stored encrypted, because each business authorises its own Google account.
+
+- [ ] **Google Cloud project** — one, shared by all three businesses
+  - [ ] Enable the **Google Analytics Data API** and the **Search Console API**
+  - [ ] Create an **OAuth 2.0 client** (type: Web application)
+  - → `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` in `.env`
 - [ ] **Google Analytics 4** — create one property per site (3 total) at analytics.google.com
-  - [ ] Enable the **GA4 Data API** in Google Cloud Console
-  - [ ] Create a **service account**, download the JSON key
-  - [ ] Add that service account's email as a **Viewer** on all 3 properties
-  - → `GA4_SERVICE_ACCOUNT_JSON`, `EXPRESSBNB_GA4_PROPERTY_ID`, `NOVAVIDA_GA4_PROPERTY_ID`, `DRIPFONTEIN_GA4_PROPERTY_ID`
+  - [ ] Note each **property id** — GA4 → Admin → Property details. The bare number,
+        e.g. `480123456`
 - [ ] **Google Search Console** — verify all 3 domains (DNS TXT record is easiest)
-  - [ ] Add the same service account as a user on each property
-  - → `EXPRESSBNB_GSC_SITE_URL`, `NOVAVIDA_GSC_SITE_URL`, `DRIPFONTEIN_GSC_SITE_URL`
+  - [ ] Note each **property** exactly as Search Console lists it — usually
+        `sc-domain:expressbnb.co.za`, not the https URL
+- [ ] **Connect each business** — dashboard → Connected accounts → Measurement
+  - [ ] Authorise Google once per business, then paste that business's **refresh token**
+        beside its property id / site URL
+  - Both halves are required. A connection missing either is refused rather than stored,
+    so there is no state where a business looks connected and measures nothing.
+
+> Why per-business refresh tokens rather than one service account: a service account key
+> is a single long-lived secret that reads all three properties, so leaking it leaks all
+> three. Refresh tokens can be revoked one business at a time, from Google's side, without
+> touching the others.
 - [ ] **Cloudflare Web Analytics** — free, unlimited, not blocked by ad blockers
   - [ ] One site token per domain at dash.cloudflare.com → Analytics → Web Analytics
   - → `{PREFIX}_CF_ANALYTICS_TOKEN`
@@ -79,8 +95,14 @@ in the background while everything else gets built.
 ## Block 5 — Infrastructure
 
 - [ ] **Postgres** — free tier at neon.tech or supabase.com → `DATABASE_URL`
-- [ ] **Anthropic API key** — powers all content generation → `ANTHROPIC_API_KEY`
+- [ ] **Content generation** — nothing to buy. Copy is drafted through the Claude Code
+      CLI you are already signed in to, billed against that subscription rather than an
+      API key (`CLAUDE_BACKEND=agent`, the default). On a deployed server, where Claude
+      Code is not installed, set `CLAUDE_BACKEND=off` and drafting falls back to the
+      deterministic mock.
 - [ ] **API key for the dashboard itself** — any 32+ char random string → `API_KEY`
+- [ ] **Credential encryption key** — any 32+ char random string → `CREDENTIAL_KEY`.
+      Without it the vault is unavailable and per-business connections cannot be stored.
 
 ---
 

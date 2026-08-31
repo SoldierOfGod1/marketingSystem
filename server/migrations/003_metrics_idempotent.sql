@@ -1,0 +1,23 @@
+-- Make metric ingestion idempotent.
+--
+-- Ingest cycles overlap, providers resend, and a restart mid-backfill replays
+-- whatever was in flight. Without a uniqueness rule every one of those silently
+-- inflates a total, and an inflated total is worse than a missing one: it looks
+-- like growth.
+--
+-- The identity of a measurement is who it is about, where it came from, what it
+-- measures, when it happened, and along which dimensions. Two rows agreeing on
+-- all five are the same measurement, so the later one replaces the earlier
+-- rather than adding to it — which is also what GA4 needs, since it restates
+-- recent days for up to 48 hours after the fact.
+--
+-- `dimensions` participates in the key because one metric legitimately has many
+-- simultaneous values: impressions for ten different search queries on the same
+-- day are ten measurements, not one measurement counted ten times. jsonb
+-- normalises key order, so equal dimensions compare equal regardless of how the
+-- adapter happened to build the object.
+--
+-- Additive: creating a unique index cannot change existing rows, and there are
+-- none in any environment yet — no adapter writes to this table so far.
+CREATE UNIQUE INDEX IF NOT EXISTS metrics_identity_idx
+  ON metrics (business_id, source, metric, at, dimensions);

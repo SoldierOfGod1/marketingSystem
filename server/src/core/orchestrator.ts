@@ -16,11 +16,13 @@ import { memory } from "./memory/vectorStore.js";
 import { providers } from "../providers/index.js";
 import { db } from "../data/db.js";
 import { generateOwnerReport } from "../data/reports.js";
+import { ingestBusiness } from "./ingest.js";
 import type { Channel, Task } from "../types.js";
 
 const log = createLogger("core:orchestrator");
 
 let timer: NodeJS.Timeout | null = null;
+let ingestTimer: NodeJS.Timeout | null = null;
 
 /**
  * The business a task acts for.
@@ -166,13 +168,49 @@ export function registerHandlers(): void {
     return generateOwnerReport(businessIdOf(task));
   });
 
+  // ── Measurement ─────────────────────────────────────────────
+  /**
+   * Pull this business's numbers from GA4 and Search Console.
+   *
+   * Returns the summary rather than throwing on a failed source. A business
+   * with no Google connection is the normal day-one state, and a single source
+   * being down is not a task failure — retrying it on the queue's backoff would
+   * not fix an expired token, and dead-lettering it would hide the one thing
+   * the owner needs to see: which connection to repair.
+   */
+  queue.register<{ businessId: string; days?: number }>("ingest-metrics", async (task) => {
+    const businessId = businessIdOf(task);
+    return ingestBusiness(businessId, task.payload.days ?? 28);
+  });
+
   // ── Webhook passthrough (routed by the webhook router) ──────
   queue.register<{ source: string; body: Record<string, unknown> }>("webhook", async (task) => {
     await memory.add("context", `Webhook from ${task.payload.source}`, task.payload.body);
     return { handled: true };
   });
 
-  log.info("task handlers registered", { types: 9 });
+  log.info("task handlers registered", { types: 10 });
+}
+
+/**
+ * Enqueue one ingest task per active business.
+ *
+ * One task each rather than one for all three, so a business whose Google
+ * connection is broken shows up as its own failed task instead of being
+ * averaged into a cycle that "mostly worked".
+ */
+async function scheduleIngest(): Promise<void> {
+  try {
+    const all = await db.businesses.list();
+    for (const business of all) {
+      if (business.status !== "active") continue;
+      queue.enqueue("ingest-metrics", { businessId: business.id, days: 28 });
+    }
+  } catch (err) {
+    log.error("could not schedule metric ingest", {
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
 }
 
 export function startOrchestrator(): void {
@@ -186,12 +224,22 @@ export function startOrchestrator(): void {
   };
   timer = setInterval(tick, config.orchestratorIntervalMs);
   log.info("orchestrator started (always-on)", { intervalMs: config.orchestratorIntervalMs });
+
+  // Measurement runs on its own, much slower clock — see the note on
+  // metricsIngestIntervalMs. Kicked off immediately so a restart refreshes the
+  // dashboard rather than leaving it an hour stale.
+  ingestTimer = setInterval(() => void scheduleIngest(), config.metricsIngestIntervalMs);
+  log.info("metric ingest scheduled", { intervalMs: config.metricsIngestIntervalMs });
+  void scheduleIngest();
+
   void tick(); // run once immediately
 }
 
 export function stopOrchestrator(): void {
   if (timer) clearInterval(timer);
   timer = null;
+  if (ingestTimer) clearInterval(ingestTimer);
+  ingestTimer = null;
 }
 
 /** Expose a manual drain for tests + the API "run now" button. */

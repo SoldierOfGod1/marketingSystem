@@ -7,6 +7,14 @@
  *   Ads:        metaAds, googleAds
  *   Content:    aiWriter, wordpress
  *   Operations: twilio, sendgrid, crm
+ *   Analytics:  ga4, searchConsole
+ *
+ * The analytics pair differ from the rest in one way worth knowing before you
+ * read their status: they are configured globally (one OAuth client) but live
+ * *per business*, because liveness depends on which business has connected its
+ * Google account. `providerStatuses()` therefore reports whether the
+ * application can talk to Google at all, not whether any given business is
+ * connected — that question is answered per business by the ingest summary.
  */
 import type { BaseProvider } from "./base.js";
 import type { ProviderLayer, ProviderStatus } from "../types.js";
@@ -31,6 +39,9 @@ import { WordPressProvider } from "./content/wordpress.js";
 import { TwilioProvider } from "./operations/twilio.js";
 import { SendGridProvider } from "./operations/sendgrid.js";
 import { CrmProvider } from "./operations/crm.js";
+// Analytics (measurement, not marketing — read-only sources)
+import { Ga4Provider } from "./analytics/ga4.js";
+import { SearchConsoleProvider } from "./analytics/searchConsole.js";
 
 export const providers = {
   // Social Media
@@ -53,6 +64,9 @@ export const providers = {
   twilio: new TwilioProvider(),
   sendgrid: new SendGridProvider(),
   crm: new CrmProvider(),
+  // Analytics
+  ga4: new Ga4Provider(),
+  searchConsole: new SearchConsoleProvider(),
 } as const;
 
 export type ProviderKey = keyof typeof providers;

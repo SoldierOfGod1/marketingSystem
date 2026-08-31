@@ -82,6 +82,16 @@ export const config = {
   redisUrl: env("REDIS_URL"), // when set, BullMQ is used instead of the in-memory queue
   databaseUrl: env("DATABASE_URL"), // required — Postgres is the only backend
   orchestratorIntervalMs: Number(env("ORCHESTRATOR_INTERVAL_MS") ?? 15000),
+  /**
+   * How often to pull measurements from GA4 and Search Console.
+   *
+   * Hourly by default, which is far more often than either source updates —
+   * Search Console lags days, GA4 restates for up to 48 hours. The frequency is
+   * not about freshness but about recovery: a cycle missed to an expired token
+   * costs an hour rather than a day, and re-ingest is idempotent so the extra
+   * cycles cost nothing but a few API calls well inside quota.
+   */
+  metricsIngestIntervalMs: Number(env("METRICS_INGEST_INTERVAL_MS") ?? 3_600_000),
   webhookSecret: env("WEBHOOK_SECRET"),
   /**
    * Master key for the credential vault (32 bytes hex).
@@ -101,6 +111,16 @@ export const config = {
   tiktokAccessToken: env("TIKTOK_ACCESS_TOKEN"),
   youtubeApiKey: env("YOUTUBE_API_KEY"),
   bufferAccessToken: env("BUFFER_ACCESS_TOKEN"),
+
+  /**
+   * Google OAuth application credentials, shared by GA4 and Search Console.
+   *
+   * Per application, not per business: one Google Cloud project authorises all
+   * three, and each business then grants it access to its own property. The
+   * per-business refresh tokens live in the credential vault.
+   */
+  googleOAuthClientId: env("GOOGLE_OAUTH_CLIENT_ID"),
+  googleOAuthClientSecret: env("GOOGLE_OAUTH_CLIENT_SECRET"),
 
   // Local SEO layer
   googleAccessToken: env("GOOGLE_ACCESS_TOKEN"),

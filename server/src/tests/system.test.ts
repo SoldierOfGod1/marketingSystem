@@ -10,8 +10,13 @@ import { registerHandlers, drainNow } from "../core/orchestrator.js";
 import { queue } from "../core/queue/taskQueue.js";
 
 describe("providers", () => {
-  it("registers all 15 boxes from the diagram", () => {
-    expect(allProviders().length).toBe(15);
+  it("registers all 15 boxes from the diagram, plus the two measurement sources", () => {
+    // 15 marketing boxes act; GA4 and Search Console only measure. Counting
+    // them together would let one silently replace the other.
+    const byLayer = allProviders().filter((p) => p.layer !== "analytics");
+    const analytics = allProviders().filter((p) => p.layer === "analytics");
+    expect(byLayer.length).toBe(15);
+    expect(analytics.map((p) => p.key).sort()).toEqual(["ga4", "searchConsole"]);
   });
 
   it("every external provider falls back to mock without keys", () => {
