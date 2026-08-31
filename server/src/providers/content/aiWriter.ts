@@ -28,7 +28,7 @@ export class AiWriterProvider extends BaseProvider {
     return claudeConfigured();
   }
   protected get missingDetail(): string {
-    return "Set ANTHROPIC_API_KEY for live generation (mock drafts otherwise).";
+    return "Sign in to Claude Code and set CLAUDE_BACKEND=agent for live generation (mock drafts otherwise).";
   }
 
   async write(input: WriteInput) {

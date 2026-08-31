@@ -15,13 +15,14 @@
     "migrate": "tsx --env-file=../.env -e \"import(\"./src/data/migrate.js\").then(m=>m.runMigrations()).then(f=>{console.error(\"applied:\",f);process.exit(0)}).catch(e=>{console.error(e.message);process.exit(1)})\""
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.32.1",
+    "@anthropic-ai/claude-agent-sdk": "^0.3.228",
+    "@anthropic-ai/sdk": "^0.116.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
     "nanoid": "^5.0.9",
     "pg": "^8.22.0",
-    "zod": "^3.24.1"
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",

@@ -17,7 +17,7 @@ import { db, dbBackend } from "../data/db.js";
 import { credentials, vaultAvailable } from "../data/repos/credentials.js";
 import { snapshot } from "../data/analytics.js";
 import { generateOwnerReport } from "../data/reports.js";
-import { claudeConfigured } from "../core/claude.js";
+import { claudeConfigured, claudeStatus } from "../core/claude.js";
 import { ActionSchema, ApprovalQuerySchema, CredentialSchema, DecisionSchema } from "./schemas.js";
 import { requireApiKey } from "./middleware/auth.js";
 import { createRateLimit } from "./middleware/rateLimit.js";
@@ -115,7 +115,7 @@ export function createApp() {
     res.json({
       env: config.env,
       core: {
-        claude: { configured: claudeConfigured(), model: config.anthropicModel },
+        claude: { configured: claudeConfigured(), ...claudeStatus() },
         queue: { backend: queueBackend(), stats: queue.stats() },
         memory: { records: memory.size() },
         database: { backend: dbBackend() },

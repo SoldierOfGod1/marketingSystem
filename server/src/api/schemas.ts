@@ -97,10 +97,10 @@ export const PayloadSchemas = {
   webhook: z
     .object({
       source: z.string().min(1).max(100),
-      body: z.record(z.unknown()).default({}),
+      body: z.record(z.string(), z.unknown()).default({}),
     })
     .strict(),
-} as const satisfies Record<TaskType, z.ZodTypeAny>;
+} as const satisfies Record<TaskType, z.ZodType>;
 
 /**
  * A request is `{ type, payload, delayMs? }` where `payload` must match the

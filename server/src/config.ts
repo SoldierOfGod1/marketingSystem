@@ -64,6 +64,21 @@ export const config = {
   // Core / Orchestration layer
   anthropicApiKey: env("ANTHROPIC_API_KEY"),
   anthropicModel: env("ANTHROPIC_MODEL") ?? "claude-opus-4-8",
+  /**
+   * Which backend generates copy.
+   *
+   * `agent` drives the local Claude Code CLI through the Agent SDK, so drafting
+   * is billed against the operator's Claude subscription. `off` forces the
+   * deterministic mock.
+   *
+   * Off by default under test. Subscription auth is *ambient* — a developer's
+   * Claude Code login is always present — so unlike an API key, its absence
+   * cannot be what keeps the suite offline. Without this the tests would spawn a
+   * CLI and bill a real model on every run.
+   */
+  claudeBackend: ((env("CLAUDE_BACKEND") ?? (env("NODE_ENV") === "test" ? "off" : "agent")) === "agent"
+    ? "agent"
+    : "off") as "agent" | "off",
   redisUrl: env("REDIS_URL"), // when set, BullMQ is used instead of the in-memory queue
   databaseUrl: env("DATABASE_URL"), // required — Postgres is the only backend
   orchestratorIntervalMs: Number(env("ORCHESTRATOR_INTERVAL_MS") ?? 15000),
