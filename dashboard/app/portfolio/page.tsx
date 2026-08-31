@@ -110,6 +110,9 @@ export default function PortfolioPage() {
           </div>
 
           <div className="row" style={{ gap: 10 }}>
+            <a href="/" className="btn" style={{ height: 30, paddingInline: 11, fontSize: 12 }}>
+              ← Dashboard
+            </a>
             <span className="row" style={{ gap: 6 }}>
               {BUSINESSES.map((b) => <HealthDot key={b.slug} health={b.health} size={8} />)}
             </span>
@@ -205,10 +208,36 @@ export default function PortfolioPage() {
             )}
             {/* Credentials are per business, so connecting them only makes
                 sense once one is selected. The all-businesses view keeps the
-                read-only checklist. */}
-            {scope === "all"
-              ? <SetupChecklist scope={scope} />
-              : <ConnectAccounts slug={scope} />}
+                read-only checklist, plus a pointer to where connecting
+                actually happens — otherwise arriving here looking for it
+                lands on a panel that only reports status. */}
+            <div id="connect" style={{ scrollMarginTop: 120, display: "grid", gap: 12 }}>
+              {scope === "all" ? (
+                <>
+                  <div className="panel" style={{ padding: "12px 16px", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                    <span style={{ fontSize: 13, fontWeight: 600 }}>Connect an account</span>
+                    <span className="muted" style={{ fontSize: 12.5 }}>
+                      Credentials are stored per business — pick one to connect its accounts:
+                    </span>
+                    <span className="row" style={{ gap: 6, marginLeft: "auto" }}>
+                      {BUSINESSES.map((b) => (
+                        <button
+                          key={b.slug}
+                          className="btn"
+                          style={{ height: 30, paddingInline: 11, fontSize: 12 }}
+                          onClick={() => setScope(b.slug)}
+                        >
+                          {b.short}
+                        </button>
+                      ))}
+                    </span>
+                  </div>
+                  <SetupChecklist scope={scope} />
+                </>
+              ) : (
+                <ConnectAccounts slug={scope} />
+              )}
+            </div>
           </div>
         </div>
 

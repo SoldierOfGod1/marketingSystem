@@ -1,9 +1,11 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { ThemeToggle } from "./ThemeToggle";
+import { useRecent } from "../lib/useRecent";
 import {
   IconOrbit, IconGrid, IconShare, IconPin, IconMegaphone, IconUsers, IconPen,
   IconInbox, IconDoc, IconStar, IconSearch, IconBell, IconClock, IconSidebar, IconRefresh,
+  IconDatabase,
 } from "./icons";
 
 const FAVORITES = [
@@ -25,6 +27,11 @@ const PAGES = [
   { id: "reports", label: "Reports", icon: <IconDoc width={16} height={16} /> },
 ];
 
+/** Every navigable section, so "Recently" can render a stored id as a label. */
+interface NavItem { id: string; label: string; icon?: ReactNode }
+const ALL_ITEMS: NavItem[] = [...FAVORITES, ...DASHBOARDS, ...PAGES];
+const BY_ID = new Map<string, NavItem>(ALL_ITEMS.map((i) => [i.id, i]));
+
 export function Shell({
   live, total, onRefresh, refreshing, onThemeChange, rail, children,
 }: {
@@ -35,9 +42,14 @@ export function Shell({
 }) {
   const [active, setActive] = useState("overview");
   const [favTab, setFavTab] = useState<"fav" | "recent">("fav");
+  const { recent, visit } = useRecent();
 
   const Item = (i: { id: string; label: string; icon?: ReactNode }) => (
-    <a href={`#${i.id}`} className={`nav-item ${active === i.id ? "active" : ""}`} onClick={() => setActive(i.id)}>
+    <a
+      href={`#${i.id}`}
+      className={`nav-item ${active === i.id ? "active" : ""}`}
+      onClick={() => { setActive(i.id); visit(i.id); }}
+    >
       {i.icon ?? <span className="dot" style={{ background: "var(--muted)", opacity: .5 }} />}
       {i.label}
     </a>
@@ -57,13 +69,36 @@ export function Shell({
           <button onClick={() => setFavTab("fav")} style={{ fontSize: 12.5, fontWeight: 500, color: favTab === "fav" ? "var(--text-2)" : "var(--muted)" }}>Favorites</button>
           <button onClick={() => setFavTab("recent")} style={{ fontSize: 12.5, fontWeight: 500, color: favTab === "recent" ? "var(--text-2)" : "var(--muted)" }}>Recently</button>
         </div>
-        <div style={{ padding: "2px 0 4px" }}>{FAVORITES.map((f) => <Item key={f.id} {...f} />)}</div>
+        <div style={{ padding: "2px 0 4px" }}>
+          {favTab === "fav"
+            ? FAVORITES.map((f) => <Item key={f.id} {...f} />)
+            : recent.length
+              ? recent.map((id) => <Item key={id} {...(BY_ID.get(id) ?? { id, label: id })} />)
+              : (
+                <div className="muted" style={{ fontSize: 12, padding: "8px 12px" }}>
+                  Nothing visited yet.
+                </div>
+              )}
+        </div>
 
         <div className="nav-group-label">Dashboards</div>
         {DASHBOARDS.map((d) => <Item key={d.id} {...d} />)}
 
         <div className="nav-group-label">Pages</div>
         {PAGES.map((p) => <Item key={p.id} {...p} />)}
+
+        {/* A real route, not an in-page anchor like everything above — hence a
+            plain link rather than <Item>. Without it /portfolio was reachable
+            only by typing the URL, which is the same as not existing. */}
+        <div className="nav-group-label">Businesses</div>
+        <a href="/portfolio" className="nav-item">
+          <IconOrbit width={16} height={16} />
+          Portfolio
+        </a>
+        <a href="/portfolio#connect" className="nav-item">
+          <IconDatabase width={16} height={16} />
+          Connect accounts
+        </a>
 
         <div className="row" style={{ gap: 8, marginTop: 18, padding: "10px", fontSize: 11.5 }}>
           <span className="live-dot" /> <span className="muted">Orchestrator online</span>

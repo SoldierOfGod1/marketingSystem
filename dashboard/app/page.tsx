@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   api, type SystemStatus, type Analytics, type Task, type EventRow,
-  type OwnerReport, type Contact, type Review,
+  type OwnerReport, type Contact, type Review, type Campaign,
 } from "./lib/api";
 import { Shell } from "./components/Shell";
 import { Panel, Skeleton, SectionLabel } from "./components/primitives";
@@ -15,6 +15,7 @@ import { TaskList } from "./components/Operations";
 import { OwnerReportCard } from "./components/OwnerReport";
 import { ActionComposer } from "./components/ActionComposer";
 import { RightRail } from "./components/RightRail";
+import { SocialSection, SeoSection, AdsSection } from "./components/LayerSection";
 import { IconChevron } from "./components/icons";
 
 export default function Page() {
@@ -25,17 +26,19 @@ export default function Page() {
   const [report, setReport] = useState<OwnerReport | null>(null);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [themeVersion, setThemeVersion] = useState(0);
 
   const load = useCallback(async () => {
     try {
-      const [s, a, t, e, c, r] = await Promise.all([
+      const [s, a, t, e, c, r, cam] = await Promise.all([
         api.status(), api.analytics(), api.tasks(), api.events(), api.contacts(), api.reviews(),
+        api.campaigns(),
       ]);
       setStatus(s); setAnalytics(a); setTasks(t.tasks); setEvents(e.events);
-      setContacts(c.contacts); setReviews(r.reviews); setErr(null);
+      setContacts(c.contacts); setReviews(r.reviews); setCampaigns(cam.campaigns); setErr(null);
     } catch {
       setErr("Can't reach the API. Is the server running on :4000?");
     }
@@ -108,8 +111,12 @@ export default function Page() {
         </Panel>
       </div>
 
+      {/* Per-layer sections — each reports connection state, not invented data. */}
+      <SocialSection status={status} analytics={analytics} />
+      <SeoSection status={status} reviews={reviews} />
+      <AdsSection status={status} campaigns={campaigns} />
+
       {/* Tech stack */}
-      <span id="social" /><span id="seo" /><span id="ads" />
       <section id="stack" style={{ scrollMarginTop: 76, marginTop: 30 }}>
         <SectionLabel>Marketing System · Tech Stack</SectionLabel>
         {status ? <StackPanel status={status} /> : <Skeleton h={240} />}

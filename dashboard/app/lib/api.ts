@@ -64,6 +64,10 @@ export interface Review {
   id: string; author: string; rating: number; text: string;
   platform: string; respondedAt: string | null; createdAt: string;
 }
+export interface Campaign {
+  id: string; name: string; platform: "meta-ads" | "google-ads"; objective: string;
+  dailyBudget: number; status: "draft" | "active" | "paused" | "completed"; createdAt: string;
+}
 
 // ── Approvals ────────────────────────────────────────────────
 // Mirrors the server's Approval exactly. Content lives in `payload` because
@@ -142,6 +146,7 @@ export const api = {
   agents: () => get<{ agents: Agent[] }>("/api/agents"),
   contacts: () => get<{ contacts: Contact[] }>("/api/contacts"),
   reviews: () => get<{ reviews: Review[] }>("/api/reviews"),
+  campaigns: () => get<{ campaigns: Campaign[] }>("/api/campaigns"),
 
   async action(type: string, payload: Record<string, unknown>): Promise<{ ok: boolean; task?: Task }> {
     const res = await fetch("/api/actions", {
