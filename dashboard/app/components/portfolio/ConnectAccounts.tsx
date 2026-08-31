@@ -74,33 +74,6 @@ function composeSecret(spec: ProviderSpec, values: Record<string, string>): stri
  * order worth doing them in — not alphabetically, and not by how interesting
  * the platform is.
  */
-/**
- * Measurement first, because nothing else in the dashboard is real until this
- * is done — and because it is the fastest of the three groups to finish.
- */
-const MEASUREMENT: ProviderSpec[] = [
-  {
-    id: "ga4",
-    label: "Google Analytics 4",
-    secretLabel: "Connection",
-    hint: "Visitors, sessions and conversions. Property id is the number in GA4 → Admin → Property details.",
-    fields: [
-      { key: "propertyId", label: "GA4 property id", secret: false },
-      { key: "refreshToken", label: "OAuth refresh token", secret: true },
-    ],
-  },
-  {
-    id: "searchConsole",
-    label: "Google Search Console",
-    secretLabel: "Connection",
-    hint: "Clicks, impressions and the queries people actually typed. Site URL exactly as Search Console lists it.",
-    fields: [
-      { key: "siteUrl", label: "Site URL, e.g. sc-domain:example.co.za", secret: false },
-      { key: "refreshToken", label: "OAuth refresh token", secret: true },
-    ],
-  },
-];
-
 const READY_NOW: ProviderSpec[] = [
   {
     id: "wordpress",
@@ -151,6 +124,135 @@ const NEEDS_REVIEW: ProviderSpec[] = [
     blocked: "Posting deferred to its own approval track — store the token now if you have it",
   },
 ];
+
+/**
+ * Google — one consent, both sources.
+ *
+ * Unlike every other row, nothing secret is typed here. The owner supplies the
+ * two public identifiers, Google mints the refresh token, and the server's
+ * callback writes it straight to the vault — so the token never passes through
+ * this browser at all. That is the point of the flow: the alternative was
+ * minting tokens by hand in Google's OAuth Playground, which is both fiddly
+ * and teaches the habit of pasting long-lived credentials around.
+ */
+function GoogleRow({
+  connectedGa4, connectedGsc, slug, onChanged,
+}: {
+  connectedGa4: CredentialSummary | undefined;
+  connectedGsc: CredentialSummary | undefined;
+  slug: BusinessSlug;
+  onChanged: () => Promise<void>;
+}) {
+  const [propertyId, setPropertyId] = useState("");
+  const [siteUrl, setSiteUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const anything = propertyId.trim().length > 0 || siteUrl.trim().length > 0;
+
+  const start = async () => {
+    if (!anything) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const url = await api.startGoogleConnect(slug, {
+        ...(propertyId.trim() ? { ga4PropertyId: propertyId.trim() } : {}),
+        ...(siteUrl.trim() ? { gscSiteUrl: siteUrl.trim() } : {}),
+      });
+      // Full navigation, not a popup: consent screens routinely refuse to run
+      // in one, and a blocked popup is a dead end with no error to show.
+      window.location.href = url;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "could not start the connection");
+      setBusy(false);
+    }
+  };
+
+  const disconnect = async (provider: string) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.disconnect(slug, provider);
+      await onChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "could not disconnect");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div style={{ padding: "12px 0", borderBottom: "1px solid var(--border)" }}>
+      <div className="between" style={{ gap: 10, marginBottom: 6, flexWrap: "wrap" }}>
+        <span className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>Google — Analytics &amp; Search Console</span>
+          {connectedGa4
+            ? <span className="badge b-green">GA4 connected</span>
+            : <span className="badge b-grey">GA4 not connected</span>}
+          {connectedGsc
+            ? <span className="badge b-green">Search Console connected</span>
+            : <span className="badge b-grey">Search Console not connected</span>}
+        </span>
+        <span className="row" style={{ gap: 6 }}>
+          {connectedGa4 && (
+            <button className="btn" style={{ height: 28, paddingInline: 10, fontSize: 12 }}
+              disabled={busy} onClick={() => disconnect("ga4")}>
+              Disconnect GA4
+            </button>
+          )}
+          {connectedGsc && (
+            <button className="btn" style={{ height: 28, paddingInline: 10, fontSize: 12 }}
+              disabled={busy} onClick={() => disconnect("searchConsole")}>
+              Disconnect Search Console
+            </button>
+          )}
+        </span>
+      </div>
+
+      <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.45, marginBottom: 8 }}>
+        Fill in whichever you have and authorise once — Google covers both in a single consent.
+        Nothing secret is typed here; the token is issued by Google and stored server-side.
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <input
+          type="text"
+          value={propertyId}
+          disabled={busy}
+          onChange={(e) => setPropertyId(e.target.value)}
+          placeholder="GA4 property id — the bare number, e.g. 480123456"
+          aria-label="GA4 property id"
+          autoComplete="off"
+          spellCheck={false}
+          style={{ width: "100%", minWidth: 0, height: 32, fontSize: 12.5 }}
+        />
+        <input
+          type="text"
+          value={siteUrl}
+          disabled={busy}
+          onChange={(e) => setSiteUrl(e.target.value)}
+          placeholder="Search Console property — e.g. sc-domain:example.co.za"
+          aria-label="Search Console site URL"
+          autoComplete="off"
+          spellCheck={false}
+          style={{ width: "100%", minWidth: 0, height: 32, fontSize: 12.5 }}
+        />
+        <button
+          className="btn btn-primary"
+          style={{ height: 32, paddingInline: 13, fontSize: 12, alignSelf: "flex-start" }}
+          disabled={busy || !anything}
+          onClick={start}
+        >
+          {busy ? "…" : connectedGa4 ?? connectedGsc ? "Reconnect with Google" : "Connect with Google"}
+        </button>
+      </div>
+
+      {error && (
+        <div style={{ fontSize: 11.5, marginTop: 6, color: "var(--neg)" }} role="alert">{error}</div>
+      )}
+    </div>
+  );
+}
 
 function Row({
   spec, connected, slug, onChanged,
@@ -290,6 +392,16 @@ export function ConnectAccounts({ slug }: { slug: BusinessSlug }) {
   const byProvider = new Map(stored.map((c) => [c.provider, c]));
   const business = BUSINESS_BY_SLUG[slug];
 
+  /**
+   * What the Google callback redirected back with.
+   *
+   * Read from the URL rather than kept in state because the round trip leaves
+   * and re-enters the app — there is no component still mounted to remember.
+   */
+  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const connectedParam = params?.get("connected");
+  const reasonParam = params?.get("reason");
+
   return (
     <Panel
       title="Connected accounts"
@@ -297,6 +409,31 @@ export function ConnectAccounts({ slug }: { slug: BusinessSlug }) {
     >
       {error && (
         <div style={{ fontSize: 12.5, color: "var(--neg)", marginBottom: 10 }} role="alert">{error}</div>
+      )}
+
+      {connectedParam && connectedParam !== "error" && (
+        <div
+          role="status"
+          style={{
+            padding: "10px 12px", borderRadius: 10, marginBottom: 10, fontSize: 12.5,
+            background: "var(--tint-green, var(--tint-grey))",
+          }}
+        >
+          Google connected. Measurements for {business.short} are being pulled now — the first
+          numbers appear once the ingest task finishes.
+        </div>
+      )}
+
+      {connectedParam === "error" && (
+        <div
+          role="alert"
+          style={{
+            padding: "10px 12px", borderRadius: 10, marginBottom: 10, fontSize: 12.5,
+            background: "var(--tint-grey)", color: "var(--neg)",
+          }}
+        >
+          {reasonParam ?? "The Google connection did not complete."}
+        </div>
       )}
 
       {!available ? (
@@ -320,11 +457,14 @@ export function ConnectAccounts({ slug }: { slug: BusinessSlug }) {
           </div>
 
           <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".07em", color: "var(--text-2)", marginTop: 6 }}>
-            Measurement — do these first, every number depends on them
+            Measurement — do this first, every number depends on it
           </div>
-          {MEASUREMENT.map((spec) => (
-            <Row key={spec.id} spec={spec} connected={byProvider.get(spec.id)} slug={slug} onChanged={load} />
-          ))}
+          <GoogleRow
+            connectedGa4={byProvider.get("ga4")}
+            connectedGsc={byProvider.get("searchConsole")}
+            slug={slug}
+            onChanged={load}
+          />
 
           <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".07em", color: "var(--text-2)", marginTop: 16 }}>
             Works today

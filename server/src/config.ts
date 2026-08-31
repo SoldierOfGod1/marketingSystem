@@ -121,6 +121,15 @@ export const config = {
    */
   googleOAuthClientId: env("GOOGLE_OAUTH_CLIENT_ID"),
   googleOAuthClientSecret: env("GOOGLE_OAUTH_CLIENT_SECRET"),
+  /**
+   * Where Google returns the browser after consent.
+   *
+   * Must match a redirect URI registered on the OAuth client byte for byte.
+   * Defaults to this server's own callback, which is right for local use; a
+   * deployment behind a domain has to set it, because Google compares the
+   * string rather than resolving it.
+   */
+  googleOAuthRedirectUri: env("GOOGLE_OAUTH_REDIRECT_URI"),
 
   // Local SEO layer
   googleAccessToken: env("GOOGLE_ACCESS_TOKEN"),

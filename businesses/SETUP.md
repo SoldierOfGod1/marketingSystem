@@ -21,23 +21,32 @@ dashboard and stored encrypted, because each business authorises its own Google 
 - [ ] **Google Cloud project** — one, shared by all three businesses
   - [ ] Enable the **Google Analytics Data API** and the **Search Console API**
   - [ ] Create an **OAuth 2.0 client** (type: Web application)
-  - → `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` in `.env`
-- [ ] **Google Analytics 4** — create one property per site (3 total) at analytics.google.com
+  - [ ] Add the authorised redirect URI **exactly** as the server reports it:
+        `http://localhost:4000/oauth/google/callback`
+        (confirm with `curl -H "x-api-key: $API_KEY" localhost:4000/api/oauth/google/redirect-uri`)
+        Google compares this as a string — a trailing slash or wrong port is the most
+        common reason the flow fails.
+  - [ ] While the app is unverified, add yourself under **Audience → Test users**,
+        or Google blocks the consent screen
+  - → `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` in `.env`, then restart the server
+- [ ] **Google Analytics 4** — one property per site (3 total) at analytics.google.com
   - [ ] Note each **property id** — GA4 → Admin → Property details. The bare number,
         e.g. `480123456`
 - [ ] **Google Search Console** — verify all 3 domains (DNS TXT record is easiest)
   - [ ] Note each **property** exactly as Search Console lists it — usually
         `sc-domain:expressbnb.co.za`, not the https URL
-- [ ] **Connect each business** — dashboard → Connected accounts → Measurement
-  - [ ] Authorise Google once per business, then paste that business's **refresh token**
-        beside its property id / site URL
-  - Both halves are required. A connection missing either is refused rather than stored,
-    so there is no state where a business looks connected and measures nothing.
+- [ ] **Connect each business** — dashboard → Portfolio → pick a business → Connected accounts
+  - [ ] Type the property id and site URL, click **Connect with Google**, approve
+  - That is the whole step. You never handle a token: Google issues it, the server's
+    callback writes it straight to the encrypted vault, and it never passes through
+    the browser. Ingest runs immediately on return, so numbers appear while you watch.
+  - Sign in with the Google account that can actually see that business's property.
+    Three businesses, three consents.
 
-> Why per-business refresh tokens rather than one service account: a service account key
-> is a single long-lived secret that reads all three properties, so leaking it leaks all
-> three. Refresh tokens can be revoked one business at a time, from Google's side, without
-> touching the others.
+> Why per-business OAuth rather than one service account: a service account key is a
+> single long-lived secret that reads all three properties, so leaking it leaks all three.
+> These grants are revoked one business at a time from Google's own side
+> (myaccount.google.com/permissions), without touching the others.
 - [ ] **Cloudflare Web Analytics** — free, unlimited, not blocked by ad blockers
   - [ ] One site token per domain at dash.cloudflare.com → Analytics → Web Analytics
   - → `{PREFIX}_CF_ANALYTICS_TOKEN`

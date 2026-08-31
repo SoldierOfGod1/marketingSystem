@@ -233,3 +233,37 @@ export const CredentialSchema = z
       });
     }
   });
+
+/**
+ * Starting a Google connection.
+ *
+ * At least one source must be named. A flow connecting nothing still costs the
+ * owner a consent screen and still mints a refresh token, so it is refused
+ * here rather than producing a credential that measures nothing.
+ *
+ * Neither value is secret — a GA4 property id is printed on a settings page —
+ * but both are bounded and shape-checked, because they end up inside a signed
+ * state parameter and then in a URL.
+ */
+export const GoogleConnectSchema = z
+  .object({
+    /** Bare numeric property id, e.g. "480123456". */
+    ga4PropertyId: z
+      .string()
+      .trim()
+      .regex(/^\d{6,20}$/, "GA4 property id is the bare number from Admin -> Property details")
+      .optional(),
+    /** As Search Console lists it: "sc-domain:example.co.za" or an https prefix. */
+    gscSiteUrl: z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => v.startsWith("sc-domain:") || /^https?:\/\//i.test(v), {
+        message: 'Site URL must look like "sc-domain:example.co.za" or start with https://',
+      })
+      .optional(),
+  })
+  .strict()
+  .refine((v) => Boolean(v.ga4PropertyId ?? v.gscSiteUrl), {
+    message: "Give a GA4 property id, a Search Console site URL, or both",
+  });

@@ -76,7 +76,7 @@ database rather than by discipline:
 | Layer | Tech |
 |-------|------|
 | Backend | Node + TypeScript, Express |
-| AI | `@anthropic-ai/sdk` (Claude) |
+| AI | `@anthropic-ai/claude-agent-sdk` — drafting via the signed-in Claude Code CLI |
 | Task Queue | in-memory (default) → BullMQ when `REDIS_URL` set |
 | Vector Memory | in-process cosine store → pgvector later |
 | CRM Database | Postgres — every row scoped to a `businessId` |
@@ -161,15 +161,26 @@ It is ordered by what unblocks the most:
 Secrets are encrypted before storage and never displayed again. To change one, paste
 a new one — there is no reveal button, by design.
 
-Google needs two values per business because neither half works alone:
+Google is one click. Type the two public identifiers, press **Connect with Google**,
+approve:
 
-- **GA4** — property id (GA4 → Admin → Property details, the bare number) + an OAuth
-  refresh token
-- **Search Console** — the property exactly as Search Console lists it, usually
-  `sc-domain:example.co.za` rather than the https URL, + a refresh token
+- **GA4 property id** - the bare number from GA4 -> Admin -> Property details
+- **Search Console property** - usually `sc-domain:example.co.za`, not the https URL
 
-A connection missing either half is **refused rather than stored**, so there is no
-state where a business looks connected and silently measures nothing.
+One consent covers both sources. You never handle a token: Google issues the refresh
+token, the server's callback writes it straight to the encrypted vault, and it never
+passes through the browser. Ingest fires on return, so numbers appear while you watch.
+
+The callback is the one route that writes a credential while unauthenticated - it has
+to be, because Google redirects a browser to it and a browser carries no API key. A
+signed, short-lived `state` parameter is the whole trust boundary: forged state stores
+nothing and never even calls Google.
+
+Register the redirect URI on the OAuth client exactly as the server reports it:
+
+```bash
+curl -H "x-api-key: $API_KEY" localhost:4000/api/oauth/google/redirect-uri
+```
 
 ### 3. Watch the numbers arrive
 

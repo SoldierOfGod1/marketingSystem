@@ -18,10 +18,17 @@ import { credentials, vaultAvailable } from "../data/repos/credentials.js";
 import { snapshot } from "../data/analytics.js";
 import { generateOwnerReport } from "../data/reports.js";
 import { claudeConfigured, claudeStatus } from "../core/claude.js";
-import { ActionSchema, ApprovalQuerySchema, CredentialSchema, DecisionSchema } from "./schemas.js";
+import {
+  ActionSchema, ApprovalQuerySchema, CredentialSchema, DecisionSchema, GoogleConnectSchema,
+} from "./schemas.js";
 import { requireApiKey } from "./middleware/auth.js";
 import { createRateLimit } from "./middleware/rateLimit.js";
 import { resolveBusiness, getBusinessId } from "./middleware/business.js";
+import { signState, verifyState } from "./oauth/state.js";
+import {
+  consentUrl, exchangeCode, storeConnection, dashboardReturnUrl, looksLikeCode,
+  redirectUri, OAuthExchangeError,
+} from "./oauth/google.js";
 import type { TaskType } from "../types.js";
 
 const log = createLogger("api");
@@ -104,6 +111,54 @@ export function createApp() {
   app.get("/health", (_req: Request, res: Response) => {
     res.json({ status: "healthy", version: "0.1.0", uptimeSeconds: Math.round(process.uptime()) });
   });
+
+  /**
+   * Google returns the owner's browser here after consent.
+   *
+   * Necessarily unauthenticated — a browser redirect carries no API key — so
+   * the signed `state` is the entire trust boundary. It is verified before
+   * anything else happens, and every failure ends the same way: back to the
+   * dashboard with a message, never a stack trace and never a stored token.
+   *
+   * Registered above the /api key guard so that it is visibly outside it,
+   * rather than appearing protected by proximity.
+   */
+  app.get("/oauth/google/callback", route(async (req: Request, res: Response) => {
+    const fail = (reason: string): void => {
+      res.redirect(dashboardReturnUrl({ connected: "error", reason }));
+    };
+
+    // Google reports the owner declining consent this way. Not an error.
+    if (typeof req.query.error === "string") {
+      return fail(req.query.error === "access_denied" ? "Connection cancelled." : "Google declined the request.");
+    }
+
+    const stateParam = typeof req.query.state === "string" ? req.query.state : "";
+    const state = config.webhookSecret ? verifyState(stateParam, config.webhookSecret) : null;
+    if (!state) {
+      log.warn("oauth callback with invalid state");
+      return fail("That connection link expired. Start again from Connected accounts.");
+    }
+
+    if (!looksLikeCode(req.query.code)) return fail("Google returned no authorisation code.");
+
+    try {
+      const refreshToken = await exchangeCode(req.query.code);
+      const connected = await storeConnection(state, refreshToken);
+      // Ingest on the next cycle would work, but the owner is standing here
+      // now — pull immediately so the numbers appear while they are looking.
+      queue.enqueue("ingest-metrics", { businessId: state.businessId, days: 28 });
+      res.redirect(dashboardReturnUrl({ connected: connected.join(",") }));
+    } catch (err) {
+      const message =
+        err instanceof OAuthExchangeError ? err.message : "Could not complete the connection.";
+      log.error("oauth callback failed", {
+        businessId: state.businessId,
+        error: err instanceof Error ? err.message : String(err),
+      });
+      fail(message);
+    }
+  }));
 
   // Everything under /api requires the key. Registered before the routes below
   // so a new route cannot accidentally be added unprotected.
@@ -278,6 +333,49 @@ export function createApp() {
   // dashboard is told which providers are connected and when, and nothing more.
   // A "reveal" endpoint would turn one leaked API key into every vendor token
   // for all three businesses.
+
+  /**
+   * Begin a Google connection for this business.
+   *
+   * Returns a URL rather than redirecting: the caller is the dashboard's
+   * server-side proxy, and a 302 here would be followed by fetch() instead of
+   * by the owner's browser, which is not where a consent screen belongs.
+   *
+   * The property id and site URL travel in signed state rather than being
+   * stored first. Neither is secret, and a half-written credential waiting for
+   * a token that may never arrive is exactly the "connected but measures
+   * nothing" state the rest of this code works to prevent.
+   */
+  app.post("/api/oauth/google/start", route(async (req, res) => {
+    if (!vaultAvailable()) {
+      return res.status(503).json({ ok: false, error: VAULT_SETUP_HINT });
+    }
+    if (!config.googleOAuthClientId || !config.googleOAuthClientSecret) {
+      return res.status(503).json({
+        ok: false,
+        error: "Google OAuth is not configured. Add GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET to .env and restart.",
+      });
+    }
+    if (!config.webhookSecret) {
+      return res.status(503).json({ ok: false, error: "WEBHOOK_SECRET is required to sign the connection link." });
+    }
+
+    const parsed = GoogleConnectSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ ok: false, error: parsed.error.issues[0]?.message ?? "invalid request" });
+    }
+
+    const state = {
+      businessId: getBusinessId(req),
+      ...(parsed.data.ga4PropertyId ? { ga4PropertyId: parsed.data.ga4PropertyId } : {}),
+      ...(parsed.data.gscSiteUrl ? { gscSiteUrl: parsed.data.gscSiteUrl } : {}),
+    };
+
+    res.json({ ok: true, url: consentUrl(signState(state, config.webhookSecret), state) });
+  }));
+
+  /** What to register as an authorised redirect URI on the OAuth client. */
+  app.get("/api/oauth/google/redirect-uri", (_req, res) => res.json({ redirectUri: redirectUri() }));
 
   app.get("/api/credentials", route(async (req, res) => {
     if (!vaultAvailable()) {

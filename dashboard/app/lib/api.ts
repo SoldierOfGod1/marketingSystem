@@ -216,6 +216,31 @@ export const api = {
     }
   },
 
+  /**
+   * Begin a Google connection and return the consent URL.
+   *
+   * The server returns a URL rather than a redirect because this call is made
+   * by fetch(); the caller navigates the browser to it. The refresh token is
+   * minted by Google and written straight to the vault by the callback, so it
+   * never passes through the browser at all.
+   */
+  async startGoogleConnect(
+    slug: string,
+    input: { ga4PropertyId?: string; gscSiteUrl?: string },
+  ): Promise<string> {
+    const res = await fetch("/api/oauth/google/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-business-slug": slug },
+      body: JSON.stringify(input),
+    });
+    const body = (await res.json().catch(() => null)) as { url?: string; error?: unknown } | null;
+    if (!res.ok || !body?.url) {
+      const reason = typeof body?.error === "string" ? body.error : `HTTP ${res.status}`;
+      throw new Error(reason);
+    }
+    return body.url;
+  },
+
   async disconnect(slug: string, provider: string): Promise<void> {
     const res = await fetch(`/api/credentials/${encodeURIComponent(provider)}/disconnect`, {
       method: "POST",
