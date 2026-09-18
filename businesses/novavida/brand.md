@@ -44,12 +44,18 @@ demonstrated, never asserted.
 
 ## Content pillars
 
+Every post is about work we actually sell, written for a South African business
+owner deciding whether to spend money on it this quarter.
+
+**What we sell** — the source of truth for every post:
+website design · process automation · marketing · ecommerce · CRM · customer portals
+
 | Pillar | Share | Shape |
 |---|---|---|
-| POPIA in practice | 35% | One obligation, explained properly, with what it costs to ignore |
-| AI without the hype | 25% | What it actually does for an SME, what it does not |
-| Cybersecurity basics | 25% | The unglamorous controls that stop most real attacks |
-| How we work | 15% | Process, scope, pricing shape. Reduces friction before the call. |
+| The six services | 60% | One service per post: the problem it removes, and what it costs to keep living with it |
+| Doing business in SA right now | 20% | Load-shedding, WhatsApp-first customers, local payment and delivery realities |
+| POPIA in practice | 10% | One obligation, explained properly, always with the section cited |
+| How we work | 10% | Process, scope, pricing shape. Reduces friction before the call. |
 
 Long-form beats short-form here. This audience reads.
 

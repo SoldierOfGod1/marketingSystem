@@ -22,7 +22,7 @@
     "international": ["Maldives", "Thailand", "Zanzibar", "Mozambique"]
   },
   "social": {
-    "facebook": { "handle": null, "status": "exists-unlinked" },
+    "facebook": { "handle": null, "pageId": "111219875183463", "pageName": "Xpresss BNB", "status": "connected-read-only" },
     "instagram": { "handle": null, "status": "exists-unlinked" },
     "twitter": { "handle": null, "status": "exists-unlinked" },
     "tiktok": { "handle": null, "status": "not-created" }

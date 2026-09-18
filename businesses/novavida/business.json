@@ -21,14 +21,16 @@
     "email": null
   },
   "services": [
-    "digital transformation",
-    "AI solutions",
-    "cybersecurity",
-    "POPIA compliance"
+    "website design",
+    "process automation",
+    "marketing",
+    "ecommerce",
+    "CRM",
+    "customer portals"
   ],
   "social": {
     "linkedin": { "handle": null, "status": "not-created", "priority": 1 },
-    "facebook": { "handle": null, "status": "not-created", "priority": 3 },
+    "facebook": { "handle": null, "pageId": "286986854501943", "pageName": "NovaVida Business Solutions", "status": "connected-read-only", "priority": 3 },
     "instagram": { "handle": null, "status": "not-created", "priority": 4 },
     "tiktok": { "handle": null, "status": "not-applicable" }
   },

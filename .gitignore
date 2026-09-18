@@ -13,3 +13,6 @@ coverage/
 *.tsbuildinfo
 # vitest writes a transient config beside vitest.config.ts on each run
 vitest.config.ts.timestamp-*.mjs
+
+# Post media (HD images, video) — large binaries, kept out of git
+businesses/*/media/
