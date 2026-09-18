@@ -39,6 +39,7 @@ interface ApprovalRow {
   decided_by: string | null;
   published_at: Date | null;
   external_ref: string | null;
+  scheduled_for: Date | null;
 }
 
 function toApproval(row: ApprovalRow): Approval {
@@ -55,12 +56,13 @@ function toApproval(row: ApprovalRow): Approval {
     decidedBy: row.decided_by,
     publishedAt: iso(row.published_at),
     externalRef: row.external_ref,
+    scheduledFor: iso(row.scheduled_for),
   };
 }
 
 const COLUMNS =
   "id, kind, channel, payload, status, urgent, failure_reason, " +
-  "created_at, decided_at, decided_by, published_at, external_ref";
+  "created_at, decided_at, decided_by, published_at, external_ref, scheduled_for";
 
 /**
  * A fire sorts above age; everything else is newest-first. Reaching for an
@@ -173,11 +175,66 @@ export const approvals = {
     id: string,
     decision: "approved" | "rejected",
     decidedBy: string,
+    /** When it should go out. Omitted means now, on this tap. */
+    scheduledFor?: string | null,
   ): Promise<TransitionResult | null> {
     return transition(
       businessId, id, ["pending"],
-      "status = $3, decided_at = now(), decided_by = $4",
-      [decision, decidedBy],
+      "status = $3, decided_at = now(), decided_by = $4, scheduled_for = $5",
+      [decision, decidedBy, decision === "approved" && scheduledFor ? new Date(scheduledFor) : null],
+    );
+  },
+
+  /**
+   * Scheduled posts whose time has arrived, oldest first, across every
+   * business. Read-only — the scheduler claims with `claimDue`.
+   *
+   * Like pendingCounts, this is the one place without a businessId, and safe on
+   * the same narrow terms: it returns ids only, never row content.
+   */
+  async due(limit = 20): Promise<Array<{ id: string; businessId: string }>> {
+    const rows = await query<{ id: string; business_id: string }>(
+      `SELECT id, business_id FROM approvals
+        WHERE status = 'approved' AND scheduled_for IS NOT NULL AND scheduled_for <= now()
+        ORDER BY scheduled_for ASC, id ASC
+        LIMIT $1`,
+      [limit],
+    );
+    return rows.map((r) => ({ id: r.id, businessId: r.business_id }));
+  },
+
+  /**
+   * Take ownership of the due posts in one statement.
+   *
+   * Clearing scheduled_for is the claim: a second tick running at the same
+   * moment sees nothing to do, so a post cannot go out twice. The row stays
+   * `approved`, which is what publishApproval requires.
+   */
+  async claimDue(limit = 20): Promise<Array<{ id: string; businessId: string }>> {
+    const rows = await query<{ id: string; business_id: string }>(
+      `UPDATE approvals SET scheduled_for = NULL
+        WHERE id IN (
+          SELECT id FROM approvals
+           WHERE status = 'approved' AND scheduled_for IS NOT NULL AND scheduled_for <= now()
+           ORDER BY scheduled_for ASC, id ASC
+           LIMIT $1
+           FOR UPDATE SKIP LOCKED
+        )
+        RETURNING id, business_id`,
+      [limit],
+    );
+    return rows.map((r) => ({ id: r.id, businessId: r.business_id }));
+  },
+
+  /**
+   * Call off a schedule. Back to pending with the decision cleared: what the
+   * owner approved is not what would now go out, so it needs a fresh tap.
+   */
+  unschedule(businessId: string, id: string): Promise<TransitionResult | null> {
+    return transition(
+      businessId, id, ["approved"],
+      "status = 'pending', scheduled_for = NULL, decided_at = NULL, decided_by = NULL",
+      [],
     );
   },
 
@@ -188,7 +245,7 @@ export const approvals = {
   markPublished(businessId: string, id: string, externalRef: string): Promise<TransitionResult | null> {
     return transition(
       businessId, id, ["approved"],
-      "status = 'published', published_at = now(), external_ref = $3, failure_reason = NULL",
+      "status = 'published', published_at = now(), external_ref = $3, failure_reason = NULL, scheduled_for = NULL",
       [externalRef],
     );
   },

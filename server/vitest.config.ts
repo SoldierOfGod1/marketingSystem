@@ -6,9 +6,19 @@ import { defineConfig } from "vitest/config";
 loadEnv({ path: "../.env" });
 loadEnv({ path: ".env" });
 
+// The real .env holds live Facebook Page tokens. Blank every one so no test can
+// post to a real Page. Blank rather than deleted: config.ts re-reads .env, and
+// dotenv only skips keys that already exist.
+const NO_LIVE_META = Object.fromEntries(
+  Object.keys(process.env)
+    .filter((k) => /META_(PAGE_ID|ACCESS_TOKEN|IG_BUSINESS_ID)$/.test(k))
+    .map((k) => [k, ""]),
+);
+
 export default defineConfig({
   test: {
     env: {
+      ...NO_LIVE_META,
       DATABASE_URL: process.env.DATABASE_URL_TEST ?? "",
       // The security suite needs these present; assertSecurityConfig fails closed.
       API_KEY: process.env.API_KEY ?? "test-api-key-at-least-32-characters-long",

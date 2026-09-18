@@ -85,10 +85,23 @@ describe("orchestrator", () => {
     await closePool();
   });
 
-  it("drains a publish-social task to success", async () => {
-    queue.enqueue("publish-social", { businessId, channel: "meta", message: "launch day" });
+  it("publishes an approved post, and records why when the business has no Page", async () => {
+    const { db } = await import("../data/db.js");
+    const item = await db.addApproval(businessId, {
+      kind: "social_post",
+      channel: "meta",
+      payload: { title: "Launch", message: "launch day" },
+    });
+    await db.decideApproval(businessId, item.id, "approved", "owner");
+
+    queue.enqueue("publish-social", { businessId, approvalId: item.id });
     await drainNow();
-    expect(queue.list({ status: "succeeded" }).length).toBeGreaterThan(0);
+
+    // orch-co has no Page in the scrubbed test env: a mock "success" would be
+    // a lie, so the approval fails visibly instead.
+    const after = await db.getApproval(businessId, item.id);
+    expect(after?.status).toBe("failed");
+    expect(after?.failureReason).toMatch(/not connected/i);
   });
 
   it("dead-letters a task that lost its businessId rather than guessing a tenant", async () => {

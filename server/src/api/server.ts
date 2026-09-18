@@ -10,6 +10,8 @@ import { createLogger } from "../logger.js";
 import { queue, queueBackend } from "../core/queue/taskQueue.js";
 import { memory } from "../core/memory/vectorStore.js";
 import { drainNow } from "../core/orchestrator.js";
+import { publishApproval, retryApproval, submitSocialPost, MediaNotFoundError } from "../core/publishing.js";
+import { resolveMediaFile, mediaContentType } from "../core/media.js";
 import { createWebhookRouter, webhookRoutes } from "../core/webhooks/router.js";
 import { providerStatuses } from "../providers/index.js";
 import { agents } from "../agents/registry.js";
@@ -281,7 +283,8 @@ export function createApp() {
     }
 
     const businessId = getBusinessId(req);
-    const result = await db.decideApproval(businessId, pathParam(req, "id"), parsed.data.decision, DECIDED_BY);
+    const { decision, scheduledFor } = parsed.data;
+    const result = await db.decideApproval(businessId, pathParam(req, "id"), decision, DECIDED_BY, scheduledFor);
     if (!result) {
       res.status(404).json({ ok: false, error: "not found" });
       return;
@@ -292,20 +295,100 @@ export function createApp() {
     log.info("approval decided", {
       businessId,
       approvalId: result.approval.id,
-      decision: parsed.data.decision,
+      decision,
+      scheduled: Boolean(scheduledFor),
       changed: result.changed,
     });
+
+    // Approving a social post is the instruction to publish it, so it goes out
+    // on this tap and the owner sees "published" or the failure reason at once.
+    // Only a fresh approval publishes: a second tap must not post twice.
+    // A scheduled post waits for its time; the orchestrator sends it.
+    let approval = result.approval;
+    if (result.changed && !approval.scheduledFor && approval.status === "approved" && approval.kind === "social_post") {
+      approval = (await publishApproval(businessId, approval.id)) ?? approval;
+    }
+    res.json({ ok: true, changed: result.changed, approval });
+  }));
+
+  /**
+   * A post's picture or video, for the approval preview.
+   *
+   * The business comes from the path rather than the request's resolved
+   * business, because an <img> tag cannot send x-business-slug. The slug must
+   * still name a registered business, and the file name is confined to that
+   * business's media folder by resolveMediaFile.
+   */
+  app.get("/api/media/:slug/:file", route(async (req, res) => {
+    const slug = pathParam(req, "slug");
+    const file = pathParam(req, "file");
+    const business = await db.businesses.getBySlug(slug);
+    const full = business ? resolveMediaFile(business.slug, file) : null;
+    const type = mediaContentType(file);
+    if (!full || !type) {
+      res.status(404).json({ ok: false, error: "not found" });
+      return;
+    }
+    res.setHeader("Content-Type", type);
+    res.setHeader("Cache-Control", "private, max-age=300");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.sendFile(full);
+  }));
+
+  /** Call off a schedule: the post returns to the queue for a fresh decision. */
+  app.post("/api/approvals/:id/unschedule", route(async (req, res) => {
+    const businessId = getBusinessId(req);
+    const result = await db.unscheduleApproval(businessId, pathParam(req, "id"));
+    if (!result) {
+      res.status(404).json({ ok: false, error: "not found" });
+      return;
+    }
+    log.info("schedule cancelled", { businessId, approvalId: result.approval.id, changed: result.changed });
     res.json({ ok: true, changed: result.changed, approval: result.approval });
+  }));
+
+  /**
+   * Try a failed publish again. Safe to tap twice: the duplicate check in
+   * retryApproval decides whether anything is actually sent.
+   */
+  app.post("/api/approvals/:id/retry", route(async (req, res) => {
+    const businessId = getBusinessId(req);
+    const approval = await retryApproval(businessId, pathParam(req, "id"));
+    if (!approval) {
+      res.status(404).json({ ok: false, error: "not found" });
+      return;
+    }
+    log.info("publish retried", { businessId, approvalId: approval.id, status: approval.status });
+    res.json({ ok: true, approval });
   }));
 
   // Tasks
   app.get("/api/tasks", (_req, res) => res.json({ tasks: queue.list(), stats: queue.stats() }));
 
-  app.post("/api/actions", (req: Request, res: Response) => {
+  app.post("/api/actions", route(async (req: Request, res: Response) => {
     const parsed = ActionSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ ok: false, error: parsed.error.flatten() });
+      res.status(400).json({ ok: false, error: parsed.error.flatten() });
+      return;
     }
+
+    // A social post is never published straight from a request. It joins the
+    // approval queue, and the owner's approval is what publishes it.
+    if (parsed.data.type === "publish-social") {
+      const { channel, ...post } = parsed.data.payload;
+      let approval;
+      try {
+        approval = await submitSocialPost(getBusinessId(req), channel, post);
+      } catch (err) {
+        if (!(err instanceof MediaNotFoundError)) throw err;
+        res.status(400).json({ ok: false, error: `media file not found: ${err.file}` });
+        return;
+      }
+      log.info("social post queued for approval", { approvalId: approval.id, channel });
+      res.status(202).json({ ok: true, approval });
+      return;
+    }
+
     const { type, payload, delayMs } = parsed.data;
     // businessId is stamped from the resolved business, never taken from the
     // request body — otherwise any caller could enqueue work against another
@@ -318,8 +401,8 @@ export function createApp() {
     // Payload is intentionally not logged — it can carry recipient phone
     // numbers and email addresses.
     log.info("action enqueued via api", { type, taskId: task.id });
-    return res.status(202).json({ ok: true, task });
-  });
+    res.status(202).json({ ok: true, task });
+  }));
 
   // Manual drain (the dashboard "Run now" button)
   app.post("/api/run", async (_req, res) => {

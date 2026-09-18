@@ -7,7 +7,7 @@
  *  3. Run the drain loop on an interval so queued/scheduled work executes.
  *
  * Task handler flow (example — publish-social):
- *   queue → handler → providers.<channel>.publish() → db.logEvent() → memory.add()
+ *   queue → handler → publishApproval() → providers.<channel>.publish() → approval row
  */
 import { config } from "../config.js";
 import { createLogger } from "../logger.js";
@@ -17,6 +17,7 @@ import { providers } from "../providers/index.js";
 import { db } from "../data/db.js";
 import { generateOwnerReport } from "../data/reports.js";
 import { ingestBusiness } from "./ingest.js";
+import { publishApproval, publishDue } from "./publishing.js";
 import type { Channel, Task } from "../types.js";
 
 const log = createLogger("core:orchestrator");
@@ -40,40 +41,17 @@ function businessIdOf(task: Task<{ businessId?: string }>): string {
   return id;
 }
 
-/** Pick the social provider for a channel; defaults to Meta. */
-function socialFor(channel: Channel) {
-  switch (channel) {
-    case "instagram":
-      return providers.instagram;
-    case "tiktok":
-      return providers.tiktok;
-    case "youtube":
-      return providers.youtube;
-    case "buffer":
-      return providers.buffer;
-    default:
-      return providers.meta;
-  }
-}
-
 export function registerHandlers(): void {
   // ── Social ──────────────────────────────────────────────────
-  queue.register<{ businessId: string; channel: Channel; message: string; link?: string }>(
-    "publish-social",
-    async (task) => {
-      const businessId = businessIdOf(task);
-      const { channel, message, link } = task.payload;
-      const provider = socialFor(channel ?? "meta");
-      const r =
-        "publish" in provider
-          ? await (provider as { publish: Function }).publish({ message, caption: message, text: message, link })
-          : { ok: false, error: "provider has no publish()", data: null };
-      await db.logEvent(businessId, "social.publish", { channel, ok: r.ok, externalId: r.externalId });
-      await memory.add("action", `Published to ${channel}: ${message.slice(0, 80)}`, { channel });
-      if (!r.ok) throw new Error(r.error ?? "publish failed");
-      return r.data;
-    },
-  );
+  // Publishes from the approval row, never from the task payload — see
+  // publishing.ts. A task naming an unapproved post is a no-op.
+  queue.register<{ businessId: string; approvalId: string }>("publish-social", async (task) => {
+    const businessId = businessIdOf(task);
+    const approval = await publishApproval(businessId, task.payload.approvalId);
+    if (!approval) throw new Error(`approval ${task.payload.approvalId} not found for this business`);
+    await memory.add("action", `Publish attempt on ${approval.channel}: ${approval.status}`, { channel: approval.channel });
+    return { approvalId: approval.id, status: approval.status };
+  });
 
   // ── Content generation ──────────────────────────────────────
   queue.register<{ businessId: string; topic: string; channel: Channel; audience?: string; tone?: string }>(
@@ -218,6 +196,9 @@ export function startOrchestrator(): void {
   const tick = async () => {
     try {
       await queue.drain();
+      // Scheduled posts are sent from here, so the owner never has to be at a
+      // screen at 07:00 for a post they approved last week.
+      await publishDue();
     } catch (err) {
       log.error("orchestrator tick failed", { error: err instanceof Error ? err.message : String(err) });
     }

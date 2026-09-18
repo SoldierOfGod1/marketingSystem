@@ -73,8 +73,18 @@ export const db = {
     id: string,
     decision: "approved" | "rejected",
     decidedBy: string,
+    scheduledFor?: string | null,
   ): Promise<TransitionResult | null> {
-    return approvals.decide(businessId, id, decision, decidedBy);
+    return approvals.decide(businessId, id, decision, decidedBy, scheduledFor);
+  },
+  dueApprovals(limit?: number): Promise<Array<{ id: string; businessId: string }>> {
+    return approvals.due(limit);
+  },
+  claimDueApprovals(limit?: number): Promise<Array<{ id: string; businessId: string }>> {
+    return approvals.claimDue(limit);
+  },
+  unscheduleApproval(businessId: string, id: string): Promise<TransitionResult | null> {
+    return approvals.unschedule(businessId, id);
   },
   markApprovalPublished(businessId: string, id: string, externalRef: string): Promise<TransitionResult | null> {
     return approvals.markPublished(businessId, id, externalRef);

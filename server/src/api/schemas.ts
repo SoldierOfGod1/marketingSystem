@@ -8,6 +8,7 @@
  */
 import { z } from "zod";
 import { parseGa4Secret, parseGscSecret } from "../providers/analytics/connection.js";
+import { MEDIA_FILE_NAME, mediaTypeOf } from "../core/media.js";
 import type { TaskType } from "../types.js";
 
 const CHANNELS = ["meta", "instagram", "tiktok", "youtube", "buffer", "wordpress", "sms", "email"] as const;
@@ -16,6 +17,16 @@ const CHANNELS = ["meta", "instagram", "tiktok", "youtube", "buffer", "wordpress
 const SOCIAL_CHANNELS = ["meta", "instagram", "tiktok", "youtube", "buffer"] as const;
 
 const empty = z.object({}).strict();
+
+/** A file in the business's media folder; its extension must match its type. */
+const postMedia = z
+  .object({
+    type: z.enum(["image", "video"]),
+    file: z.string().regex(MEDIA_FILE_NAME, "must be a bare file name"),
+    alt: z.string().max(300).optional(),
+  })
+  .strict()
+  .refine((m) => mediaTypeOf(m.file) === m.type, { message: "file extension does not match type" });
 
 /** E.164 — the format Twilio requires. */
 const phone = z.string().regex(/^\+[1-9]\d{6,14}$/, "must be E.164, e.g. +27821234567");
@@ -34,7 +45,11 @@ export const PayloadSchemas = {
   "publish-social": z
     .object({
       channel: z.enum(SOCIAL_CHANNELS),
+      title: z.string().max(200).optional(),
       message: z.string().min(1).max(5_000),
+      /** Notes for the reviewer (what to attach, what to check). Never published. */
+      notes: z.string().max(2_000).optional(),
+      media: z.array(postMedia).max(10).optional(),
       link: httpUrl.optional(),
       imageUrl: httpUrl.optional(),
       videoUrl: httpUrl.optional(),
@@ -46,6 +61,11 @@ export const PayloadSchemas = {
       message: "instagram requires imageUrl",
       path: ["imageUrl"],
     })
+    // Facebook takes either photos or one video per post, never both.
+    .refine((p) => {
+      const videos = (p.media ?? []).filter((m) => m.type === "video").length;
+      return videos === 0 || (videos === 1 && p.media!.length === 1);
+    }, { message: "a post carries either images or a single video", path: ["media"] })
     .refine((p) => p.channel !== "tiktok" || Boolean(p.videoUrl), {
       message: "tiktok requires videoUrl",
       path: ["videoUrl"],
@@ -175,8 +195,27 @@ export const ApprovalQuerySchema = z
 export const DecisionSchema = z
   .object({
     decision: z.enum(["approved", "rejected"]),
+    /**
+     * When an approved post should go out. Omitted means now, on this tap.
+     *
+     * Must be in the future: a past time would publish on the next tick, which
+     * is not what anyone picking a date means. Capped at 90 days so a mistyped
+     * year does not park a post in the queue until 2125.
+     */
+    scheduledFor: z
+      .string()
+      .datetime({ offset: true })
+      .refine((v) => {
+        const at = Date.parse(v);
+        return at > Date.now() + 30_000 && at < Date.now() + 90 * 86_400_000;
+      }, { message: "must be between a minute from now and 90 days away" })
+      .optional(),
   })
-  .strict();
+  .strict()
+  .refine((d) => d.decision === "approved" || !d.scheduledFor, {
+    message: "only an approved post can be scheduled",
+    path: ["scheduledFor"],
+  });
 
 // ─────────────────────────────────────────────────────────────
 // Credentials

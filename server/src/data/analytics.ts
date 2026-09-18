@@ -6,6 +6,7 @@ import { db } from "./db.js";
 import { providers, providerStatuses } from "../providers/index.js";
 import { queue } from "../core/queue/taskQueue.js";
 import { memory } from "../core/memory/vectorStore.js";
+import { metaPageForBusiness } from "../core/socialPages.js";
 
 export interface Kpi {
   label: string;
@@ -70,7 +71,7 @@ export async function snapshot(businessId: string): Promise<AnalyticsSnapshot> {
 
   // Pull a few provider metrics for the channel strip (mock-safe).
   const [fb, ig, ga] = await Promise.all([
-    providers.meta.insights(),
+    metaPageForBusiness(businessId).then((page) => providers.meta.insights(page)),
     providers.instagram.insights(),
     providers.metaAds.stats(),
   ]);

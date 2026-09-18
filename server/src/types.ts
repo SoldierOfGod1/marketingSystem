@@ -159,6 +159,8 @@ export interface Approval {
   publishedAt: string | null;
   /** Vendor-native id of the published artifact — the rollback handle. */
   externalRef: string | null;
+  /** When an approved post should go out. Null means "on approval". */
+  scheduledFor: string | null;
 }
 
 /**

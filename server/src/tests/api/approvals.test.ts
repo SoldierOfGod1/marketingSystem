@@ -7,7 +7,8 @@
  * from anything the caller can set, and that a second tap is answered honestly
  * rather than reported as a fresh decision.
  */
-import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach, vi } from "vitest";
+import { envPrefixFor } from "../../providers/social/metaPages.js";
 import request from "supertest";
 
 const API_KEY = "3f9c1d7a48e25b60c9af13de8072b4e5a6d0f82c7b91e34a5d6c8f0b2e714a9d";
@@ -25,10 +26,13 @@ let businesses: typeof import("../../data/repos/businesses.js").businesses;
 let resetTestDb: typeof import("../helpers/testDb.js").resetTestDb;
 let alphaId: string;
 let betaId: string;
+let alphaSlug: string;
 
+// A blog post: approving one records the decision without publishing, which is
+// what the decision tests below are about. Publishing has its own suite.
 const post = (title: string, over: Record<string, unknown> = {}) => ({
-  kind: "social_post" as const,
-  channel: "instagram",
+  kind: "blog_post" as const,
+  channel: "wordpress",
   payload: { title, excerpt: "…" },
   urgent: false,
   ...over,
@@ -55,7 +59,8 @@ beforeEach(async () => {
   await resetTestDb();
   // The default slug must exist or every /api request 404s before reaching the
   // code under test.
-  alphaId = (await businesses.create({ name: "Alpha", slug: config.defaultBusinessSlug })).id;
+  alphaSlug = config.defaultBusinessSlug;
+  alphaId = (await businesses.create({ name: "Alpha", slug: alphaSlug })).id;
   betaId = (await businesses.create({ name: "Beta", slug: "beta" })).id;
 });
 
@@ -190,5 +195,132 @@ describe("GET /api/portfolio", () => {
 
   it("requires the API key", async () => {
     await request(app).get("/api/portfolio").expect(401);
+  });
+});
+
+/**
+ * The owner's tap is the only thing that publishes. These pin both halves:
+ * approving sends exactly the text that was reviewed, and nothing else — a
+ * pending, rejected or directly-submitted post — ever reaches a Page.
+ */
+describe("approve → publish", () => {
+  const fbPost = (message: string) =>
+    post("FB post", { kind: "social_post", channel: "meta", payload: { title: "FB post", message } });
+  const decideAs = (id: string, decision: string) =>
+    request(app)
+      .post(`/api/approvals/${id}/decide`)
+      .set("x-api-key", API_KEY)
+      .send({ decision });
+
+  function connectAlphaPage() {
+    vi.stubEnv(`${envPrefixFor(alphaSlug)}_META_PAGE_ID`, "999");
+    vi.stubEnv(`${envPrefixFor(alphaSlug)}_META_ACCESS_TOKEN`, "tok-alpha");
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "999_123" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("approving a Facebook post publishes the reviewed text and records the post id", async () => {
+    const fetchMock = connectAlphaPage();
+    const item = await approvals.add(alphaId, fbPost("Heritage Day is on a Thursday."));
+
+    const res = await decideAs(item.id, "approved").expect(200);
+
+    expect(res.body.approval.status).toBe("published");
+    expect(res.body.approval.externalRef).toBe("999_123");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain("/999/feed");
+    expect((init.body as URLSearchParams).get("message")).toBe("Heritage Day is on a Thursday.");
+  });
+
+  it("rejecting a post never publishes it", async () => {
+    const fetchMock = connectAlphaPage();
+    const item = await approvals.add(alphaId, fbPost("nope"));
+
+    const res = await decideAs(item.id, "rejected").expect(200);
+
+    expect(res.body.approval.status).toBe("rejected");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("marks the post failed, with a reason, when the business has no Page connected", async () => {
+    const item = await approvals.add(alphaId, fbPost("hello"));
+
+    const res = await decideAs(item.id, "approved").expect(200);
+
+    expect(res.body.approval.status).toBe("failed");
+    expect(res.body.approval.failureReason).toMatch(/not connected/i);
+  });
+
+  it("a publish task for a post that is still pending does nothing", async () => {
+    const fetchMock = connectAlphaPage();
+    const { queue } = await import("../../core/queue/taskQueue.js");
+    const { drainNow } = await import("../../core/orchestrator.js");
+    const item = await approvals.add(alphaId, fbPost("not yet"));
+
+    queue.enqueue("publish-social", { businessId: alphaId, approvalId: item.id });
+    await drainNow();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await approvals.get(alphaId, item.id))?.status).toBe("pending");
+  });
+
+  it("submitting a post through /api/actions queues it for approval instead of publishing", async () => {
+    const fetchMock = connectAlphaPage();
+
+    const res = await request(app)
+      .post("/api/actions")
+      .set("x-api-key", API_KEY)
+      .send({ type: "publish-social", payload: { channel: "meta", title: "Draft", message: "Hi there" } })
+      .expect(202);
+
+    expect(res.body.approval.status).toBe("pending");
+    expect(res.body.approval.payload.message).toBe("Hi there");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("post media", () => {
+  const submit = (payload: Record<string, unknown>) =>
+    request(app)
+      .post("/api/actions")
+      .set("x-api-key", API_KEY)
+      .send({ type: "publish-social", payload: { channel: "meta", message: "hi", ...payload } });
+
+  it("requires the API key to read media", async () => {
+    await request(app).get(`/api/media/${alphaSlug}/pic.jpg`).expect(401);
+  });
+
+  it("404s for unknown businesses, missing files and escape attempts", async () => {
+    for (const path of [
+      "/api/media/nobody/pic.jpg",
+      `/api/media/${alphaSlug}/definitely-missing.jpg`,
+      `/api/media/${alphaSlug}/..%2F..%2F.env`,
+      `/api/media/${alphaSlug}/business.json`,
+    ]) {
+      const res = await request(app).get(path).set("x-api-key", API_KEY);
+      expect([400, 404]).toContain(res.status);
+    }
+  });
+
+  it("rejects a post that names a file that does not exist", async () => {
+    const res = await submit({ media: [{ type: "image", file: "not-there-at-all.jpg" }] }).expect(400);
+    expect(res.body.error).toMatch(/not found/);
+  });
+
+  it("rejects a path instead of a bare file name", async () => {
+    await submit({ media: [{ type: "image", file: "../secret.jpg" }] }).expect(400);
+  });
+
+  it("rejects mixing a video with images, and a type that does not match the file", async () => {
+    await submit({ media: [{ type: "video", file: "a.mp4" }, { type: "image", file: "b.jpg" }] }).expect(400);
+    await submit({ media: [{ type: "image", file: "a.mp4" }] }).expect(400);
   });
 });
