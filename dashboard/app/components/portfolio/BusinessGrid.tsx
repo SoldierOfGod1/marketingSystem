@@ -5,7 +5,7 @@
  * carrying this month", which a raw number buries.
  */
 import { Panel } from "../primitives";
-import { HealthDot } from "./bits";
+import { BizMark, HealthDot } from "./bits";
 import {
   BUSINESSES, BUSINESS_BY_SLUG, MODE_META, SOURCES,
   type BusinessSlug,
@@ -39,18 +39,21 @@ export function BusinessGrid({
               className="card-hover fade-in-up"
               style={{
                 textAlign: "left", width: "100%", display: "block",
-                padding: "14px 16px", borderRadius: 12,
-                background: "var(--bg)", border: "1px solid var(--border)",
+                padding: "14px 16px", borderRadius: 14,
+                background: `linear-gradient(110deg, color-mix(in srgb, ${accent} 10%, transparent), transparent 55%), var(--panel-2)`,
+                border: "1px solid var(--border)",
                 animationDelay: `${i * 70}ms`,
               }}
             >
               <div className="between" style={{ marginBottom: 9, gap: 10 }}>
-                <span className="row" style={{ gap: 8, minWidth: 0 }}>
-                  <HealthDot health={b.health} size={8} />
-                  <span style={{ fontWeight: 600, fontSize: 13.5 }}>{b.short}</span>
-                  <span className="muted" style={{ fontSize: 11.5, whiteSpace: "nowrap" }}>{b.model}</span>
+                <span className="row" style={{ gap: 10, minWidth: 0 }}>
+                  <BizMark business={b} size={30} />
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: "block", fontWeight: 600, fontSize: 14 }}>{b.short}</span>
+                    <span className="muted" style={{ display: "block", fontSize: 12 }}>{b.model}</span>
+                  </span>
                 </span>
-                <span style={{ width: 3, height: 18, borderRadius: 2, background: accent }} aria-hidden />
+                <HealthDot health={b.health} size={8} />
               </div>
 
               <div className="row" style={{ gap: 16, fontSize: 11.5, flexWrap: "wrap" }}>

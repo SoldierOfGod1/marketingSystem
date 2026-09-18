@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 
 export function Panel({
-  title, right, children, className = "", pad = true,
+  title, right, children, className = "", pad = true, id,
 }: {
-  title?: string; right?: ReactNode; children: ReactNode; className?: string; pad?: boolean;
+  title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; pad?: boolean; id?: string;
 }) {
   return (
-    <section className={`panel ${className}`} style={{ padding: pad ? "18px 20px" : 0 }}>
+    <section id={id} className={`panel ${className}`} style={{ padding: pad ? "20px 22px" : 0, minWidth: 0 }}>
       {(title || right) && (
-        <div className="between" style={{ marginBottom: 16 }}>
+        <div className="between" style={{ marginBottom: 18, flexWrap: "wrap", rowGap: 8 }}>
           {title && <h3 className="panel-title">{title}</h3>}
           {right}
         </div>
@@ -18,15 +18,16 @@ export function Panel({
   );
 }
 
+/** Trend pill. Renders only for a real, non-zero delta — never a placeholder. */
 export function Delta({ delta }: { delta?: number }) {
-  if (delta === undefined || delta === 0) return null;
+  if (delta === undefined || delta === null || delta === 0 || !Number.isFinite(delta)) return null;
   const up = delta > 0;
   return (
-    <span className={up ? "delta-up" : "delta-down"} style={{ fontSize: 12, display: "inline-flex", alignItems: "center", gap: 3 }}>
-      {(up ? "+" : "") + (delta * 100).toFixed(2)}%
-      <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-        {up ? <path d="M7 17L17 7M9 7h8v8" /> : <path d="M7 7l10 10M9 17h8V9" />}
+    <span className={`trend ${up ? "up" : "down"}`}>
+      <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {up ? <path d="M12 19V5M5 12l7-7 7 7" /> : <path d="M12 5v14M19 12l-7 7-7-7" />}
       </svg>
+      {Math.abs(delta * 100).toFixed(2)}%
     </span>
   );
 }
@@ -55,15 +56,16 @@ export function Badge({ label, cls }: { label: string; cls: string }) {
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
-  return <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 14 }}>{children}</div>;
+  return <h2 style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.02em", marginBottom: 16 }}>{children}</h2>;
 }
 
-export function Empty({ icon, title, message }: { icon?: string; title: string; message?: string }) {
+export function Empty({ icon, title, message, action }: { icon?: ReactNode; title: string; message?: string; action?: ReactNode }) {
   return (
-    <div style={{ textAlign: "center", padding: "36px 16px" }}>
-      {icon && <div style={{ fontSize: 26, marginBottom: 6, opacity: 0.7 }} aria-hidden>{icon}</div>}
-      <div style={{ fontWeight: 600, fontSize: 13.5 }}>{title}</div>
-      {message && <div className="muted" style={{ fontSize: 12.5, marginTop: 3 }}>{message}</div>}
+    <div className="empty">
+      {icon && <div className="empty-icon" aria-hidden>{icon}</div>}
+      <div style={{ fontWeight: 600, fontSize: 14 }}>{title}</div>
+      {message && <div className="muted" style={{ fontSize: 12.5, maxWidth: 380, lineHeight: 1.5 }}>{message}</div>}
+      {action && <div style={{ marginTop: 10 }}>{action}</div>}
     </div>
   );
 }

@@ -16,7 +16,6 @@ import { OwnerReportCard } from "./components/OwnerReport";
 import { ActionComposer } from "./components/ActionComposer";
 import { RightRail } from "./components/RightRail";
 import { SocialSection, SeoSection, AdsSection } from "./components/LayerSection";
-import { IconChevron } from "./components/icons";
 
 export default function Page() {
   const [status, setStatus] = useState<SystemStatus | null>(null);
@@ -76,23 +75,19 @@ export default function Page() {
       onThemeChange={() => setThemeVersion((v) => v + 1)}
       rail={<RightRail events={events} contacts={contacts} />}
     >
-      {err && <div className="panel" style={{ padding: 16, marginBottom: 18, borderColor: "var(--neg)", color: "var(--neg)" }}>{err}</div>}
+      {err && <div className="panel" role="alert" style={{ padding: "14px 18px", marginBottom: 18, borderColor: "rgba(244,91,114,.4)", color: "var(--neg)", background: "linear-gradient(100deg, rgba(244,91,114,.12), var(--panel) 60%)" }}>{err}</div>}
 
       {/* Overview */}
       <section id="overview" style={{ scrollMarginTop: 76 }}>
-        <div className="between" style={{ marginBottom: 16 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 600 }}>Overview</h2>
-          <span className="chip">Today <IconChevron width={13} height={13} style={{ transform: "rotate(90deg)" }} /></span>
-        </div>
         {analytics ? <KpiRow kpis={analytics.kpis} /> : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 18 }}>
-            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} h={92} />)}
+          <div className="kpi-grid">
+            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} h={132} />)}
           </div>
         )}
       </section>
 
       {/* Trend + channels */}
-      <div className="grid" style={{ gridTemplateColumns: "minmax(0,1.9fr) minmax(0,1fr)", gap: 18, marginTop: 22 }}>
+      <div className="cols-main" style={{ marginTop: 20 }}>
         <Panel title="Contacts & Activity" right={legend}>
           {analytics ? <TrendLine ts={analytics.timeseries} themeVersion={themeVersion} /> : <Skeleton h={260} />}
         </Panel>
@@ -102,7 +97,7 @@ export default function Page() {
       </div>
 
       {/* Source + funnel */}
-      <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 18, marginTop: 18 }}>
+      <div className="cols-2" style={{ marginTop: 18 }}>
         <Panel title="Contacts by Source">
           {analytics ? <SourceBar bySource={analytics.bySource} themeVersion={themeVersion} /> : <Skeleton h={220} />}
         </Panel>
@@ -118,12 +113,12 @@ export default function Page() {
 
       {/* Tech stack */}
       <section id="stack" style={{ scrollMarginTop: 76, marginTop: 30 }}>
-        <SectionLabel>Marketing System · Tech Stack</SectionLabel>
+        <SectionLabel>Tech stack</SectionLabel>
         {status ? <StackPanel status={status} /> : <Skeleton h={240} />}
       </section>
 
       {/* Working area */}
-      <div className="grid" style={{ gridTemplateColumns: "minmax(0,1.5fr) minmax(0,1fr)", gap: 18, alignItems: "start", marginTop: 26 }}>
+      <div className="cols-work" style={{ marginTop: 26 }}>
         <div className="grid" style={{ gap: 18 }}>
           <section id="reports" style={{ scrollMarginTop: 76 }}>
             <Panel title="Owner Summary Report"><OwnerReportCard report={report} /></Panel>
@@ -158,7 +153,7 @@ function Reviews({ reviews }: { reviews: Review[] }) {
     <Panel title="Reviews">
       <div className="grid" style={{ gap: 10 }}>
         {reviews.slice(0, 4).map((r) => (
-          <div key={r.id} style={{ padding: "11px 13px", borderRadius: 11, background: "var(--tint-grey)" }}>
+          <div key={r.id} style={{ padding: "12px 14px", borderRadius: 12, background: "var(--panel-2)", border: "1px solid var(--border)" }}>
             <div className="between" style={{ marginBottom: 4 }}>
               <span style={{ fontWeight: 600, fontSize: 13 }}>{r.author}</span>
               <span style={{ color: "var(--amber)", fontSize: 12 }} aria-label={`${r.rating} of 5`}>{"★".repeat(r.rating)}<span className="muted">{"★".repeat(5 - r.rating)}</span></span>

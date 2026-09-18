@@ -75,6 +75,23 @@ export function DeltaPill({ delta, invert = false }: { delta: number; invert?: b
   );
 }
 
+/** The business's initial on its accent colour — its page avatar everywhere. */
+export function BizMark({ business, size = 28, round = false }: { business: Business; size?: number; round?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      style={{
+        width: size, height: size, flex: "none", display: "inline-grid", placeItems: "center",
+        borderRadius: round ? "50%" : Math.round(size * 0.3),
+        background: `linear-gradient(145deg, color-mix(in srgb, var(${business.accent}) 80%, #fff), var(${business.accent}))`,
+        color: "#0b0e14", fontWeight: 700, fontSize: Math.round(size * 0.48), lineHeight: 1,
+      }}
+    >
+      {business.name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
 /** Business tab used by the switcher. `all` is represented by a null business. */
 export function BusinessTab({
   business, active, onClick, count,
@@ -86,22 +103,21 @@ export function BusinessTab({
     <button
       onClick={onClick}
       aria-pressed={active}
-      className="btn"
-      style={{
-        height: 38, gap: 8, paddingInline: 14,
-        borderRadius: 11,
-        background: active ? "var(--panel)" : "transparent",
-        borderColor: active ? accent : "transparent",
-        color: active ? "var(--text)" : "var(--muted)",
-        fontWeight: active ? 600 : 500,
-        boxShadow: active ? `inset 0 -2px 0 0 ${accent}` : "none",
-      }}
+      className="seg-btn"
+      style={{ ["--seg-accent" as string]: accent }}
     >
-      {business ? <HealthDot health={business.health} size={7} /> : <span className="live-dot" />}
-      {business ? business.short : "All businesses"}
-      {count !== undefined && count > 0 && (
-        <span className="badge b-amber tnum" style={{ padding: "1px 7px", fontSize: 11 }}>{count}</span>
+      {business ? (
+        <BizMark business={business} size={20} />
+      ) : (
+        <span aria-hidden style={{ display: "inline-flex", gap: 2 }}>
+          {["--p2", "--p3", "--p4"].map((v) => (
+            <span key={v} style={{ width: 5, height: 14, borderRadius: 3, background: `var(${v})` }} />
+          ))}
+        </span>
       )}
+      {business ? business.short : "All businesses"}
+      {business && <HealthDot health={business.health} size={6} />}
+      {count !== undefined && count > 0 && <span className="count-pill">{count}</span>}
     </button>
   );
 }

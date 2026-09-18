@@ -11,14 +11,17 @@
  * and the instruction to connect it. A plausible-looking fabricated figure is
  * worse than a blank, because you cannot tell it from a real one.
  */
+import type { ReactNode } from "react";
 import { useCountUp } from "./bits";
+import { KpiMenu } from "../KpiMenu";
+import { IconEye, IconCash, IconSearch, IconSend, IconShield, IconChart } from "../icons";
 import { BUSINESS_BY_SLUG, type BusinessSlug } from "../../lib/businesses";
 
 interface Tile {
   key: string;
   label: string;
   accent: string;
-  tint: string;
+  icon: ReactNode;
   /** Present only when a real source backs this tile. */
   value?: number;
   /** Formats the live value. Defaults to a plain locale string. */
@@ -28,51 +31,29 @@ interface Tile {
   awaiting?: string;
 }
 
+const ic = { width: 16, height: 16 };
+
 function buildTiles(scoped: { primaryMetricLabel: string } | null, published: number, pending: number): Tile[] {
   return [
-    {
-      key: "visitors",
-      label: "Visitors",
-      accent: "var(--p1)",
-      tint: "var(--tint-sky)",
-      awaiting: "Connect GA4",
-    },
+    { key: "visitors", label: "Visitors", accent: "var(--p1)", icon: <IconEye {...ic} />, awaiting: "Connect GA4" },
     {
       key: "primary",
       label: scoped ? scoped.primaryMetricLabel : "Bookings · leads · orders",
       accent: "var(--p2)",
-      tint: "var(--tint-mint)",
+      icon: <IconChart {...ic} />,
       awaiting: "Connect GA4 + WooCommerce",
     },
-    {
-      key: "revenue",
-      label: "Revenue",
-      accent: "var(--p6)",
-      tint: "var(--tint-mint)",
-      awaiting: "Connect WooCommerce",
-    },
-    {
-      key: "search",
-      label: "Search impressions",
-      accent: "var(--p5)",
-      tint: "var(--tint-lav)",
-      awaiting: "Connect Search Console",
-    },
+    { key: "revenue", label: "Revenue", accent: "var(--p6)", icon: <IconCash {...ic} />, awaiting: "Connect WooCommerce" },
+    { key: "search", label: "Search impressions", accent: "var(--p5)", icon: <IconSearch {...ic} />, awaiting: "Connect Search Console" },
     {
       key: "published",
       label: "Published",
       accent: "var(--p3)",
-      tint: "var(--tint-lav)",
+      icon: <IconSend {...ic} />,
       value: published,
-      note: pending > 0 ? `${pending} still waiting on you` : "queue clear",
+      note: pending > 0 ? `${pending} still waiting on you` : "Queue clear",
     },
-    {
-      key: "gap",
-      label: "Ad-block gap",
-      accent: "var(--p4)",
-      tint: "var(--tint-grey)",
-      awaiting: "Connect Cloudflare",
-    },
+    { key: "gap", label: "Ad-block gap", accent: "var(--p4)", icon: <IconShield {...ic} />, awaiting: "Connect Cloudflare" },
   ];
 }
 
@@ -84,35 +65,34 @@ function TileCard({ tile, index }: { tile: Tile; index: number }) {
 
   return (
     <div
-      className="panel card-hover fade-in-up"
-      style={{
-        padding: "16px 18px 14px",
-        background: tile.tint,
-        borderTop: `2px solid ${tile.accent}`,
-        animationDelay: `${index * 55}ms`,
-        display: "flex", flexDirection: "column", gap: 6, minHeight: 118,
-        // A tile with nothing to say should not compete with one that does.
-        opacity: live ? 1 : 0.72,
-      }}
+      className={`kpi card-hover fade-in-up ${live ? "" : "dormant"}`}
+      style={{ ["--kpi-accent" as string]: tile.accent, animationDelay: `${index * 50}ms` }}
     >
-      <div className="between" style={{ alignItems: "flex-start" }}>
-        <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-2)", lineHeight: 1.3 }}>
-          {tile.label}
+      <div className="kpi-head">
+        <span className="kpi-icon" aria-hidden>{tile.icon}</span>
+        <span className="kpi-label" title={tile.label}>{tile.label}</span>
+        <span style={{ marginLeft: "auto" }}>
+          <KpiMenu label={tile.label}>
+            {live
+              ? "Counted from the approval queue: every item you approved that went out."
+              : `Nothing measures this yet. ${tile.awaiting} and it fills in on the next sync.`}
+          </KpiMenu>
         </span>
       </div>
 
-      <div
-        className="tnum"
-        style={{
-          fontSize: 30, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.1,
-          color: live ? "var(--text)" : "var(--text-2)",
-        }}
-      >
+      <div className={`kpi-value ${live ? "" : "empty"}`}>
         {live ? (tile.format ? tile.format(counted) : counted.toLocaleString()) : "—"}
       </div>
 
-      <div className="muted" style={{ fontSize: 11.5, marginTop: "auto", lineHeight: 1.35 }}>
-        {live ? tile.note : tile.awaiting}
+      <div className="kpi-foot">
+        {live ? (
+          <span>{tile.note}</span>
+        ) : (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+            <span className="dot" style={{ width: 6, height: 6, background: "var(--amber)" }} />
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tile.awaiting}</span>
+          </span>
+        )}
       </div>
     </div>
   );
@@ -131,10 +111,7 @@ export function RollupRow({
   const tiles = buildTiles(scoped, published, pending);
 
   return (
-    <div
-      className="grid"
-      style={{ gridTemplateColumns: "repeat(auto-fit,minmax(178px,1fr))", gap: 14 }}
-    >
+    <div className="kpi-grid dense">
       {tiles.map((tile, i) => <TileCard key={tile.key} tile={tile} index={i} />)}
     </div>
   );

@@ -32,6 +32,13 @@ export interface Business {
   healthNote?: string;
 }
 
+export interface PostMedia {
+  type: "image" | "video";
+  /** Same-origin URL, served through the API proxy. */
+  url: string;
+  alt?: string;
+}
+
 export interface Approval {
   id: string;
   business: BusinessSlug;
@@ -39,6 +46,13 @@ export interface Approval {
   channel: string;
   title: string;
   excerpt: string;
+  /** The full text that will be published, for social posts. */
+  body?: string;
+  link?: string;
+  /** Notes for the reviewer. Never published. */
+  notes?: string;
+  /** Images / video that publish with the post, in order. */
+  media?: readonly PostMedia[];
   createdAt: string;
   /** Set on review replies so low-star fires surface first. */
   rating?: number;
@@ -47,6 +61,8 @@ export interface Approval {
   status?: "pending" | "approved" | "rejected" | "published" | "failed";
   /** Why a publish failed, or why an approved item came back to the queue. */
   failureReason?: string | null;
+  /** When an approved post is due to go out, if it was scheduled. */
+  scheduledFor?: string | null;
 }
 
 /**
@@ -62,6 +78,7 @@ export function toUiApproval(
     id: string; kind: Approval["kind"]; channel: string; urgent: boolean;
     createdAt: string; payload: Record<string, unknown>;
     status: NonNullable<Approval["status"]>; failureReason: string | null;
+    scheduledFor?: string | null;
   },
   business: BusinessSlug,
 ): Approval {
@@ -78,12 +95,33 @@ export function toUiApproval(
     channel: row.channel,
     title: str("title") ?? "(untitled draft)",
     excerpt: str("excerpt") ?? str("body")?.slice(0, 180) ?? "",
+    body: str("message") ?? str("body"),
+    link: str("link"),
+    notes: str("notes"),
+    media: toMedia(row.payload.media, business),
     createdAt: row.createdAt,
     rating: typeof rating === "number" ? rating : undefined,
     urgent: row.urgent,
     status: row.status,
     failureReason: row.failureReason,
+    scheduledFor: row.scheduledFor ?? null,
   };
+}
+
+/** Payload media entries are `{ type, file, alt? }`; anything else is dropped. */
+function toMedia(raw: unknown, business: BusinessSlug): PostMedia[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out = raw.flatMap((m): PostMedia[] => {
+    if (!m || typeof m !== "object") return [];
+    const { type, file, alt } = m as Record<string, unknown>;
+    if ((type !== "image" && type !== "video") || typeof file !== "string" || !file) return [];
+    return [{
+      type,
+      url: `/api/media/${business}/${encodeURIComponent(file)}`,
+      alt: typeof alt === "string" ? alt : undefined,
+    }];
+  });
+  return out.length > 0 ? out : undefined;
 }
 
 export interface SourceStatus {
@@ -113,7 +151,7 @@ export const BUSINESSES: readonly Business[] = [
     slug: "novavida",
     name: "NovaVida Business Solutions",
     short: "NovaVida",
-    tagline: "Digital transformation, AI, cyber, POPIA",
+    tagline: "Websites, automation, marketing, ecommerce, CRM, portals",
     model: "B2B consultancy",
     url: "https://novavidabusinesssolutions.co.za/",
     accent: "--p3",

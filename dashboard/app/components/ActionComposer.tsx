@@ -9,7 +9,7 @@ type ActionType =
 
 const ACTIONS: { value: ActionType; label: string }[] = [
   { value: "generate-content", label: "Generate content (Claude)" },
-  { value: "publish-social", label: "Publish to social" },
+  { value: "publish-social", label: "Social post (goes to approval queue)" },
   { value: "launch-ad", label: "Launch ad campaign" },
   { value: "send-email", label: "Send email (SendGrid)" },
   { value: "send-sms", label: "Send SMS (Twilio)" },
@@ -33,7 +33,7 @@ export function ActionComposer({ onDone }: { onDone: () => void }) {
       const r = await api.action(type, payload);
       // Run the queue immediately so the user sees the effect.
       await api.runNow();
-      setFlash(r.ok ? "Queued and executed ✓" : "Failed to queue");
+      setFlash(!r.ok ? "Failed to queue" : type === "publish-social" ? "Added to your approval queue ✓" : "Queued and executed ✓");
       onDone();
     } catch {
       setFlash("Request failed");

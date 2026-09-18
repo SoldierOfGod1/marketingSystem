@@ -1,24 +1,29 @@
 "use client";
 import { useEffect, useState } from "react";
 
+const current = () => document.documentElement.getAttribute("data-theme") || "dark";
+
 export function ThemeToggle({ onChange }: { onChange?: (t: string) => void }) {
   const [theme, setTheme] = useState<string>("dark");
 
+  // Follow the attribute rather than local state, so several toggles on one
+  // page (desktop top bar, phone bar) never disagree.
   useEffect(() => {
-    const t = document.documentElement.getAttribute("data-theme") || "dark";
-    setTheme(t);
+    setTheme(current());
+    const obs = new MutationObserver(() => setTheme(current()));
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => obs.disconnect();
   }, []);
 
   const toggle = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
+    const next = current() === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("ms-theme", next); } catch { /* ignore */ }
     onChange?.(next);
   };
 
   return (
-    <button className="btn" onClick={toggle} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} style={{ width: 38, padding: 0 }}>
+    <button className="btn icon-btn" onClick={toggle} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>
       {theme === "dark" ? (
         <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="4" />

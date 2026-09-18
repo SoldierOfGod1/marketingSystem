@@ -16,7 +16,7 @@ const LAYER_ICON: Record<Layer, React.ReactNode> = {
 
 function CoreNode({ icon, label, on }: { icon: React.ReactNode; label: string; on: boolean }) {
   return (
-    <div className="row" style={{ gap: 9, padding: "10px 13px", borderRadius: 11, background: "var(--tint-grey)", border: "1px solid var(--border)", flex: "1 1 180px", minWidth: 158 }}>
+    <div className="row" style={{ gap: 9, padding: "10px 13px", borderRadius: 11, background: "var(--panel-2)", border: "1px solid var(--border)", flex: "1 1 180px", minWidth: 0 }}>
       <span aria-hidden style={{ color: on ? "var(--accent)" : "var(--muted)" }}>{icon}</span>
       <span style={{ fontSize: 12.5, fontWeight: 500 }}>{label}</span>
       <span className={on ? "live-dot" : "dot"} style={on ? { marginLeft: "auto" } : { marginLeft: "auto", background: "var(--amber)" }} />
@@ -30,7 +30,7 @@ function LayerCard({ layer, providers, index }: { layer: Layer; providers: Provi
   const color = `var(${meta.varName})`;
   return (
     <div className="panel fade-in-up" style={{ padding: 0, overflow: "hidden", animationDelay: `${index * 55}ms` }}>
-      <div className="between" style={{ padding: "13px 15px 10px", borderTop: `3px solid ${color}` }}>
+      <div className="between" style={{ padding: "14px 15px 10px", boxShadow: `inset 0 2px 0 ${color}` }}>
         <div className="row" style={{ gap: 8 }}>
           <span aria-hidden style={{ color }}>{LAYER_ICON[layer]}</span>
           <h4 style={{ fontSize: 13.5 }}>{meta.label}</h4>
@@ -39,7 +39,7 @@ function LayerCard({ layer, providers, index }: { layer: Layer; providers: Provi
       </div>
       <div style={{ display: "grid", gap: 7, padding: "0 13px 14px" }}>
         {providers.map((p) => (
-          <div key={p.key} className="between" title={p.detail} style={{ padding: "8px 11px", borderRadius: 9, background: "var(--tint-grey)" }}>
+          <div key={p.key} className="between" title={p.detail} style={{ padding: "9px 11px", borderRadius: 10, background: "var(--panel-2)" }}>
             <span style={{ fontSize: 12.5 }}>{p.name}</span>
             <Badge label={p.mode} cls={MODE_BADGE[p.mode] ?? "b-grey"} />
           </div>

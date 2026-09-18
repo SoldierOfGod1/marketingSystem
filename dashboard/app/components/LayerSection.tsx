@@ -25,8 +25,8 @@ function LayerHeading({ layer, providers }: { layer: Layer; providers: ProviderS
   return (
     <div className="between" style={{ marginBottom: 16 }}>
       <div className="row" style={{ gap: 9 }}>
-        <span aria-hidden style={{ color: `var(${meta.varName})` }}>{LAYER_ICON[layer]}</span>
-        <h2 style={{ fontSize: 15, fontWeight: 600 }}>{meta.label}</h2>
+        <span aria-hidden className="kpi-icon" style={{ ["--kpi-accent" as string]: `var(${meta.varName})` }}>{LAYER_ICON[layer]}</span>
+        <h2 style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.02em" }}>{meta.label}</h2>
       </div>
       <span className={live ? "badge b-green" : "badge b-amber"}>
         {live}/{providers.length} connected
@@ -46,7 +46,7 @@ function ProviderRows({ providers }: { providers: ProviderStatus[] }) {
       {providers.map((p) => (
         <div
           key={p.key}
-          style={{ padding: "11px 13px", borderRadius: 10, background: "var(--tint-grey)" }}
+          style={{ padding: "12px 14px", borderRadius: 12, background: "var(--panel-2)", border: "1px solid var(--border)" }}
         >
           <div className="between" style={{ gap: 12 }}>
             <span style={{ fontSize: 13, fontWeight: 500 }}>{p.name}</span>
@@ -91,7 +91,7 @@ function ChannelReach({ channels }: { channels: Analytics["channels"] }) {
               style={{
                 height: "100%",
                 width: c.metric === null ? 0 : `${Math.max((c.metric / max) * 100, 2)}%`,
-                background: "var(--accent)",
+                background: "linear-gradient(90deg, var(--accent), var(--violet))",
                 borderRadius: 999,
               }}
             />
@@ -108,7 +108,7 @@ export function SocialSection({ status, analytics }: { status: SectionStatus; an
   return (
     <section id="social" style={{ scrollMarginTop: 76, marginTop: 30 }}>
       <LayerHeading layer="social" providers={providers} />
-      <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 18 }}>
+      <div className="cols-2">
         <Panel title="Accounts">
           <ProviderRows providers={providers} />
         </Panel>
@@ -134,7 +134,7 @@ export function SeoSection({ status, reviews }: { status: SectionStatus; reviews
   return (
     <section id="seo" style={{ scrollMarginTop: 76, marginTop: 30 }}>
       <LayerHeading layer="seo" providers={providers} />
-      <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 18 }}>
+      <div className="cols-2">
         <Panel title="Profile & Listings">
           <ProviderRows providers={providers} />
         </Panel>
@@ -170,7 +170,7 @@ export function AdsSection({ status, campaigns }: { status: SectionStatus; campa
   return (
     <section id="ads" style={{ scrollMarginTop: 76, marginTop: 30 }}>
       <LayerHeading layer="ads" providers={providers} />
-      <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 18 }}>
+      <div className="cols-2">
         <Panel title="Ad Accounts">
           <ProviderRows providers={providers} />
         </Panel>
@@ -188,7 +188,7 @@ export function AdsSection({ status, campaigns }: { status: SectionStatus; campa
                 <div
                   key={c.id}
                   className="between"
-                  style={{ padding: "10px 12px", borderRadius: 10, background: "var(--tint-grey)", gap: 12 }}
+                  style={{ padding: "12px 14px", borderRadius: 12, background: "var(--panel-2)", border: "1px solid var(--border)", gap: 12 }}
                 >
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 500 }}>{c.name}</div>

@@ -90,6 +90,8 @@ export interface ApiApproval {
   decidedBy: string | null;
   publishedAt: string | null;
   externalRef: string | null;
+  /** When an approved post is due to go out. Null means it already went, or was not scheduled. */
+  scheduledFor: string | null;
 }
 
 export interface DecisionResult {
@@ -179,13 +181,44 @@ export const api = {
    * Throws on a real failure so the caller can surface it — an approval that
    * silently did not save is the one outcome this whole gate exists to avoid.
    */
-  async decide(slug: string, id: string, decision: "approved" | "rejected"): Promise<DecisionResult> {
+  async decide(
+    slug: string,
+    id: string,
+    decision: "approved" | "rejected",
+    /** ISO timestamp. Omitted means publish now, on this tap. */
+    scheduledFor?: string,
+  ): Promise<DecisionResult> {
     const res = await fetch(`/api/approvals/${encodeURIComponent(id)}/decide`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-business-slug": slug },
-      body: JSON.stringify({ decision }),
+      body: JSON.stringify(scheduledFor ? { decision, scheduledFor } : { decision }),
     });
     if (!res.ok) throw new Error(`decide ${id} → ${res.status}`);
+    return res.json() as Promise<DecisionResult>;
+  },
+
+  /** Call off a schedule: the post returns to the queue for a fresh decision. */
+  async unschedule(slug: string, id: string): Promise<DecisionResult> {
+    const res = await fetch(`/api/approvals/${encodeURIComponent(id)}/unschedule`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-business-slug": slug },
+    });
+    if (!res.ok) throw new Error(`unschedule ${id} → ${res.status}`);
+    return res.json() as Promise<DecisionResult>;
+  },
+
+  /**
+   * Try a failed publish again.
+   *
+   * Safe to tap twice: the server checks the Page for the post before sending
+   * anything, because a failed request can still have posted.
+   */
+  async retry(slug: string, id: string): Promise<DecisionResult> {
+    const res = await fetch(`/api/approvals/${encodeURIComponent(id)}/retry`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-business-slug": slug },
+    });
+    if (!res.ok) throw new Error(`retry ${id} → ${res.status}`);
     return res.json() as Promise<DecisionResult>;
   },
 

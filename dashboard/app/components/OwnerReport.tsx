@@ -18,7 +18,7 @@ export function OwnerReportCard({ report }: { report: OwnerReport | null }) {
       <div className="row" style={{ gap: 11, padding: "13px 15px", borderRadius: 11, background: "rgba(var(--accent-rgb), .1)", border: "1px solid rgba(var(--accent-rgb), .28)" }}>
         <IconArrow style={{ color: "var(--c2)", flex: "none" }} />
         <div>
-          <div className="mono" style={{ fontSize: 11, fontWeight: 700, color: "var(--c2)", textTransform: "uppercase", letterSpacing: ".08em" }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--c2)" }}>
             Recommended action
           </div>
           <div style={{ fontSize: 13.5 }}>{report.recommendedAction}</div>

@@ -1,5 +1,6 @@
 import type { Analytics } from "../lib/api";
 import { Empty } from "./primitives";
+import { IconShare } from "./icons";
 
 const TINTS = ["--p1", "--p3", "--p2", "--p4", "--p5", "--p6"];
 
@@ -12,7 +13,7 @@ const TINTS = ["--p1", "--p3", "--p2", "--p4", "--p5", "--p6"];
  */
 export function ChannelList({ channels }: { channels: Analytics["channels"] }) {
   const rows = channels.filter((c) => c.layer === "social");
-  if (rows.length === 0) return <Empty icon="📡" title="No channels" />;
+  if (rows.length === 0) return <Empty icon={<IconShare width={20} height={20} />} title="No channels" message="Social channels appear here once they are set up." />;
 
   const measured = rows.filter((r): r is typeof r & { metric: number } => r.metric !== null);
   const max = Math.max(1, ...measured.map((r) => r.metric));
@@ -22,7 +23,7 @@ export function ChannelList({ channels }: { channels: Analytics["channels"] }) {
       {rows.map((ch, i) => (
         <div key={ch.key} className="between" style={{ gap: 14 }}>
           <span style={{ fontSize: 13, minWidth: 78 }}>{ch.name}</span>
-          <div style={{ flex: 1, height: 5, borderRadius: 999, background: "var(--tint-grey)", overflow: "hidden" }}>
+          <div style={{ flex: 1, height: 8, borderRadius: 999, background: "var(--panel-2)", overflow: "hidden" }}>
             {ch.metric !== null && (
               <div
                 style={{

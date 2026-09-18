@@ -43,6 +43,10 @@ async function proxy(req: Request, path: string[]): Promise<Response> {
   const businessSlug = req.headers.get("x-business-slug");
   if (businessSlug) headers["x-business-slug"] = businessSlug;
 
+  // Lets the video player seek without downloading the whole file first.
+  const range = req.headers.get("range");
+  if (range) headers["range"] = range;
+
   // `fetch` sets no forwarding header, so without this every dashboard user
   // shares one rate-limit bucket. Only honoured when the backend is configured
   // with TRUST_PROXY_HOPS>0, which is valid only if it sits behind this proxy.
@@ -57,7 +61,10 @@ async function proxy(req: Request, path: string[]): Promise<Response> {
       cache: "no-store",
     });
 
-    const body = await upstream.text();
+    // Streamed bytes, not text: post images and video pass through here too.
+    // Decoding them as UTF-8 would corrupt them, and buffering a 40 MB video
+    // would hold it all in memory.
+    const body = upstream.body;
     const out = new Headers();
     upstream.headers.forEach((value, key) => {
       if (!STRIPPED.has(key.toLowerCase())) out.set(key, value);

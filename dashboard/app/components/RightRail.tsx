@@ -19,7 +19,7 @@ export function RightRail({ events, contacts }: { events: EventRow[]; contacts: 
   const activities = events.slice(0, 6);
   return (
     <div className="grid" style={{ gap: 24 }}>
-      <section>
+      <section id="notifications" style={{ scrollMarginTop: 90 }}>
         <h4 style={{ fontSize: 14, marginBottom: 14 }}>Notifications</h4>
         <div className="grid" style={{ gap: 14 }}>
           {notifications.length === 0 && <span className="muted" style={{ fontSize: 12.5 }}>Nothing yet.</span>}
