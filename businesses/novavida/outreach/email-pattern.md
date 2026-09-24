@@ -45,7 +45,7 @@ usually goes unopened. The preview page *is* the proposal.
 >
 > Baptista Manuel
 > NovaVida Business Solutions
-> 0XX XXX XXXX
+> 074 443 2221
 >
 > *I have sent this once and will not contact you again unless you reply. If
 > you would rather I did not, reply STOP.*
