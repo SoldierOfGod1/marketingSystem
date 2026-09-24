@@ -10,6 +10,14 @@ send.** If they have fixed it, that email is no longer true and must not go.
 
 **From:** info@novavidabusinesssolutions.co.za · **No attachments** · **One email each, ever.**
 
+> **Measurement rule, learned the hard way on 2026-09-24:** a single page-load
+> timing is not evidence. Three runs, take the median. Durbanville Animal
+> Hospital read 7 285 ms once and 1 706 ms as a median; Ngoetjana Attorneys read
+> 16 579 ms once and 1 901 ms on the next two runs. A subject line built on an
+> outlier is one the owner disproves by hitting refresh — and under POPIA you
+> only get one approach.
+
+
 Page weights are approximate — redirected requests were not counted, so the real
 page is at least that heavy, never lighter.
 
@@ -20,7 +28,8 @@ page is at least that heavy, never lighter.
 **Their page:** https://novavidabusinesssolutions.co.za/preview/old-oak-bellville/
 **Measured:** the clickable phone links on their contact page are the theme's
 placeholders — `tel:(123) 456 7890` and `tel:(987) 654 3210`. Real numbers appear
-as text only. First content at 4 841 ms.
+as text only. First content: median 2 155 ms over three runs (an earlier
+single reading of 4 841 ms was a cold-cache outlier and is not usable).
 
 > **Subject:** The call button on your website dials a fake number
 >
