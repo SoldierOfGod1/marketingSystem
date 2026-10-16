@@ -1,4 +1,6 @@
 -- src/db/migrations/0001_initial.sql
+BEGIN;  -- all-or-nothing: a mid-way failure must not leave a half-applied schema
+
 CREATE EXTENSION IF NOT EXISTS btree_gist;  -- needed to mix = and && in one constraint
 
 CREATE TABLE hosts (
@@ -95,3 +97,5 @@ CREATE TABLE webhook_events (
   kind         TEXT NOT NULL,
   received_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+COMMIT;
