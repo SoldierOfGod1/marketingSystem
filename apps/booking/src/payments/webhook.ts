@@ -30,6 +30,13 @@ const NOT_PENDING: Outcome = { handled: false, reason: "payment is not pending" 
 /** Thrown inside the transaction to roll it back when another delivery won the race. */
 class PaymentNotPendingError extends Error {}
 
+/**
+ * Thrown inside the transaction when the payment does not match its booking's
+ * total. Rolling back also discards the webhook_events row, so the event is not
+ * marked as processed.
+ */
+class PaymentBookingMismatchError extends Error {}
+
 function malformed(parsed: unknown): string | undefined {
   const data = (parsed as { data?: Record<string, unknown> } | null)?.data;
   if (typeof data !== "object" || data === null) return "missing data";
@@ -124,6 +131,7 @@ export async function handleWebhook(
         checkIn: pay.check_in,
       });
       if (result.outcome === "payment-not-pending") throw new PaymentNotPendingError();
+      if (result.outcome === "amount-mismatch") throw new PaymentBookingMismatchError();
       if (result.outcome === "booking-not-held") {
         // The payment and the event stay recorded; handled:true stops Paystack's
         // retries. See confirmPaidBooking for why the booking is not resurrected.
@@ -136,6 +144,9 @@ export async function handleWebhook(
     });
   } catch (err) {
     if (err instanceof PaymentNotPendingError) return NOT_PENDING;
+    if (err instanceof PaymentBookingMismatchError) {
+      return { handled: false, reason: "payment amount does not match the booking total" };
+    }
     if (sqlState(err) === "23505") {
       return { handled: false, reason: "already processed" };
     }

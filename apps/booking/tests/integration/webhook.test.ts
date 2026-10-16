@@ -48,8 +48,8 @@ beforeEach(async () => {
     VALUES ('p1','h1','Cottage','Ballito',85000,4)`);
   await db.execute(sql`
     INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
-                          check_in,check_out,guests,total_cents,status,held_until)
-    VALUES ('b1','p1','G','g@x.co.za','0821234567','2026-11-02','2026-11-06',2,375000,'held',now()+interval '10 minutes')`);
+                          check_in,check_out,guests,nightly_cents,total_cents,status,held_until)
+    VALUES ('b1','p1','G','g@x.co.za','0821234567','2026-11-02','2026-11-06',2,375000,375000,'held',now()+interval '10 minutes')`);
   await db.execute(sql`
     INSERT INTO payments (id,booking_id,reference,amount_cents,status)
     VALUES ('pay1','b1','ref_1',375000,'pending')`);
@@ -190,5 +190,22 @@ describe("webhook handling", () => {
     const pay = await one<BookingRow>(sql`SELECT status FROM payments WHERE id='pay1'`);
     expect(pay.status).toBe("pending");
     expect(await count("payouts")).toBe(0);
+  });
+});
+
+// The payment row and Paystack can agree with each other while both disagree
+// with the booking: R1 charged for a R3750 stay.
+describe("webhook: payment against its own booking", () => {
+  it("refuses a payment below the booking total, even when Paystack agrees with it", async () => {
+    await db.execute(sql`UPDATE payments SET amount_cents=100 WHERE id='pay1'`);
+    const { raw, sig } = signed(chargeEvent(125986440, "ref_1", 100));
+    const r = await handleWebhook(raw, sig);
+
+    expect(r.handled).toBe(false);
+    expect(r.reason).toMatch(/booking total/);
+    expect((await one<BookingRow>(sql`SELECT status FROM bookings WHERE id='b1'`)).status).toBe("held");
+    expect((await one<BookingRow>(sql`SELECT status FROM payments WHERE id='pay1'`)).status).toBe("pending");
+    expect(await count("payouts")).toBe(0);
+    expect(await count("webhook_events")).toBe(0);
   });
 });

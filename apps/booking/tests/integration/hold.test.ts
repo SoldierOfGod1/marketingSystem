@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { db, sql } from "../../src/db/client";
 import { createHold, DatesTakenError, GuestDetailsError } from "../../src/domain/booking";
 import { expireStaleHolds } from "../../src/jobs/expire-holds";
+import { sqlState } from "../../src/db/errors";
 
 const guest = { name: "Thandi", email: "t@x.co.za", phone: "0821234567" };
 const stay = { propertyId: "p1", checkIn: "2026-11-02", checkOut: "2026-11-06", guests: 2 };
@@ -79,5 +80,16 @@ describe("guest details", () => {
     await createHold({ ...stay, guest: { ...guest, name: "" } }).catch(() => undefined);
     const rows = (await db.execute(sql`SELECT count(*)::int AS n FROM bookings`)) as unknown as { n: number }[];
     expect(rows[0]?.n).toBe(0);
+  });
+});
+
+describe("booking figures", () => {
+  it("refuses a booking whose nightly and fees do not add up to its total", async () => {
+    const err = await db.execute(sql`
+      INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
+                            check_in,check_out,guests,nightly_cents,fees_cents,total_cents,status,held_until)
+      VALUES ('bx','p1','G','g@x.co.za','0821234567','2026-11-02','2026-11-06',2,100,0,375000,'held',now()+interval '10 minutes')`)
+      .then(() => undefined, (e: unknown) => e);
+    expect(sqlState(err)).toBe("23514"); // check_violation
   });
 });

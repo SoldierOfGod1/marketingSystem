@@ -8,7 +8,10 @@ type IdRow = { id: string };
 export type ConfirmOutcome =
   | { outcome: "confirmed" }
   | { outcome: "payment-not-pending" }
-  | { outcome: "booking-not-held" };
+  | { outcome: "booking-not-held" }
+  | { outcome: "amount-mismatch" };
+
+type BookingTotalRow = { total_cents: number };
 
 /**
  * Turns a payment that Paystack says landed into a confirmed booking and a
@@ -23,6 +26,18 @@ export async function confirmPaidBooking(
   tx: { execute: (q: SQL) => Promise<unknown> },
   args: { paymentId: string; bookingId: string; hostId: string; amountCents: number; checkIn: unknown },
 ): Promise<ConfirmOutcome> {
+  // The payment must be for exactly what the booking costs. Callers compare
+  // Paystack's amount to the payment row, but nothing else ties the payment
+  // row to its booking, so a payment of R1 against a R3750 booking would
+  // otherwise confirm it. Checked here, before any write, so the invariant
+  // holds however the payment row was created. The row lock keeps the total
+  // from changing between this check and the writes below.
+  const totals = (await tx.execute(sql`
+    SELECT total_cents FROM bookings WHERE id=${args.bookingId} FOR UPDATE`)) as BookingTotalRow[];
+  const total = totals[0]?.total_cents;
+  if (total === undefined) throw new Error(`booking ${args.bookingId} does not exist`);
+  if (args.amountCents !== total) return { outcome: "amount-mismatch" };
+
   // Only a pending payment may become paid, so two deliveries under
   // different ids cannot both proceed.
   const paid = await tx.execute(sql`

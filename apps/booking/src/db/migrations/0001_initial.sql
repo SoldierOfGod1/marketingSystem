@@ -53,7 +53,9 @@ CREATE TABLE bookings (
                   ('held','confirmed','checked_in','completed','expired','cancelled','refunded')),
   held_until    TIMESTAMPTZ,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (check_out > check_in)
+  CHECK (check_out > check_in),
+  -- A booking's own figures must agree: the total is what Paystack charges.
+  CHECK (nightly_cents + fees_cents = total_cents)
 );
 
 -- The whole reason this is a relational database.

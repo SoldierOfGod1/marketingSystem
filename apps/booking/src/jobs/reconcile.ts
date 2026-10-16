@@ -95,6 +95,15 @@ export async function reconcileStaleHolds(
       continue;
     }
     if (result.outcome === "confirmed") confirmed += 1;
+    if (result.outcome === "amount-mismatch") {
+      // Paystack and the payment row agree, but the payment row disagrees with
+      // the booking it belongs to. Nothing was written. This is a failure, not
+      // a confirmation, and the run must say so.
+      failed += 1;
+      console.error(
+        `reconcile: ${row.reference} amount ${row.amount_cents} does not match the total of booking ${row.booking_id}; nothing written`,
+      );
+    }
     if (result.outcome === "booking-not-held") {
       // Not a confirmation, but not a no-op either: the payment is now
       // recorded as paid against a booking nobody will confirm. A human needs

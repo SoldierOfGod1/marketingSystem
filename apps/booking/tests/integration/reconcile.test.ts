@@ -23,8 +23,8 @@ const payoutCount = async (bookingId: string) =>
 async function addSecondBooking(): Promise<void> {
   await db.execute(sql`
     INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
-                          check_in,check_out,guests,total_cents,status,held_until,created_at)
-    VALUES ('b2','p1','G2','g2@x.co.za','0821234567','2026-12-02','2026-12-06',2,375000,
+                          check_in,check_out,guests,nightly_cents,total_cents,status,held_until,created_at)
+    VALUES ('b2','p1','G2','g2@x.co.za','0821234567','2026-12-02','2026-12-06',2,375000,375000,
             'held', now() - interval '10 minutes', now() - interval '25 minutes')`);
   await db.execute(sql`
     INSERT INTO payments (id,booking_id,reference,amount_cents,status)
@@ -44,8 +44,8 @@ beforeEach(async () => {
   // a hold that is 25 minutes old: webhook should have arrived and did not
   await db.execute(sql`
     INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
-                          check_in,check_out,guests,total_cents,status,held_until,created_at)
-    VALUES ('b1','p1','G','g@x.co.za','0821234567','2026-11-02','2026-11-06',2,375000,
+                          check_in,check_out,guests,nightly_cents,total_cents,status,held_until,created_at)
+    VALUES ('b1','p1','G','g@x.co.za','0821234567','2026-11-02','2026-11-06',2,375000,375000,
             'held', now() - interval '10 minutes', now() - interval '25 minutes')`);
   await db.execute(sql`
     INSERT INTO payments (id,booking_id,reference,amount_cents,status)
@@ -202,5 +202,17 @@ describe("reconciliation", () => {
       if (saved !== undefined) process.env.PAYSTACK_SECRET_KEY = saved;
     }
     expect(await bookingStatus("b1")).toBe("held");
+  });
+});
+
+describe("reconciliation: payment against its own booking", () => {
+  it("refuses a payment below the booking total, even when Paystack agrees with it", async () => {
+    await db.execute(sql`UPDATE payments SET amount_cents=100 WHERE id='pay1'`);
+    const fetch = async () => ({ status: "success", amountCents: 100 });
+    await expect(reconcileStaleHolds({ fetch })).rejects.toThrow(/1 failed/);
+
+    expect(await bookingStatus("b1")).toBe("held");
+    expect(await paymentStatus("pay1")).toBe("pending");
+    expect(await payoutCount("b1")).toBe(0);
   });
 });
