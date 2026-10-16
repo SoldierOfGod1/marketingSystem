@@ -27,6 +27,22 @@ type Outcome = { handled: boolean; reason?: string };
 
 const NOT_PENDING: Outcome = { handled: false, reason: "payment is not pending" };
 
+/**
+ * THE LOUDEST LINES IN THIS FILE. These are the only places in the engine where
+ * Paystack says money moved and the system then does nothing about it: no
+ * confirmation, no payout, no state change. Silence here means a guest has paid
+ * for nights that may belong to someone else, and nobody ever finds out. Every
+ * branch that declines to act on a charge goes through this, so each one names
+ * the reference, the booking, the amount and the reason on stderr.
+ */
+function declined(event: ChargeEvent, pay: PaymentRow, outcome: Outcome): Outcome {
+  console.error(
+    `webhook: NOT ACTED ON ${event.event} reference=${event.data.reference} booking=${pay.booking_id} ` +
+      `amount=${event.data.amount} payment_status=${pay.payment_status}: ${outcome.reason ?? "no reason"}`,
+  );
+  return outcome;
+}
+
 /** Thrown inside the transaction to roll it back when another delivery won the race. */
 class PaymentNotPendingError extends Error {}
 
@@ -87,21 +103,26 @@ async function handleChargeFailed(event: ChargeEvent): Promise<Outcome> {
   const pay = await findPayment(event.data.reference);
   if (!pay) return { handled: false, reason: "unknown reference" };
   if (await alreadyProcessed(eventKey)) return { handled: false, reason: "already processed" };
-  if (pay.payment_status !== "pending") return NOT_PENDING;
+  if (pay.payment_status !== "pending") return declined(event, pay, NOT_PENDING);
 
   try {
     return await db.transaction(async (tx): Promise<Outcome> => {
       await tx.execute(sql`
         INSERT INTO webhook_events (event_id, kind) VALUES (${eventKey}, ${event.event})`);
 
+      // LOCK ORDER IS DELIBERATE AND SHARED: bookings first, then payments.
+      // confirmPaidBooking (success webhook and reconciliation) locks the
+      // booking row before it touches the payment. Taking them in the opposite
+      // order here can deadlock against it (SQLSTATE 40P01). Do not reorder.
+      const cancelled = await tx.execute(sql`
+        UPDATE bookings SET status='cancelled', held_until=NULL
+         WHERE id=${pay.booking_id} AND status='held' RETURNING id`);
+
       const failed = await tx.execute(sql`
         UPDATE payments SET status='failed'
          WHERE id=${pay.id} AND status='pending' RETURNING id`);
       if ((failed as unknown as unknown[]).length === 0) throw new PaymentNotPendingError();
 
-      const cancelled = await tx.execute(sql`
-        UPDATE bookings SET status='cancelled', held_until=NULL
-         WHERE id=${pay.booking_id} AND status='held' RETURNING id`);
       if ((cancelled as unknown as unknown[]).length === 0) {
         // Not held any more (expired, confirmed, refunded...): leave it exactly
         // as it is. The payment is recorded as failed; the event is recorded so
@@ -111,7 +132,7 @@ async function handleChargeFailed(event: ChargeEvent): Promise<Outcome> {
       return { handled: true };
     });
   } catch (err) {
-    if (err instanceof PaymentNotPendingError) return NOT_PENDING;
+    if (err instanceof PaymentNotPendingError) return declined(event, pay, NOT_PENDING);
     if (sqlState(err) === "23505") return { handled: false, reason: "already processed" };
     throw err;
   }
@@ -148,7 +169,7 @@ export async function handleWebhook(
   if (!pay) return { handled: false, reason: "unknown reference" };
 
   if (pay.amount_cents !== event.data.amount) {
-    return { handled: false, reason: "amount does not match the booking" };
+    return declined(event, pay, { handled: false, reason: "amount does not match the booking" });
   }
 
   // A genuine replay is answered as such; the primary key below stays the
@@ -157,7 +178,7 @@ export async function handleWebhook(
     return { handled: false, reason: "already processed" };
   }
 
-  if (pay.payment_status !== "pending") return NOT_PENDING;
+  if (pay.payment_status !== "pending") return declined(event, pay, NOT_PENDING);
 
   const hostRows = await db.execute(sql`
     SELECT host_id FROM properties WHERE id = ${pay.property_id}`);
@@ -186,17 +207,20 @@ export async function handleWebhook(
       if (result.outcome === "booking-not-held") {
         // The payment and the event stay recorded; handled:true stops Paystack's
         // retries. See confirmPaidBooking for why the booking is not resurrected.
-        return {
+        return declined(event, pay, {
           handled: true,
           reason: "booking is no longer held; payment recorded, needs refund or manual review",
-        };
+        });
       }
       return { handled: true };
     });
   } catch (err) {
-    if (err instanceof PaymentNotPendingError) return NOT_PENDING;
+    if (err instanceof PaymentNotPendingError) return declined(event, pay, NOT_PENDING);
     if (err instanceof PaymentBookingMismatchError) {
-      return { handled: false, reason: "payment amount does not match the booking total" };
+      return declined(event, pay, {
+        handled: false,
+        reason: "payment amount does not match the booking total",
+      });
     }
     if (sqlState(err) === "23505") {
       return { handled: false, reason: "already processed" };

@@ -33,6 +33,10 @@ export async function confirmPaidBooking(
   // otherwise confirm it. Checked here, before any write, so the invariant
   // holds however the payment row was created. The row lock keeps the total
   // from changing between this check and the writes below.
+  //
+  // LOCK ORDER IS DELIBERATE AND SHARED: bookings first (this lock), then
+  // payments. handleChargeFailed in webhook.ts takes them in the same order;
+  // reversing either side can deadlock the two (SQLSTATE 40P01). Do not reorder.
   const totals = (await tx.execute(sql`
     SELECT total_cents FROM bookings WHERE id=${args.bookingId} FOR UPDATE`)) as BookingTotalRow[];
   const total = totals[0]?.total_cents;

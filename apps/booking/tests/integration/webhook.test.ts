@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { createHmac } from "node:crypto";
 import { db, sql } from "../../src/db/client";
 import { PAYOUT_WINDOW_DAYS } from "../../src/domain/payout";
@@ -316,5 +316,47 @@ describe("webhook: a declined payment", () => {
       await db.execute(sql`DROP TRIGGER IF EXISTS fail_cancel_trg ON bookings`);
       await db.execute(sql`DROP FUNCTION IF EXISTS fail_cancel()`);
     }
+  });
+});
+
+describe("webhook: a charge that succeeds after a decline", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("writes nothing, leaves the booking cancelled, and says so loudly", async () => {
+    const failed = signed(failedEvent(888001, "ref_1"));
+    await handleWebhook(failed.raw, failed.sig);
+
+    // The guest retries another card on the same Paystack page and it works.
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const late = signed(chargeEvent(888002, "ref_1", 375000));
+    const r = await handleWebhook(late.raw, late.sig);
+
+    expect(r.handled).toBe(false);
+    expect(await count("payouts")).toBe(0);
+    expect(await statusOf("bookings", "b1")).toBe("cancelled");
+    expect(await statusOf("payments", "pay1")).toBe("failed");
+    const logged = spy.mock.calls.flat().join(" ");
+    expect(logged).toMatch(/NOT ACTED ON charge\.success/);
+    expect(logged).toMatch(/reference=ref_1/);
+    expect(logged).toMatch(/booking=b1/);
+    expect(logged).toMatch(/amount=375000/);
+    expect(logged).toMatch(/not pending/);
+  });
+
+  it("logs when a payment that disagrees with its booking total is refused", async () => {
+    await db.execute(sql`UPDATE payments SET amount_cents=100 WHERE id='pay1'`);
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { raw, sig } = signed(chargeEvent(888003, "ref_1", 100));
+    const r = await handleWebhook(raw, sig);
+    expect(r.handled).toBe(false);
+    expect(spy.mock.calls.flat().join(" ")).toMatch(/NOT ACTED ON.*reference=ref_1.*booking total/);
+  });
+
+  it("logs when a paid charge lands on a booking that is no longer held", async () => {
+    await db.execute(sql`UPDATE bookings SET status='expired', held_until=NULL WHERE id='b1'`);
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { raw, sig } = signed(chargeEvent(888004, "ref_1", 375000));
+    await handleWebhook(raw, sig);
+    expect(spy.mock.calls.flat().join(" ")).toMatch(/NOT ACTED ON.*booking=b1.*no longer held/);
   });
 });
