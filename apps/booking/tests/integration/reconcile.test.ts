@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db, sql } from "../../src/db/client";
+import { PAYOUT_WINDOW_DAYS } from "../../src/domain/payout";
 import { reconcileStaleHolds } from "../../src/jobs/reconcile";
 
 type StatusRow = { status: string };
@@ -214,5 +215,18 @@ describe("reconciliation: payment against its own booking", () => {
     expect(await bookingStatus("b1")).toBe("held");
     expect(await paymentStatus("pay1")).toBe("pending");
     expect(await payoutCount("b1")).toBe(0);
+  });
+});
+
+describe("reconciliation: when the host becomes payable", () => {
+  it("sets due_after to check-in plus the payout window, not to check-in itself", async () => {
+    const fetch = async () => ({ status: "success", amountCents: 375000 });
+    await reconcileStaleHolds({ fetch });
+    const p = await one<{ due: string }>(
+      sql`SELECT to_char(due_after, 'YYYY-MM-DD') AS due FROM payouts WHERE booking_id='b1'`);
+    const expected = new Date(Date.parse("2026-11-02T00:00:00Z") + PAYOUT_WINDOW_DAYS * 86_400_000)
+      .toISOString().slice(0, 10);
+    expect(p.due).toBe(expected);
+    expect(PAYOUT_WINDOW_DAYS).toBeGreaterThan(0);
   });
 });

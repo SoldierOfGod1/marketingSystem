@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { createHmac } from "node:crypto";
 import { db, sql } from "../../src/db/client";
+import { PAYOUT_WINDOW_DAYS } from "../../src/domain/payout";
 import { verifySignature, handleWebhook } from "../../src/payments/webhook";
 
 const SECRET = "sk_test_secret";
@@ -207,5 +208,18 @@ describe("webhook: payment against its own booking", () => {
     expect((await one<BookingRow>(sql`SELECT status FROM payments WHERE id='pay1'`)).status).toBe("pending");
     expect(await count("payouts")).toBe(0);
     expect(await count("webhook_events")).toBe(0);
+  });
+});
+
+describe("webhook: when the host becomes payable", () => {
+  it("sets due_after to check-in plus the payout window, not to check-in itself", async () => {
+    const { raw, sig } = signed(chargeEvent(125986441, "ref_1", 375000));
+    await handleWebhook(raw, sig);
+    const p = await one<{ due: string }>(
+      sql`SELECT to_char(due_after, 'YYYY-MM-DD') AS due FROM payouts WHERE booking_id='b1'`);
+    const expected = new Date(Date.parse("2026-11-02T00:00:00Z") + PAYOUT_WINDOW_DAYS * 86_400_000)
+      .toISOString().slice(0, 10);
+    expect(p.due).toBe(expected);
+    expect(PAYOUT_WINDOW_DAYS).toBeGreaterThan(0);
   });
 });

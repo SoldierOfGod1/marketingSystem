@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { sql } from "../db/client";
 import type { SQL } from "drizzle-orm";
 import { commissionFor } from "../domain/commission";
+import { PAYOUT_WINDOW_DAYS } from "../domain/payout";
 
 type IdRow = { id: string };
 
@@ -65,7 +66,7 @@ export async function confirmPaidBooking(
     INSERT INTO payouts (id, booking_id, host_id, gross_cents, commission_cents,
                          net_cents, status, due_after)
     VALUES (${randomUUID()}, ${args.bookingId}, ${args.hostId}, ${args.amountCents},
-            ${commissionCents}, ${netCents}, 'due', ${args.checkIn})
+            ${commissionCents}, ${netCents}, 'due', (${args.checkIn}::date + ${PAYOUT_WINDOW_DAYS}::int))
     ON CONFLICT (booking_id) DO NOTHING`);
   return { outcome: "confirmed" };
 }
