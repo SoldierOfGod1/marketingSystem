@@ -1,6 +1,7 @@
 // src/domain/booking.ts
 import { randomUUID } from "node:crypto";
 import { db, sql } from "../db/client";
+import { sqlState } from "../db/errors";
 import { quote, type SeasonalRate } from "./quote";
 
 export class DatesTakenError extends Error {}
@@ -59,11 +60,6 @@ function requireReachableGuest(guest: HoldInput["guest"]): void {
   if (typeof guest.phone !== "string" || guest.phone.trim() === "") {
     throw new GuestDetailsError("a booking needs the guest's phone number");
   }
-}
-
-function sqlState(err: unknown): string | undefined {
-  const e = err as { code?: string; cause?: { code?: string } };
-  return e?.cause?.code ?? e?.code;
 }
 
 export async function createHold(input: HoldInput) {
