@@ -2,11 +2,15 @@
 import { randomUUID } from "node:crypto";
 import { db, sql } from "../db/client";
 import { sqlState } from "../db/errors";
+import { initialiseTransaction } from "../payments/paystack";
 import { quote, type SeasonalRate } from "./quote";
 
 export class DatesTakenError extends Error {}
 export class PropertyNotFoundError extends Error {}
 export class GuestDetailsError extends Error {}
+export class BookingNotFoundError extends Error {}
+export class BookingNotHeldError extends Error {}
+export class PaymentAlreadyExistsError extends Error {}
 
 export type HoldInput = {
   propertyId: string;
@@ -114,4 +118,57 @@ export async function createHold(input: HoldInput) {
   }
 
   return { bookingId, totalCents: q.totalCents, heldUntil };
+}
+
+type PayableBookingRow = { total_cents: number; status: string; guest_email: string };
+
+/** Short and recognisable in Paystack's dashboard; the UUID makes it unique. */
+const REFERENCE_PREFIX = "xbnb_";
+
+/**
+ * Starts the money path: records a pending payment for a held booking and asks
+ * Paystack for a checkout URL. `handleWebhook` is the exit.
+ *
+ * There is deliberately no amount parameter. The amount is the booking's own
+ * `total_cents`, read from the database inside this function, so the payment
+ * record cannot be given a number by a caller.
+ *
+ * The row is inserted (and committed) before Paystack is called. If Paystack
+ * fails, the error propagates and a `pending` payment is left behind, which
+ * reconciliation settles; the reverse order could leave a charge with no
+ * local record. `deps.initialise` is injected so tests do not call Paystack.
+ */
+export async function createPayment(
+  bookingId: string,
+  deps: { initialise?: typeof initialiseTransaction } = {},
+): Promise<{ reference: string; authorizationUrl: string; amountCents: number }> {
+  const initialise = deps.initialise ?? initialiseTransaction;
+  const reference = `${REFERENCE_PREFIX}${randomUUID()}`;
+
+  // The booking row is locked for the check-and-insert so two concurrent calls
+  // cannot both see "no payment yet" and each insert one.
+  const { amountCents, email } = await db.transaction(async (tx) => {
+    const rows = (await tx.execute(sql`
+      SELECT total_cents, status, guest_email FROM bookings
+       WHERE id = ${bookingId} FOR UPDATE`)) as unknown as PayableBookingRow[];
+    const booking = rows[0];
+    if (!booking) throw new BookingNotFoundError(`no such booking: ${bookingId}`);
+    if (booking.status !== "held") {
+      throw new BookingNotHeldError(`booking ${bookingId} is ${booking.status}, not held; it cannot take a payment`);
+    }
+
+    const existing = (await tx.execute(sql`
+      SELECT id FROM payments WHERE booking_id = ${bookingId} LIMIT 1`)) as unknown as { id: string }[];
+    if (existing.length > 0) {
+      throw new PaymentAlreadyExistsError(`booking ${bookingId} already has a payment`);
+    }
+
+    await tx.execute(sql`
+      INSERT INTO payments (id, booking_id, reference, amount_cents, status)
+      VALUES (${randomUUID()}, ${bookingId}, ${reference}, ${booking.total_cents}, 'pending')`);
+    return { amountCents: booking.total_cents, email: booking.guest_email };
+  });
+
+  const { authorizationUrl } = await initialise({ reference, amountCents, email });
+  return { reference, authorizationUrl, amountCents };
 }
