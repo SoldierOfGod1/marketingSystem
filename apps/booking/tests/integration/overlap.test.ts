@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { db, sql } from "../../src/db/client";
 
 async function seed() {
+  await db.execute(sql`DELETE FROM payouts`);
+  await db.execute(sql`DELETE FROM payments`);
   await db.execute(sql`DELETE FROM bookings`);
   await db.execute(sql`DELETE FROM properties`);
   await db.execute(sql`DELETE FROM hosts`);

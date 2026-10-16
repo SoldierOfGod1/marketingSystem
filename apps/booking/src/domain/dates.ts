@@ -34,11 +34,35 @@ export function nights(checkIn: string, checkOut: string): number {
   return Math.round((parse(checkOut) - parse(checkIn)) / DAY_MS);
 }
 
-export function validateStay(checkIn: string, checkOut: string): void {
+/**
+ * The civil date right now in South Africa, as YYYY-MM-DD. "Today" for a
+ * booking is the guest's and host's calendar day, not the server's local day
+ * and not UTC's: Johannesburg is UTC+2 all year (no daylight saving), so for
+ * the first two hours of each local day UTC is still on the previous date.
+ */
+export function johannesburgToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Johannesburg",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+/**
+ * `today` defaults to the Johannesburg civil date; pass it explicitly to make
+ * the check deterministic. A stay may start today (a same-day booking is
+ * legitimate) but not before: otherwise a hold on past nights would produce a
+ * payout that is due immediately for a stay that never happened.
+ */
+export function validateStay(checkIn: string, checkOut: string, today: string = johannesburgToday()): void {
   const n = nights(checkIn, checkOut);
   if (n < 1) throw new StayError("a stay must be at least one night");
   if (n > MAX_NIGHTS) {
     throw new StayError(`a stay cannot exceed ${MAX_NIGHTS} nights, got ${n}`);
+  }
+  if (parse(checkIn) < parse(today)) {
+    throw new StayError(`check-in ${checkIn} is in the past; the earliest date you can book is ${today}`);
   }
 }
 

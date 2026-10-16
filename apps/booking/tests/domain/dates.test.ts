@@ -1,6 +1,16 @@
 // tests/domain/dates.test.ts
-import { describe, it, expect } from "vitest";
-import { nights, validateStay, eachNight, StayError, MAX_NIGHTS } from "../../src/domain/dates";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { nights, validateStay, eachNight, johannesburgToday, StayError, MAX_NIGHTS } from "../../src/domain/dates";
+
+// These tests use fixed calendar dates. validateStay rejects a check-in before
+// today, so the clock is pinned (Date only) to keep them from rotting.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-12-31T10:00:00Z"));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("dates", () => {
   it("counts nights, not days", () => {
@@ -93,5 +103,42 @@ describe("dates caps a stay at MAX_NIGHTS", () => {
   it("eachNight over a MAX_NIGHTS + 1 stay throws instead of allocating", () => {
     expect(() => eachNight(checkIn, plusNights(checkIn, MAX_NIGHTS + 1)))
       .toThrow(StayError);
+  });
+});
+
+describe("a stay may not start in the past", () => {
+  const today = "2026-10-16";
+
+  it("accepts a stay starting today", () => {
+    expect(() => validateStay("2026-10-16", "2026-10-18", today)).not.toThrow();
+  });
+
+  it("refuses a stay that started yesterday, with a message a person can act on", () => {
+    expect(() => validateStay("2026-10-15", "2026-10-18", today)).toThrow(StayError);
+    expect(() => validateStay("2026-10-15", "2026-10-18", today)).toThrow(/in the past.*2026-10-16/);
+  });
+
+  it("refuses a stay far in the past", () => {
+    expect(() => validateStay("2020-01-01", "2020-01-05", today)).toThrow(/in the past/);
+  });
+
+  it("applies through eachNight, which is what pricing uses", () => {
+    expect(() => eachNight("2020-01-01", "2020-01-05")).toThrow(StayError);
+  });
+
+  // Johannesburg is UTC+2. At 22:30Z on the 16th it is 00:30 on the 17th there.
+  it("defaults to the Johannesburg civil date, not the UTC date", () => {
+    vi.setSystemTime(new Date("2026-10-16T22:30:00Z"));
+    expect(johannesburgToday()).toBe("2026-10-17");
+    expect(() => validateStay("2026-10-17", "2026-10-19")).not.toThrow();
+    // Still the 16th in UTC, so a UTC default would wrongly accept this.
+    expect(() => validateStay("2026-10-16", "2026-10-19")).toThrow(/in the past/);
+  });
+
+  it("accepts a stay starting on the Johannesburg today under the real clock", () => {
+    vi.useRealTimers();
+    const sastToday = new Date(Date.now() + 2 * 3_600_000).toISOString().slice(0, 10);
+    expect(johannesburgToday()).toBe(sastToday);
+    expect(() => validateStay(sastToday, plusNights(sastToday, 2))).not.toThrow();
   });
 });

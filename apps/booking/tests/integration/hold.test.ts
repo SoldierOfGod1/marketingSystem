@@ -1,11 +1,13 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db, sql } from "../../src/db/client";
 import { createHold, DatesTakenError, GuestDetailsError } from "../../src/domain/booking";
+import { StayError } from "../../src/domain/dates";
 import { expireStaleHolds } from "../../src/jobs/expire-holds";
 import { sqlState } from "../../src/db/errors";
+import { daysFromToday } from "../future";
 
 const guest = { name: "Thandi", email: "t@x.co.za", phone: "0821234567" };
-const stay = { propertyId: "p1", checkIn: "2026-11-02", checkOut: "2026-11-06", guests: 2 };
+const stay = { propertyId: "p1", checkIn: daysFromToday(30), checkOut: daysFromToday(34), guests: 2 };
 
 beforeEach(async () => {
   await db.execute(sql`DELETE FROM payouts`);
@@ -29,7 +31,7 @@ describe("holds", () => {
   it("refuses dates already held by someone else", async () => {
     await createHold({ ...stay, guest });
     await expect(
-      createHold({ ...stay, checkIn: "2026-11-03", checkOut: "2026-11-05", guest }),
+      createHold({ ...stay, checkIn: daysFromToday(31), checkOut: daysFromToday(33), guest }),
     ).rejects.toThrow(DatesTakenError);
   });
 
@@ -91,5 +93,15 @@ describe("booking figures", () => {
       VALUES ('bx','p1','G','g@x.co.za','0821234567','2026-11-02','2026-11-06',2,100,0,375000,'held',now()+interval '10 minutes')`)
       .then(() => undefined, (e: unknown) => e);
     expect(sqlState(err)).toBe("23514"); // check_violation
+  });
+});
+
+describe("holds in the past", () => {
+  it("refuses a stay that has already started and writes nothing", async () => {
+    await expect(
+      createHold({ ...stay, checkIn: "2020-01-01", checkOut: "2020-01-05", guest }),
+    ).rejects.toThrow(StayError);
+    const rows = (await db.execute(sql`SELECT count(*)::int AS n FROM bookings`)) as unknown as { n: number }[];
+    expect(rows[0]?.n).toBe(0);
   });
 });

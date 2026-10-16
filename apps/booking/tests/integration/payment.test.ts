@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db, sql } from "../../src/db/client";
+import { daysFromToday } from "../future";
 import {
   createHold, createPayment, BookingNotFoundError, BookingNotHeldError, PaymentAlreadyExistsError,
 } from "../../src/domain/booking";
@@ -14,7 +15,7 @@ async function one<T>(query: ReturnType<typeof sql>): Promise<T> {
 }
 
 const guest = { name: "Thandi", email: "t@x.co.za", phone: "0821234567" };
-const stay = { propertyId: "p1", checkIn: "2026-11-02", checkOut: "2026-11-06", guests: 2 };
+const stay = { propertyId: "p1", checkIn: daysFromToday(30), checkOut: daysFromToday(34), guests: 2 };
 
 /** A stand-in for Paystack that records what it was asked, so no test touches the network. */
 function fakePaystack() {

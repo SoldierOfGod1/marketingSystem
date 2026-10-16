@@ -1,8 +1,18 @@
 // tests/domain/quote.test.ts
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { quote, assertAmountMatches, QuoteError } from "../../src/domain/quote";
 
 const cottage = { baseRateCents: 85000, cleaningFeeCents: 35000, minNights: 1, maxGuests: 4 };
+
+// These tests use fixed calendar dates. validateStay rejects a check-in before
+// today, so the clock is pinned (Date only) to keep them from rotting.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-12-31T10:00:00Z"));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("quote", () => {
   it("prices nights at the base rate plus the cleaning fee", () => {
