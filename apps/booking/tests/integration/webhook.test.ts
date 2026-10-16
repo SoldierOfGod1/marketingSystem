@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { createHmac } from "node:crypto";
 import { db, sql } from "../../src/db/client";
 import { PAYOUT_WINDOW_DAYS } from "../../src/domain/payout";
+import { createHold } from "../../src/domain/booking";
+import { daysFromToday } from "../future";
 import { verifySignature, handleWebhook } from "../../src/payments/webhook";
 
 const SECRET = "sk_test_secret";
@@ -221,5 +223,98 @@ describe("webhook: when the host becomes payable", () => {
       .toISOString().slice(0, 10);
     expect(p.due).toBe(expected);
     expect(PAYOUT_WINDOW_DAYS).toBeGreaterThan(0);
+  });
+});
+
+function failedEvent(txId: number, reference: string) {
+  return { event: "charge.failed", data: { id: txId, reference, amount: 375000, status: "failed" } };
+}
+
+const statusOf = async (table: "bookings" | "payments", id: string) =>
+  (await one<BookingRow>(
+    table === "bookings"
+      ? sql`SELECT status FROM bookings WHERE id=${id}`
+      : sql`SELECT status FROM payments WHERE id=${id}`,
+  )).status;
+
+describe("webhook: a declined payment", () => {
+  const guest = { name: "Thandi", email: "t@x.co.za", phone: "0821234567" };
+
+  it("cancels the held booking, fails the payment, writes no payout, and frees the dates", async () => {
+    const checkIn = daysFromToday(30);
+    const checkOut = daysFromToday(34);
+    await db.execute(sql`
+      UPDATE bookings SET check_in=${checkIn}::date, check_out=${checkOut}::date WHERE id='b1'`);
+
+    const { raw, sig } = signed(failedEvent(777001, "ref_1"));
+    const r = await handleWebhook(raw, sig);
+
+    expect(r.handled).toBe(true);
+    expect(await statusOf("bookings", "b1")).toBe("cancelled");
+    expect(await statusOf("payments", "pay1")).toBe("failed");
+    expect(await count("payouts")).toBe(0);
+    // What matters to the business: the nights can be booked again.
+    await expect(
+      createHold({ propertyId: "p1", checkIn, checkOut, guests: 2, guest }),
+    ).resolves.toBeTruthy();
+  });
+
+  it("changes nothing when the same failure is delivered again", async () => {
+    const { raw, sig } = signed(failedEvent(777002, "ref_1"));
+    await handleWebhook(raw, sig);
+    const second = await handleWebhook(raw, sig);
+
+    expect(second.handled).toBe(false);
+    expect(second.reason).toMatch(/already/);
+    expect(await statusOf("bookings", "b1")).toBe("cancelled");
+    expect(await statusOf("payments", "pay1")).toBe("failed");
+    expect(await count("webhook_events")).toBe(1);
+  });
+
+  it("leaves an already-confirmed booking confirmed", async () => {
+    await db.execute(sql`UPDATE bookings SET status='confirmed', held_until=NULL WHERE id='b1'`);
+    await db.execute(sql`UPDATE payments SET status='paid', paid_at=now() WHERE id='pay1'`);
+    const { raw, sig } = signed(failedEvent(777003, "ref_1"));
+    const r = await handleWebhook(raw, sig);
+
+    expect(r.handled).toBe(false);
+    expect(await statusOf("bookings", "b1")).toBe("confirmed");
+    expect(await statusOf("payments", "pay1")).toBe("paid");
+  });
+
+  it("does not alter a booking that is no longer held, even if its payment is still pending", async () => {
+    await db.execute(sql`UPDATE bookings SET status='confirmed', held_until=NULL WHERE id='b1'`);
+    const { raw, sig } = signed(failedEvent(777004, "ref_1"));
+    const r = await handleWebhook(raw, sig);
+
+    expect(r.handled).toBe(true);
+    expect(await statusOf("bookings", "b1")).toBe("confirmed");
+    expect(await count("payouts")).toBe(0);
+  });
+
+  it("refuses an unsigned failure and changes nothing", async () => {
+    const { raw } = signed(failedEvent(777005, "ref_1"));
+    const r = await handleWebhook(raw, null);
+    expect(r.handled).toBe(false);
+    expect(await statusOf("bookings", "b1")).toBe("held");
+  });
+
+  it("rolls back when a later statement fails, so the retry is processed", async () => {
+    await db.execute(sql`
+      CREATE OR REPLACE FUNCTION fail_cancel() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN RAISE EXCEPTION 'cancel refused'; END $$`);
+    try {
+      await db.execute(sql`
+        CREATE TRIGGER fail_cancel_trg BEFORE UPDATE ON bookings
+        FOR EACH ROW EXECUTE FUNCTION fail_cancel()`);
+      const { raw, sig } = signed(failedEvent(777006, "ref_1"));
+      await expect(handleWebhook(raw, sig)).rejects.toThrow();
+      expect(await count("webhook_events")).toBe(0);
+      expect(await statusOf("payments", "pay1")).toBe("pending");
+      expect(await statusOf("bookings", "b1")).toBe("held");
+    } finally {
+      await db.execute(sql`DROP TRIGGER IF EXISTS fail_cancel_trg ON bookings`);
+      await db.execute(sql`DROP FUNCTION IF EXISTS fail_cancel()`);
+    }
   });
 });

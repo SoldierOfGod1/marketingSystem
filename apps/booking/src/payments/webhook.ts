@@ -61,6 +61,62 @@ export function verifySignature(rawBody: string, signature: string | null, secre
   return timingSafeEqual(a, b);
 }
 
+async function findPayment(reference: string): Promise<PaymentRow | undefined> {
+  const payRows = await db.execute(sql`
+    SELECT p.id, p.booking_id, p.amount_cents, p.status AS payment_status,
+           b.property_id, b.check_in
+      FROM payments p JOIN bookings b ON b.id = p.booking_id
+     WHERE p.reference = ${reference}`);
+  return (payRows as unknown as PaymentRow[])[0];
+}
+
+async function alreadyProcessed(eventKey: string): Promise<boolean> {
+  const seen = await db.execute(sql`SELECT event_id FROM webhook_events WHERE event_id = ${eventKey}`);
+  return (seen as unknown as unknown[]).length > 0;
+}
+
+/**
+ * A declined payment frees the dates at once: the payment becomes failed and
+ * the held booking becomes cancelled, in one transaction with the idempotency
+ * record. No payout is written. The amount is not compared: nothing was
+ * charged, so a wrong figure on a failure cannot cost anyone money.
+ */
+async function handleChargeFailed(event: ChargeEvent): Promise<Outcome> {
+  const eventKey = `${event.event}:${event.data.id}`;
+
+  const pay = await findPayment(event.data.reference);
+  if (!pay) return { handled: false, reason: "unknown reference" };
+  if (await alreadyProcessed(eventKey)) return { handled: false, reason: "already processed" };
+  if (pay.payment_status !== "pending") return NOT_PENDING;
+
+  try {
+    return await db.transaction(async (tx): Promise<Outcome> => {
+      await tx.execute(sql`
+        INSERT INTO webhook_events (event_id, kind) VALUES (${eventKey}, ${event.event})`);
+
+      const failed = await tx.execute(sql`
+        UPDATE payments SET status='failed'
+         WHERE id=${pay.id} AND status='pending' RETURNING id`);
+      if ((failed as unknown as unknown[]).length === 0) throw new PaymentNotPendingError();
+
+      const cancelled = await tx.execute(sql`
+        UPDATE bookings SET status='cancelled', held_until=NULL
+         WHERE id=${pay.booking_id} AND status='held' RETURNING id`);
+      if ((cancelled as unknown as unknown[]).length === 0) {
+        // Not held any more (expired, confirmed, refunded...): leave it exactly
+        // as it is. The payment is recorded as failed; the event is recorded so
+        // Paystack stops retrying.
+        return { handled: true, reason: "booking is no longer held; left unchanged" };
+      }
+      return { handled: true };
+    });
+  } catch (err) {
+    if (err instanceof PaymentNotPendingError) return NOT_PENDING;
+    if (sqlState(err) === "23505") return { handled: false, reason: "already processed" };
+    throw err;
+  }
+}
+
 export async function handleWebhook(
   rawBody: string,
   signature: string | null,
@@ -74,12 +130,13 @@ export async function handleWebhook(
 
   const parsed: unknown = JSON.parse(rawBody);
   const eventName = (parsed as { event?: unknown } | null)?.event;
-  if (eventName !== "charge.success") {
+  if (eventName !== "charge.success" && eventName !== "charge.failed") {
     return { handled: false, reason: `ignored event ${String(eventName)}` };
   }
   const problem = malformed(parsed);
   if (problem) return { handled: false, reason: `malformed event: ${problem}` };
   const event = parsed as ChargeEvent;
+  if (event.event === "charge.failed") return handleChargeFailed(event);
 
   // Scoped by event type so a later charge.refunded for the same transaction
   // cannot collide with this charge.success.
@@ -87,12 +144,7 @@ export async function handleWebhook(
 
   // Validate first: a rejected event must leave no webhook_events row, so a
   // corrected delivery of the same event is not locked out.
-  const payRows = await db.execute(sql`
-    SELECT p.id, p.booking_id, p.amount_cents, p.status AS payment_status,
-           b.property_id, b.check_in
-      FROM payments p JOIN bookings b ON b.id = p.booking_id
-     WHERE p.reference = ${event.data.reference}`);
-  const pay = (payRows as unknown as PaymentRow[])[0];
+  const pay = await findPayment(event.data.reference);
   if (!pay) return { handled: false, reason: "unknown reference" };
 
   if (pay.amount_cents !== event.data.amount) {
@@ -101,8 +153,7 @@ export async function handleWebhook(
 
   // A genuine replay is answered as such; the primary key below stays the
   // backstop for two copies racing past this read.
-  const seen = await db.execute(sql`SELECT event_id FROM webhook_events WHERE event_id = ${eventKey}`);
-  if ((seen as unknown as unknown[]).length > 0) {
+  if (await alreadyProcessed(eventKey)) {
     return { handled: false, reason: "already processed" };
   }
 
