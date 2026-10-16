@@ -105,3 +105,14 @@ describe("holds in the past", () => {
     expect(rows[0]?.n).toBe(0);
   });
 });
+
+describe("holds that could never be released", () => {
+  it("refuses a held booking with no held_until, which the sweeper could never expire", async () => {
+    const err = await db.execute(sql`
+      INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
+                            check_in,check_out,guests,nightly_cents,total_cents,status,held_until)
+      VALUES ('bn','p1','G','g@x.co.za','0821234567','2026-11-02','2026-11-06',2,375000,375000,'held',NULL)`)
+      .then(() => undefined, (e: unknown) => e);
+    expect(sqlState(err)).toBe("23514"); // check_violation
+  });
+});

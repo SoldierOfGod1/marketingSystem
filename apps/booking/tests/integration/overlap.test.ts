@@ -16,9 +16,9 @@ async function seed() {
 async function book(id: string, checkIn: string, checkOut: string, status = "confirmed") {
   await db.execute(sql`
     INSERT INTO bookings (id, property_id, guest_name, guest_email, guest_phone,
-                          check_in, check_out, guests, nightly_cents, total_cents, status)
+                          check_in, check_out, guests, nightly_cents, total_cents, status, held_until)
     VALUES (${id},'p1','G','g@x.co.za','0821234567',
-            ${checkIn}::date, ${checkOut}::date, 2, 340000, 340000, ${status})`);
+            ${checkIn}::date, ${checkOut}::date, 2, 340000, 340000, ${status}, now() + interval '10 minutes')`);
 }
 
 describe("overlap constraint", () => {

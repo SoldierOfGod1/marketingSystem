@@ -3,11 +3,14 @@ import { confirmPaidBooking } from "../payments/confirm";
 import { fetchTransaction, PaystackConfigError } from "../payments/paystack";
 
 /**
- * How old a booking must be before we ask Paystack about it. This MUST stay
- * below the hold duration (15 minutes): the expiry sweeper moves a hold to
- * `expired` at that point, and a cutoff above it would mean this job could
- * never see a live hold. Expired bookings are also searched, because that is
- * where a late payment for a swept hold ends up.
+ * How old a booking must be before we ask Paystack about it: long enough that a
+ * guest still completing checkout, and the webhook that follows it, has had time
+ * to arrive. The value is independent of the hold duration (HOLD_MINUTES, which
+ * is configurable): a booking the sweeper has already moved to `expired` is
+ * searched too, because that is where a late payment for a swept hold ends up,
+ * so it makes no difference to correctness which side of the hold duration this
+ * falls on. A cutoff longer than the hold only delays when a lost webhook is
+ * noticed.
  */
 const STALE_AFTER_MINUTES = 10;
 

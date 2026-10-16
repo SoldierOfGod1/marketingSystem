@@ -8,7 +8,9 @@
   },
   "scripts": {
     "test": "vitest run",
-    "jobs": "tsx src/jobs/run.ts"
+    "jobs": "tsx src/jobs/run.ts",
+    "typecheck": "tsc --noEmit",
+    "db:push": "echo 'migrations only - see src/db/migrations' && exit 1"
   },
   "keywords": [],
   "author": "",

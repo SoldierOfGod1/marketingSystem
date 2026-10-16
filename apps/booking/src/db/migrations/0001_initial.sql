@@ -55,7 +55,9 @@ CREATE TABLE bookings (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (check_out > check_in),
   -- A booking's own figures must agree: the total is what Paystack charges.
-  CHECK (nightly_cents + fees_cents = total_cents)
+  CHECK (nightly_cents + fees_cents = total_cents),
+  -- expire-holds.ts matches held_until < now, so a hold with no expiry could never be released.
+  CHECK (status <> 'held' OR held_until IS NOT NULL)
 );
 
 -- The whole reason this is a relational database.
