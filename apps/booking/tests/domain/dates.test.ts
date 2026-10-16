@@ -1,6 +1,6 @@
 // tests/domain/dates.test.ts
 import { describe, it, expect } from "vitest";
-import { nights, validateStay, eachNight, StayError } from "../../src/domain/dates";
+import { nights, validateStay, eachNight, StayError, MAX_NIGHTS } from "../../src/domain/dates";
 
 describe("dates", () => {
   it("counts nights, not days", () => {
@@ -55,5 +55,43 @@ describe("dates rejects impossible calendar dates", () => {
 
   it("eachNight throws on an impossible date instead of listing nights", () => {
     expect(() => eachNight("2026-02-28", "2026-02-30")).toThrow(StayError);
+  });
+});
+
+// Review finding: without a ceiling, a public endpoint can ask eachNight() to
+// enumerate millions of nights from one line of JSON. The boundary is derived
+// from MAX_NIGHTS so these tests pin the limit, not a hand-counted date.
+function plusNights(iso: string, n: number): string {
+  return new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+describe("dates caps a stay at MAX_NIGHTS", () => {
+  const checkIn = "2026-01-01";
+
+  it("accepts a stay of exactly MAX_NIGHTS", () => {
+    const checkOut = plusNights(checkIn, MAX_NIGHTS);
+    expect(nights(checkIn, checkOut)).toBe(MAX_NIGHTS);
+    expect(() => validateStay(checkIn, checkOut)).not.toThrow();
+  });
+
+  it("rejects a stay of MAX_NIGHTS + 1 and names the limit", () => {
+    const checkOut = plusNights(checkIn, MAX_NIGHTS + 1);
+    expect(() => validateStay(checkIn, checkOut)).toThrow(StayError);
+    expect(() => validateStay(checkIn, checkOut))
+      .toThrow(`a stay cannot exceed ${MAX_NIGHTS} nights`);
+  });
+
+  it("eachNight over a MAX_NIGHTS stay returns exactly MAX_NIGHTS strings", () => {
+    const nightsList = eachNight(checkIn, plusNights(checkIn, MAX_NIGHTS));
+    expect(nightsList).toHaveLength(MAX_NIGHTS);
+    expect(nightsList[0]).toBe(checkIn);
+    expect(nightsList[MAX_NIGHTS - 1]).toBe(plusNights(checkIn, MAX_NIGHTS - 1));
+  });
+
+  it("eachNight over a MAX_NIGHTS + 1 stay throws instead of allocating", () => {
+    expect(() => eachNight(checkIn, plusNights(checkIn, MAX_NIGHTS + 1)))
+      .toThrow(StayError);
   });
 });

@@ -21,6 +21,13 @@ function parse(iso: string): number {
   return ms;
 }
 
+/**
+ * No real guest books three years in one reservation, and without a ceiling a
+ * public endpoint can ask eachNight() for millions of strings. 365 is past any
+ * genuine stay and still cheap to enumerate.
+ */
+export const MAX_NIGHTS = 365;
+
 const DAY_MS = 86_400_000;
 
 export function nights(checkIn: string, checkOut: string): number {
@@ -30,6 +37,9 @@ export function nights(checkIn: string, checkOut: string): number {
 export function validateStay(checkIn: string, checkOut: string): void {
   const n = nights(checkIn, checkOut);
   if (n < 1) throw new StayError("a stay must be at least one night");
+  if (n > MAX_NIGHTS) {
+    throw new StayError(`a stay cannot exceed ${MAX_NIGHTS} nights, got ${n}`);
+  }
 }
 
 export function eachNight(checkIn: string, checkOut: string): string[] {
