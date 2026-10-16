@@ -141,9 +141,10 @@ describe("reconciliation", () => {
     expect(await bookingStatus("b1")).toBe("held");
   });
 
-  it("commits each booking on its own, so a later database failure keeps earlier work", async () => {
+  it("commits each booking on its own, so a database failure keeps the others' work", async () => {
     await addSecondBooking();
     // b2 is older, so it is processed first; b1 then fails at the payout insert.
+    // The run still reports the failure, after the loop.
     await db.execute(sql`UPDATE bookings SET created_at = now() - interval '40 minutes' WHERE id='b2'`);
     await db.execute(sql`
       CREATE FUNCTION fail_b1_payout() RETURNS trigger LANGUAGE plpgsql AS
@@ -156,7 +157,7 @@ describe("reconciliation", () => {
         CREATE TRIGGER fail_b1_payout BEFORE INSERT ON payouts
         FOR EACH ROW EXECUTE FUNCTION fail_b1_payout()`);
       const fetch = async () => ({ status: "success", amountCents: 375000 });
-      await expect(reconcileStaleHolds({ fetch })).rejects.toThrow();
+      await expect(reconcileStaleHolds({ fetch })).rejects.toThrow(/1 confirmed, 1 failed/);
 
       expect(await bookingStatus("b2")).toBe("confirmed");
       expect(await payoutCount("b2")).toBe(1);
@@ -167,5 +168,39 @@ describe("reconciliation", () => {
       await db.execute(sql`DROP TRIGGER IF EXISTS fail_b1_payout ON payouts`);
       await db.execute(sql`DROP FUNCTION IF EXISTS fail_b1_payout()`);
     }
+  });
+
+  it("does not let one failing booking block the ones behind it", async () => {
+    await addSecondBooking();
+    // b1 is older and fails; b2 sorts after it and must still be reconciled.
+    await db.execute(sql`
+      CREATE FUNCTION fail_b1_payout() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN
+           IF NEW.booking_id = 'b1' THEN RAISE EXCEPTION 'payout insert refused'; END IF;
+           RETURN NEW;
+         END $$`);
+    try {
+      await db.execute(sql`
+        CREATE TRIGGER fail_b1_payout BEFORE INSERT ON payouts
+        FOR EACH ROW EXECUTE FUNCTION fail_b1_payout()`);
+      const fetch = async () => ({ status: "success", amountCents: 375000 });
+      await expect(reconcileStaleHolds({ fetch })).rejects.toThrow(/1 failed/);
+      expect(await bookingStatus("b2")).toBe("confirmed");
+      expect(await bookingStatus("b1")).toBe("held");
+    } finally {
+      await db.execute(sql`DROP TRIGGER IF EXISTS fail_b1_payout ON payouts`);
+      await db.execute(sql`DROP FUNCTION IF EXISTS fail_b1_payout()`);
+    }
+  });
+
+  it("fails the run when PAYSTACK_SECRET_KEY is missing", async () => {
+    const saved = process.env.PAYSTACK_SECRET_KEY;
+    delete process.env.PAYSTACK_SECRET_KEY;
+    try {
+      await expect(reconcileStaleHolds()).rejects.toThrow(/PAYSTACK_SECRET_KEY/);
+    } finally {
+      if (saved !== undefined) process.env.PAYSTACK_SECRET_KEY = saved;
+    }
+    expect(await bookingStatus("b1")).toBe("held");
   });
 });

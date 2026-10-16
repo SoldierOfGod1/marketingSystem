@@ -46,6 +46,7 @@ export async function reconcileStaleHolds(
      ORDER BY b.created_at, p.id`)) as unknown as StaleRow[];
 
   let confirmed = 0;
+  let failed = 0;
   for (const row of rows) {
     let tx;
     try {
@@ -72,22 +73,42 @@ export async function reconcileStaleHolds(
     }
 
     // One transaction per booking: a crash cannot leave a paid payment with no
-    // payout, and one booking's failure cannot roll back the others.
-    const result = await db.transaction((trx) =>
-      confirmPaidBooking(trx, {
-        paymentId: row.payment_id,
-        bookingId: row.booking_id,
-        hostId: row.host_id,
-        amountCents: row.amount_cents,
-        checkIn: row.check_in,
-      }),
-    );
+    // payout, and one booking's failure cannot roll back the others. A failing
+    // booking is logged and skipped so it cannot block the ones behind it.
+    let result;
+    try {
+      result = await db.transaction((trx) =>
+        confirmPaidBooking(trx, {
+          paymentId: row.payment_id,
+          bookingId: row.booking_id,
+          hostId: row.host_id,
+          amountCents: row.amount_cents,
+          checkIn: row.check_in,
+        }),
+      );
+    } catch (err) {
+      if (err instanceof PaystackConfigError) throw err;
+      failed += 1;
+      console.error(
+        `reconcile: confirming ${row.reference} failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      continue;
+    }
     if (result.outcome === "confirmed") confirmed += 1;
-    // "booking-not-held" is not a confirmation, but not a no-op either: the
-    // payment is now recorded as paid. These need surfacing to a human (a
-    // refund or manual review). This subsystem has no logger yet, so the state
-    // `payment paid, booking not confirmed, no payout` is the signal a later
-    // operator tool reads.
+    if (result.outcome === "booking-not-held") {
+      // Not a confirmation, but not a no-op either: the payment is now
+      // recorded as paid against a booking nobody will confirm. A human needs
+      // to see it (refund or manual review). The state `payment paid, booking
+      // not confirmed, no payout` is also what a later operator tool reads.
+      console.error(
+        `reconcile: ${row.reference} paid but booking ${row.booking_id} is no longer held; needs refund or manual review`,
+      );
+    }
+  }
+  if (failed > 0) {
+    // A run with failures must not look successful to whatever schedules it.
+    // Everything already confirmed stays confirmed: each booking committed alone.
+    throw new Error(`reconcile: ${confirmed} confirmed, ${failed} failed`);
   }
   return confirmed;
 }
