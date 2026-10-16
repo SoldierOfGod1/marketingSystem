@@ -127,4 +127,45 @@ describe("reconciliation", () => {
     expect(await bookingStatus("b2")).toBe("confirmed");
     expect(await payoutCount("b2")).toBe(1);
   });
+
+  it("does not ask Paystack about a booking younger than the cutoff", async () => {
+    await db.execute(sql`UPDATE bookings SET created_at = now() - interval '2 minutes' WHERE id='b1'`);
+    let asked = 0;
+    const fetch = async () => {
+      asked += 1;
+      return { status: "success", amountCents: 375000 };
+    };
+    const n = await reconcileStaleHolds({ fetch });
+    expect(n).toBe(0);
+    expect(asked).toBe(0);
+    expect(await bookingStatus("b1")).toBe("held");
+  });
+
+  it("commits each booking on its own, so a later database failure keeps earlier work", async () => {
+    await addSecondBooking();
+    // b2 is older, so it is processed first; b1 then fails at the payout insert.
+    await db.execute(sql`UPDATE bookings SET created_at = now() - interval '40 minutes' WHERE id='b2'`);
+    await db.execute(sql`
+      CREATE FUNCTION fail_b1_payout() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN
+           IF NEW.booking_id = 'b1' THEN RAISE EXCEPTION 'payout insert refused'; END IF;
+           RETURN NEW;
+         END $$`);
+    try {
+      await db.execute(sql`
+        CREATE TRIGGER fail_b1_payout BEFORE INSERT ON payouts
+        FOR EACH ROW EXECUTE FUNCTION fail_b1_payout()`);
+      const fetch = async () => ({ status: "success", amountCents: 375000 });
+      await expect(reconcileStaleHolds({ fetch })).rejects.toThrow();
+
+      expect(await bookingStatus("b2")).toBe("confirmed");
+      expect(await payoutCount("b2")).toBe(1);
+      expect(await bookingStatus("b1")).toBe("held");
+      expect(await paymentStatus("pay1")).toBe("pending");
+      expect(await payoutCount("b1")).toBe(0);
+    } finally {
+      await db.execute(sql`DROP TRIGGER IF EXISTS fail_b1_payout ON payouts`);
+      await db.execute(sql`DROP FUNCTION IF EXISTS fail_b1_payout()`);
+    }
+  });
 });

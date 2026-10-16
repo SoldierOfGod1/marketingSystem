@@ -1,6 +1,6 @@
 import { db, sql } from "../db/client";
 import { confirmPaidBooking } from "../payments/confirm";
-import { fetchTransaction } from "../payments/paystack";
+import { fetchTransaction, PaystackConfigError } from "../payments/paystack";
 
 /**
  * How old a booking must be before we ask Paystack about it. This MUST stay
@@ -42,20 +42,34 @@ export async function reconcileStaleHolds(
       JOIN bookings b ON b.id = p.booking_id
       JOIN properties pr ON pr.id = b.property_id
      WHERE b.status IN ('held', 'expired') AND p.status = 'pending'
-       AND b.created_at < ${cutoff.toISOString()}::timestamptz`)) as unknown as StaleRow[];
+       AND b.created_at < ${cutoff.toISOString()}::timestamptz
+     ORDER BY b.created_at, p.id`)) as unknown as StaleRow[];
 
   let confirmed = 0;
   for (const row of rows) {
     let tx;
     try {
       tx = await ask(row.reference);
-    } catch {
-      // One unreachable lookup must not lose the other bookings' work; this
+    } catch (err) {
+      // A missing key is a misconfigured deployment: fail loudly rather than
+      // return 0 for ever. Anything else is transport or HTTP, and one
+      // unreachable lookup must not lose the other bookings' work; this
       // booking stays pending and the next run asks again.
+      if (err instanceof PaystackConfigError) throw err;
+      console.error(
+        `reconcile: lookup failed for ${row.reference}: ${err instanceof Error ? err.message : String(err)}`,
+      );
       continue;
     }
     if (!tx || tx.status !== "success") continue;
-    if (tx.amountCents !== row.amount_cents) continue; // never confirm a mismatch
+    if (tx.amountCents !== row.amount_cents) {
+      // Never confirm a mismatch. Paystack says paid but for a different sum:
+      // a stronger signal of trouble than a failed lookup, so it is logged.
+      console.error(
+        `reconcile: amount mismatch for ${row.reference}: paystack ${tx.amountCents}, expected ${row.amount_cents}`,
+      );
+      continue;
+    }
 
     // One transaction per booking: a crash cannot leave a paid payment with no
     // payout, and one booking's failure cannot roll back the others.
