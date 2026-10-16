@@ -46,7 +46,20 @@ restart, and two copies would both run every job.
 ## Database
 
 `src/db/migrations/0001_initial.sql` is the source of truth. There is no
-migration runner yet. Do not run `drizzle-kit push`: the Drizzle schema cannot
+migration runner yet.
+
+**The migration has been amended in place, because nothing is deployed yet.** An
+existing database must be rebuilt, not migrated: it silently lacks the CHECK
+constraints added since it was first applied (booking figures add up, a held
+booking has `held_until`, the `needs_review` payment status), and tests that
+depend on them will fail with no explanation. To rebuild a disposable database
+(this destroys all its data; never run it on anything else):
+
+```
+psql "$DATABASE_URL" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f src/db/migrations/0001_initial.sql
+```
+ Do not run `drizzle-kit push`: the Drizzle schema cannot
 express the exclusion constraint that prevents double-booking, or any CHECK, and
 a push would drop them. `npm run db:push` is wired to refuse.
 

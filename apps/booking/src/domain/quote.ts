@@ -83,8 +83,15 @@ export function quote(
 }
 
 /**
- * The browser sends a booking request; it does not get to say what the stay
- * costs. Without this, a changed number in devtools books the penthouse for R1.
+ * For a caller that does not exist yet: a future HTTP layer should run this
+ * before it even quotes, so a client that sends its own idea of the price is
+ * turned away early with a message a person can act on.
+ *
+ * Nothing in the engine calls it, and it is not what protects the money. The
+ * real enforcement is in `confirmPaidBooking`, which refuses to confirm a
+ * payment whose amount differs from the booking's own `total_cents`, and in
+ * `createPayment`, which takes the amount from the database and never from
+ * an argument.
  */
 export function assertAmountMatches(q: Quote, claimedCents: number): void {
   if (claimedCents !== q.totalCents) {

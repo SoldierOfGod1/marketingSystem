@@ -3,8 +3,8 @@ const DEFAULT_PAYOUT_WINDOW_DAYS = 2;
 function readPayoutWindowDays(raw: string | undefined): number {
   if (raw === undefined) return DEFAULT_PAYOUT_WINDOW_DAYS;
   const days = Number(raw);
-  if (!/^\d+$/.test(raw.trim()) || !Number.isSafeInteger(days) || days > 365) {
-    throw new Error(`PAYOUT_WINDOW_DAYS must be a whole number of days from 0 to 365, got "${raw}"`);
+  if (!/^\d+$/.test(raw.trim()) || !Number.isSafeInteger(days) || days < 1 || days > 365) {
+    throw new Error(`PAYOUT_WINDOW_DAYS must be a whole number of days from 1 to 365 (0 would make a host payable the day the guest arrives), got "${raw}"`);
   }
   return days;
 }
