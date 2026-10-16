@@ -16,3 +16,18 @@ vitest.config.ts.timestamp-*.mjs
 
 # Post media (HD images, video) — large binaries, kept out of git
 businesses/*/media/
+
+# ExpressBNB WordPress site dump — contains wp-config.php with live DB
+# credentials and auth salts. Never commit it; the repo is the wrong home
+# for a copy of a running site.
+businesses/expressbnb/wp-admin/
+businesses/expressbnb/wp-includes/
+businesses/expressbnb/wp-content/
+businesses/expressbnb/wp-*.php
+businesses/expressbnb/index.php
+businesses/expressbnb/license.txt
+businesses/expressbnb/readme.html
+businesses/expressbnb/robots.txt
+businesses/expressbnb/.htaccess
+businesses/expressbnb/google*.html
+businesses/expressbnb/xmlrpc.php
