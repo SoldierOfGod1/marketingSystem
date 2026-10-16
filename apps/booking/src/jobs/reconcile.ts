@@ -19,7 +19,7 @@ const STALE_AFTER_MINUTES = 10;
  * payment `pending` for ever, so without a ceiling every run would re-ask
  * Paystack about every checkout ever abandoned, and the job's runtime would
  * grow until runs overlapped. Anything older than this gets one final lookup
- * and is then settled (see `settleAsFailed`), which removes it from the set.
+ * and is then settled (see `settlePayment`), which removes it from the set.
  */
 const SWEEP_WINDOW_HOURS = 24;
 
@@ -72,6 +72,7 @@ export async function reconcileStaleHolds(
 
   let confirmed = 0;
   let failed = 0;
+  let needsReview = 0;
   for (const row of rows) {
     let tx;
     try {
@@ -87,21 +88,41 @@ export async function reconcileStaleHolds(
     }
     if (!tx || tx.status !== "success") {
       if (row.past_window) {
-        try {
-          await settleAsFailed(row);
-        } catch (err) {
-          failed += 1;
-          console.error(`reconcile: settling ${row.reference} failed: ${messageOf(err)}`);
+        const verdict = classifyUnpaid(tx?.status);
+        if (verdict === "unrecognised") {
+          console.error(
+            `reconcile: ${row.reference} has an unrecognised Paystack status "${tx?.status}"; treating as dead`,
+          );
+        }
+        if (verdict === "in-flight") {
+          console.error(
+            `reconcile: ${row.reference} is still "${tx?.status}" at Paystack after ${SWEEP_WINDOW_HOURS}h; left pending, not written off`,
+          );
+        } else {
+          try {
+            await settlePayment(row, "failed");
+          } catch (err) {
+            failed += 1;
+            console.error(`reconcile: settling ${row.reference} failed: ${messageOf(err)}`);
+          }
         }
       }
       continue;
     }
     if (tx.amountCents !== row.amount_cents) {
-      // Never confirm a mismatch. Paystack says paid but for a different sum:
-      // a stronger signal of trouble than a failed lookup, so it is logged.
+      // Never confirm a mismatch. Paystack says paid but for a different sum.
+      // Nothing automated can resolve that, so it leaves the work set for a
+      // human instead of being re-asked, and re-failing, on every run.
       console.error(
-        `reconcile: amount mismatch for ${row.reference}: paystack ${tx.amountCents}, expected ${row.amount_cents}`,
+        `reconcile: NEEDS REVIEW ${row.reference} (booking ${row.booking_id}): paystack reports paid ${tx.amountCents}, payment row says ${row.amount_cents}`,
       );
+      try {
+        await settlePayment(row, "needs_review");
+        needsReview += 1;
+      } catch (err) {
+        failed += 1;
+        console.error(`reconcile: settling ${row.reference} failed: ${messageOf(err)}`);
+      }
       continue;
     }
 
@@ -128,12 +149,20 @@ export async function reconcileStaleHolds(
     if (result.outcome === "confirmed") confirmed += 1;
     if (result.outcome === "amount-mismatch") {
       // Paystack and the payment row agree, but the payment row disagrees with
-      // the booking it belongs to. Nothing was written. This is a failure, not
-      // a confirmation, and the run must say so.
-      failed += 1;
+      // the booking it belongs to. Nothing was written, and nothing automated
+      // can fix it, so it is settled to needs_review and leaves the work set.
+      // It is not a failure of the run: a permanent throw here would bury the
+      // genuine failures behind it.
       console.error(
-        `reconcile: ${row.reference} amount ${row.amount_cents} does not match the total of booking ${row.booking_id}; nothing written`,
+        `reconcile: NEEDS REVIEW ${row.reference}: payment amount ${row.amount_cents} does not match the total of booking ${row.booking_id}; nothing written`,
       );
+      try {
+        await settlePayment(row, "needs_review");
+        needsReview += 1;
+      } catch (err) {
+        failed += 1;
+        console.error(`reconcile: settling ${row.reference} failed: ${messageOf(err)}`);
+      }
     }
     if (result.outcome === "booking-not-held") {
       // Not a confirmation, but not a no-op either: the payment is now
@@ -148,20 +177,40 @@ export async function reconcileStaleHolds(
   if (failed > 0) {
     // A run with failures must not look successful to whatever schedules it.
     // Everything already confirmed stays confirmed: each booking committed alone.
-    throw new Error(`reconcile: ${confirmed} confirmed, ${failed} failed`);
+    const review = needsReview > 0 ? `, ${needsReview} needing review` : "";
+    throw new Error(`reconcile: ${confirmed} confirmed, ${failed} failed${review}`);
   }
   return confirmed;
 }
 
+/** Paystack statuses that mean the money will never arrive. */
+const DEAD_STATUSES = new Set(["abandoned", "failed", "reversed"]);
+/** Paystack statuses that mean a charge may still complete. */
+const IN_FLIGHT_STATUSES = new Set(["ongoing", "pending", "processing", "queued"]);
+
 /**
- * Paystack was asked a final time about a checkout older than the sweep window
- * and the money did not land. Marking the payment `failed` is what takes it out
- * of the work set for good. The booking is left alone: it is already expired
- * (or will be, by the sweeper), and this job never moves a booking backwards.
- * The `pending` guard means a payment that a late webhook just settled is not
+ * What an unpaid lookup result means once a checkout is past the sweep window.
+ * An unknown reference (null) or a terminal status is dead. A transaction that
+ * is still in flight must not be written off: if it later succeeds, the payment
+ * would already be failed and the money discarded. A status this code has never
+ * heard of is treated as dead, but reported, because an unknown value from a
+ * payment provider is worth seeing.
+ */
+function classifyUnpaid(status: string | undefined): "dead" | "in-flight" | "unrecognised" {
+  if (status === undefined || DEAD_STATUSES.has(status)) return "dead";
+  if (IN_FLIGHT_STATUSES.has(status)) return "in-flight";
+  return "unrecognised";
+}
+
+/**
+ * Takes a payment out of the work set for good. `failed`: a final lookup found
+ * the money did not land. `needs_review`: the money landed (or Paystack claims
+ * it did) but the amounts disagree and nothing automated can resolve it. The
+ * booking is left alone: this job never moves a booking backwards. The
+ * `pending` guard means a payment that a late webhook just settled is not
  * overwritten.
  */
-async function settleAsFailed(row: StaleRow): Promise<void> {
+async function settlePayment(row: StaleRow, status: "failed" | "needs_review"): Promise<void> {
   await db.execute(sql`
-    UPDATE payments SET status='failed' WHERE id=${row.payment_id} AND status='pending'`);
+    UPDATE payments SET status=${status} WHERE id=${row.payment_id} AND status='pending'`);
 }

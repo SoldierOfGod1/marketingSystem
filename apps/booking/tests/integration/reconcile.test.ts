@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { db, sql } from "../../src/db/client";
 import { PAYOUT_WINDOW_DAYS } from "../../src/domain/payout";
 import { reconcileStaleHolds } from "../../src/jobs/reconcile";
@@ -207,14 +207,105 @@ describe("reconciliation", () => {
 });
 
 describe("reconciliation: payment against its own booking", () => {
-  it("refuses a payment below the booking total, even when Paystack agrees with it", async () => {
+  const quiet = () => vi.spyOn(console, "error").mockImplementation(() => {});
+  afterEach(() => vi.restoreAllMocks());
+
+  it("settles a payment below the booking total to needs_review without confirming or throwing", async () => {
+    const spy = quiet();
     await db.execute(sql`UPDATE payments SET amount_cents=100 WHERE id='pay1'`);
     const fetch = async () => ({ status: "success", amountCents: 100 });
-    await expect(reconcileStaleHolds({ fetch })).rejects.toThrow(/1 failed/);
+    await expect(reconcileStaleHolds({ fetch })).resolves.toBe(0);
 
     expect(await bookingStatus("b1")).toBe("held");
-    expect(await paymentStatus("pay1")).toBe("pending");
+    expect(await paymentStatus("pay1")).toBe("needs_review");
     expect(await payoutCount("b1")).toBe(0);
+    expect(spy.mock.calls.flat().join(" ")).toMatch(/NEEDS REVIEW ref_1/);
+  });
+
+  it("does not ask Paystack about that row again, and does not throw, on the second run", async () => {
+    quiet();
+    await db.execute(sql`UPDATE payments SET amount_cents=100 WHERE id='pay1'`);
+    let asked = 0;
+    const fetch = async () => {
+      asked += 1;
+      return { status: "success", amountCents: 100 };
+    };
+    await reconcileStaleHolds({ fetch });
+    expect(asked).toBe(1);
+
+    asked = 0;
+    await expect(reconcileStaleHolds({ fetch })).resolves.toBe(0);
+    expect(asked).toBe(0);
+    expect(await paymentStatus("pay1")).toBe("needs_review");
+  });
+
+  it("settles a Paystack amount that differs from the payment row to needs_review, and drops it from the next run", async () => {
+    quiet();
+    let asked = 0;
+    const fetch = async () => {
+      asked += 1;
+      return { status: "success", amountCents: 100 };
+    };
+    await expect(reconcileStaleHolds({ fetch })).resolves.toBe(0);
+    expect(await paymentStatus("pay1")).toBe("needs_review");
+    expect(await bookingStatus("b1")).toBe("held");
+
+    asked = 0;
+    await reconcileStaleHolds({ fetch });
+    expect(asked).toBe(0);
+  });
+
+  it("still throws for a genuine failure alongside a mismatch, and the message tells them apart", async () => {
+    quiet();
+    await addSecondBooking();
+    await db.execute(sql`UPDATE payments SET amount_cents=100 WHERE id='pay1'`);
+    await db.execute(sql`
+      CREATE FUNCTION fail_b2_payout() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN
+           IF NEW.booking_id = 'b2' THEN RAISE EXCEPTION 'payout insert refused'; END IF;
+           RETURN NEW;
+         END $$`);
+    try {
+      await db.execute(sql`
+        CREATE TRIGGER fail_b2_payout BEFORE INSERT ON payouts
+        FOR EACH ROW EXECUTE FUNCTION fail_b2_payout()`);
+      const fetch = async (ref: string) =>
+        ({ status: "success", amountCents: ref === "ref_1" ? 100 : 375000 });
+      await expect(reconcileStaleHolds({ fetch })).rejects.toThrow(/0 confirmed, 1 failed, 1 needing review/);
+      expect(await paymentStatus("pay1")).toBe("needs_review");
+    } finally {
+      await db.execute(sql`DROP TRIGGER IF EXISTS fail_b2_payout ON payouts`);
+      await db.execute(sql`DROP FUNCTION IF EXISTS fail_b2_payout()`);
+    }
+  });
+});
+
+describe("reconciliation: only terminal statuses are written off", () => {
+  const old = () => db.execute(sql`UPDATE bookings SET status='expired', held_until=NULL,
+                                   created_at = now() - interval '30 hours' WHERE id='b1'`);
+
+  it("leaves an old ongoing transaction pending and says so", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    await old();
+    await reconcileStaleHolds({ fetch: async () => ({ status: "ongoing", amountCents: 0 }) });
+    expect(await paymentStatus("pay1")).toBe("pending");
+    expect(spy.mock.calls.flat().join(" ")).toMatch(/ref_1.*ongoing/);
+    spy.mockRestore();
+  });
+
+  it("settles an old abandoned transaction to failed", async () => {
+    await old();
+    await reconcileStaleHolds({ fetch: async () => ({ status: "abandoned", amountCents: 0 }) });
+    expect(await paymentStatus("pay1")).toBe("failed");
+  });
+
+  it("treats an unrecognised status as dead and logs it", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    await old();
+    await reconcileStaleHolds({ fetch: async () => ({ status: "teleported", amountCents: 0 }) });
+    expect(await paymentStatus("pay1")).toBe("failed");
+    expect(spy.mock.calls.flat().join(" ")).toMatch(/unrecognised.*teleported/);
+    spy.mockRestore();
   });
 });
 

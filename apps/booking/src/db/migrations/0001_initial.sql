@@ -76,7 +76,9 @@ CREATE TABLE payments (
   booking_id   TEXT NOT NULL REFERENCES bookings(id),
   reference    TEXT NOT NULL UNIQUE,
   amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
-  status       TEXT NOT NULL CHECK (status IN ('pending','paid','failed','refunded')),
+  -- needs_review: a payment the system cannot resolve by itself (amounts disagree); it leaves
+  -- every automated job's work set and waits for a person.
+  status       TEXT NOT NULL CHECK (status IN ('pending','paid','failed','refunded','needs_review')),
   paid_at      TIMESTAMPTZ,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
