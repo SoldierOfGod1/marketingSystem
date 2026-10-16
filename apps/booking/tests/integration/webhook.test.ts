@@ -16,8 +16,8 @@ function signed(body: unknown) {
   return { raw, sig };
 }
 
-function chargeEvent(id: string, reference: string, amountCents: number) {
-  return { id, event: "charge.success", data: { reference, amount: amountCents, status: "success" } };
+function chargeEvent(txId: number, reference: string, amountCents: number) {
+  return { event: "charge.success", data: { id: txId, reference, amount: amountCents, status: "success" } };
 }
 
 async function one<T>(query: ReturnType<typeof sql>): Promise<T> {
@@ -57,24 +57,24 @@ beforeEach(async () => {
 
 describe("webhook signature", () => {
   it("accepts a correctly signed body", () => {
-    const { raw, sig } = signed(chargeEvent("e1", "ref_1", 375000));
+    const { raw, sig } = signed(chargeEvent(125986431, "ref_1", 375000));
     expect(verifySignature(raw, sig, SECRET)).toBe(true);
   });
 
   it("rejects a tampered body", () => {
-    const { sig } = signed(chargeEvent("e1", "ref_1", 375000));
+    const { sig } = signed(chargeEvent(125986431, "ref_1", 375000));
     expect(verifySignature('{"amount":1}', sig, SECRET)).toBe(false);
   });
 
   it("rejects a missing signature", () => {
-    const { raw } = signed(chargeEvent("e1", "ref_1", 375000));
+    const { raw } = signed(chargeEvent(125986431, "ref_1", 375000));
     expect(verifySignature(raw, null, SECRET)).toBe(false);
   });
 });
 
 describe("webhook handling", () => {
   it("confirms the booking and writes one payout", async () => {
-    const { raw, sig } = signed(chargeEvent("e1", "ref_1", 375000));
+    const { raw, sig } = signed(chargeEvent(125986431, "ref_1", 375000));
     const r = await handleWebhook(raw, sig);
     expect(r.handled).toBe(true);
 
@@ -89,7 +89,7 @@ describe("webhook handling", () => {
 
   // Review Focus 2: Paystack retries. Twice must equal once.
   it("ignores the same event arriving twice", async () => {
-    const { raw, sig } = signed(chargeEvent("e1", "ref_1", 375000));
+    const { raw, sig } = signed(chargeEvent(125986431, "ref_1", 375000));
     await handleWebhook(raw, sig);
     const second = await handleWebhook(raw, sig);
 
@@ -100,14 +100,71 @@ describe("webhook handling", () => {
   });
 
   it("refuses an event whose amount does not match the booking", async () => {
-    const { raw, sig } = signed(chargeEvent("e9", "ref_1", 100));
+    const { raw, sig } = signed(chargeEvent(125986439, "ref_1", 100));
     const r = await handleWebhook(raw, sig);
     expect(r.handled).toBe(false);
     expect(r.reason).toMatch(/amount/);
   });
 
+  it("refuses a signed body with no data.id and records nothing", async () => {
+    const { raw, sig } = signed({
+      event: "charge.success",
+      data: { reference: "ref_1", amount: 375000, status: "success" },
+    });
+    const r = await handleWebhook(raw, sig);
+    expect(r.handled).toBe(false);
+    expect(r.reason).toMatch(/data\.id/);
+    expect(await count("webhook_events")).toBe(0);
+    expect((await one<BookingRow>(sql`SELECT status FROM bookings WHERE id='b1'`)).status).toBe("held");
+  });
+
+  it("refuses a payment that is already paid and leaves the booking alone", async () => {
+    await db.execute(sql`UPDATE payments SET status='paid' WHERE id='pay1'`);
+    const { raw, sig } = signed(chargeEvent(1259864350, "ref_1", 375000));
+    const r = await handleWebhook(raw, sig);
+    expect(r.handled).toBe(false);
+    expect(r.reason).toMatch(/not pending/);
+    expect((await one<BookingRow>(sql`SELECT status FROM bookings WHERE id='b1'`)).status).toBe("held");
+    expect(await count("webhook_events")).toBe(0);
+  });
+
+  it.each(["cancelled", "expired"])(
+    "records the payment but does not resurrect a %s booking",
+    async (status) => {
+      await db.execute(sql`UPDATE bookings SET status=${status}, held_until=NULL WHERE id='b1'`);
+      const { raw, sig } = signed(chargeEvent(1259864351, "ref_1", 375000));
+      const r = await handleWebhook(raw, sig);
+      expect(r.handled).toBe(true);
+      expect(r.reason).toMatch(/review/);
+      expect((await one<BookingRow>(sql`SELECT status FROM payments WHERE id='pay1'`)).status).toBe("paid");
+      expect((await one<BookingRow>(sql`SELECT status FROM bookings WHERE id='b1'`)).status).toBe(status);
+      expect(await count("payouts")).toBe(0);
+    },
+  );
+
+  // Pins the transaction: a failure after the webhook_events insert must undo it.
+  it("rolls everything back when a later statement fails", async () => {
+    await db.execute(sql`
+      CREATE OR REPLACE FUNCTION fail_payout_insert() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN RAISE EXCEPTION 'payout insert refused'; END $$`);
+    try {
+      await db.execute(sql`
+        CREATE TRIGGER fail_payout BEFORE INSERT ON payouts
+        FOR EACH ROW EXECUTE FUNCTION fail_payout_insert()`);
+      const { raw, sig } = signed(chargeEvent(1259864352, "ref_1", 375000));
+      await expect(handleWebhook(raw, sig)).rejects.toThrow();
+
+      expect(await count("webhook_events")).toBe(0);
+      expect((await one<BookingRow>(sql`SELECT status FROM bookings WHERE id='b1'`)).status).toBe("held");
+      expect((await one<BookingRow>(sql`SELECT status FROM payments WHERE id='pay1'`)).status).toBe("pending");
+    } finally {
+      await db.execute(sql`DROP TRIGGER IF EXISTS fail_payout ON payouts`);
+      await db.execute(sql`DROP FUNCTION IF EXISTS fail_payout_insert()`);
+    }
+  });
+
   it("refuses an unsigned request outright", async () => {
-    const { raw } = signed(chargeEvent("e2", "ref_1", 375000));
+    const { raw } = signed(chargeEvent(125986432, "ref_1", 375000));
     const r = await handleWebhook(raw, null);
     expect(r.handled).toBe(false);
     expect(r.reason).toMatch(/signature/);
@@ -115,17 +172,17 @@ describe("webhook handling", () => {
 
   // Pins the reordering: a rejected event must not lock out a corrected delivery.
   it("records nothing for a rejected event, so a corrected delivery still works", async () => {
-    const bad = signed(chargeEvent("e9", "ref_1", 100));
+    const bad = signed(chargeEvent(125986439, "ref_1", 100));
     await handleWebhook(bad.raw, bad.sig);
     expect(await count("webhook_events")).toBe(0);
 
-    const good = signed(chargeEvent("e9", "ref_1", 375000));
+    const good = signed(chargeEvent(125986439, "ref_1", 375000));
     const r = await handleWebhook(good.raw, good.sig);
     expect(r.handled).toBe(true);
   });
 
   it("changes nothing else for a rejected event", async () => {
-    const { raw, sig } = signed(chargeEvent("e9", "ref_1", 100));
+    const { raw, sig } = signed(chargeEvent(125986439, "ref_1", 100));
     await handleWebhook(raw, sig);
 
     const b = await one<BookingRow>(sql`SELECT status FROM bookings WHERE id='b1'`);
