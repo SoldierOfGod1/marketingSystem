@@ -1,7 +1,7 @@
 /** Everything in this system is integer cents. A float here is a bug later. */
 function assertCents(cents: number): void {
-  if (!Number.isInteger(cents)) {
-    throw new Error(`expected integer cents, got ${cents}`);
+  if (!Number.isSafeInteger(cents)) {
+    throw new Error(`expected safe integer cents, got ${cents}`);
   }
 }
 
@@ -17,7 +17,11 @@ export function rand(cents: number): string {
 }
 
 export function toCents(amountInRand: number): number {
-  return Math.round(amountInRand * 100);
+  const cents = Math.round(amountInRand * 100);
+  if (!Number.isSafeInteger(cents)) {
+    throw new Error(`cannot convert ${amountInRand} to safe integer cents`);
+  }
+  return cents;
 }
 
 /**
@@ -27,6 +31,9 @@ export function toCents(amountInRand: number): number {
  */
 export function splitPercent(cents: number, percent: number): { part: number; rest: number } {
   assertCents(cents);
+  if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+    throw new Error(`expected percent between 0 and 100, got ${percent}`);
+  }
   const part = Math.round((cents * percent) / 100);
   return { part, rest: cents - part };
 }
