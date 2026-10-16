@@ -1,7 +1,7 @@
-import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { db, sql } from "../db/client";
 import { sqlState } from "../db/errors";
-import { commissionFor } from "../domain/commission";
+import { confirmPaidBooking } from "./confirm";
 
 export class HostNotFoundError extends Error {}
 
@@ -15,7 +15,6 @@ type PaymentRow = {
 };
 
 type HostRow = { host_id: string };
-type IdRow = { id: string };
 
 // Paystack's webhook body has two top-level keys, `event` and `data`. There is
 // no top-level event id; the transaction id is data.id.
@@ -107,8 +106,6 @@ export async function handleWebhook(
   const host = (hostRows as unknown as HostRow[])[0];
   if (!host) throw new HostNotFoundError(`no host for property ${pay.property_id}`);
 
-  const { commissionCents, netCents } = commissionFor(pay.amount_cents);
-
   // One transaction: the idempotency record and every write it authorises
   // commit together or not at all. A crash partway through leaves the event
   // unrecorded, so Paystack's retry is processed rather than ignored.
@@ -119,37 +116,22 @@ export async function handleWebhook(
       await tx.execute(sql`
         INSERT INTO webhook_events (event_id, kind) VALUES (${eventKey}, ${event.event})`);
 
-      // Only a pending payment may become paid, so two deliveries under
-      // different ids cannot both proceed.
-      const paid = await tx.execute(sql`
-        UPDATE payments SET status='paid', paid_at=now()
-         WHERE id=${pay.id} AND status='pending' RETURNING id`);
-      if ((paid as unknown as IdRow[]).length === 0) throw new PaymentNotPendingError();
-
-      const confirmed = await tx.execute(sql`
-        UPDATE bookings SET status='confirmed', held_until=NULL
-         WHERE id=${pay.booking_id} AND status='held' RETURNING id`);
-      if ((confirmed as unknown as IdRow[]).length === 0) {
-        // Deliberate: the booking is no longer held (expired by the sweeper,
-        // cancelled, refunded, or already confirmed). The money is real, so the
-        // payment and the event stay recorded. The booking is NOT resurrected:
-        // its dates may now belong to another guest, and the exclusion
-        // constraint would turn that into a 500 and an endless Paystack retry.
-        // No payout is owed, because what is owed is a refund. handled:true
-        // stops the retries; payment paid + booking not confirmed + no payout
-        // is exactly the state reconciliation can find later.
+      const result = await confirmPaidBooking(tx, {
+        paymentId: pay.id,
+        bookingId: pay.booking_id,
+        hostId: host.host_id,
+        amountCents: pay.amount_cents,
+        checkIn: pay.check_in,
+      });
+      if (result.outcome === "payment-not-pending") throw new PaymentNotPendingError();
+      if (result.outcome === "booking-not-held") {
+        // The payment and the event stay recorded; handled:true stops Paystack's
+        // retries. See confirmPaidBooking for why the booking is not resurrected.
         return {
           handled: true,
           reason: "booking is no longer held; payment recorded, needs refund or manual review",
         };
       }
-
-      await tx.execute(sql`
-        INSERT INTO payouts (id, booking_id, host_id, gross_cents, commission_cents,
-                             net_cents, status, due_after)
-        VALUES (${randomUUID()}, ${pay.booking_id}, ${host.host_id}, ${pay.amount_cents},
-                ${commissionCents}, ${netCents}, 'due', ${pay.check_in})
-        ON CONFLICT (booking_id) DO NOTHING`);
       return { handled: true };
     });
   } catch (err) {

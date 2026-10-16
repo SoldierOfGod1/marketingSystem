@@ -1,0 +1,130 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { db, sql } from "../../src/db/client";
+import { reconcileStaleHolds } from "../../src/jobs/reconcile";
+
+type StatusRow = { status: string };
+type NetRow = { net_cents: number };
+type CountRow = { n: number };
+
+async function one<T>(query: ReturnType<typeof sql>): Promise<T> {
+  const row = (await db.execute(query) as unknown as T[])[0];
+  if (row === undefined) throw new Error("expected a row, got none");
+  return row;
+}
+
+const bookingStatus = async (id: string) =>
+  (await one<StatusRow>(sql`SELECT status FROM bookings WHERE id=${id}`)).status;
+const paymentStatus = async (id: string) =>
+  (await one<StatusRow>(sql`SELECT status FROM payments WHERE id=${id}`)).status;
+const payoutCount = async (bookingId: string) =>
+  (await one<CountRow>(sql`SELECT count(*)::int AS n FROM payouts WHERE booking_id=${bookingId}`)).n;
+
+/** A second stale booking on different dates, so it cannot collide with b1. */
+async function addSecondBooking(): Promise<void> {
+  await db.execute(sql`
+    INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
+                          check_in,check_out,guests,total_cents,status,held_until,created_at)
+    VALUES ('b2','p1','G2','g2@x.co.za','0821234567','2026-12-02','2026-12-06',2,375000,
+            'held', now() - interval '10 minutes', now() - interval '25 minutes')`);
+  await db.execute(sql`
+    INSERT INTO payments (id,booking_id,reference,amount_cents,status)
+    VALUES ('pay2','b2','ref_2',375000,'pending')`);
+}
+
+beforeEach(async () => {
+  await db.execute(sql`DELETE FROM payouts`);
+  await db.execute(sql`DELETE FROM payments`);
+  await db.execute(sql`DELETE FROM bookings`);
+  await db.execute(sql`DELETE FROM properties`);
+  await db.execute(sql`DELETE FROM hosts`);
+  await db.execute(sql`INSERT INTO hosts (id,name,email) VALUES ('h1','Host','h@x.co.za')`);
+  await db.execute(sql`
+    INSERT INTO properties (id,host_id,name,suburb,base_rate_cents,max_guests)
+    VALUES ('p1','h1','Cottage','Ballito',85000,4)`);
+  // a hold that is 25 minutes old: webhook should have arrived and did not
+  await db.execute(sql`
+    INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
+                          check_in,check_out,guests,total_cents,status,held_until,created_at)
+    VALUES ('b1','p1','G','g@x.co.za','0821234567','2026-11-02','2026-11-06',2,375000,
+            'held', now() - interval '10 minutes', now() - interval '25 minutes')`);
+  await db.execute(sql`
+    INSERT INTO payments (id,booking_id,reference,amount_cents,status)
+    VALUES ('pay1','b1','ref_1',375000,'pending')`);
+});
+
+describe("reconciliation", () => {
+  it("confirms a stale hold whose money actually landed", async () => {
+    const fetch = async () => ({ status: "success", amountCents: 375000 });
+    const n = await reconcileStaleHolds({ fetch });
+    expect(n).toBe(1);
+    expect(await bookingStatus("b1")).toBe("confirmed");
+    const p = await one<NetRow>(sql`SELECT net_cents FROM payouts WHERE booking_id='b1'`);
+    expect(p.net_cents).toBe(330000);
+  });
+
+  it("leaves a hold alone when the money did not land", async () => {
+    const fetch = async () => ({ status: "abandoned", amountCents: 0 });
+    const n = await reconcileStaleHolds({ fetch });
+    expect(n).toBe(0);
+    expect(await bookingStatus("b1")).toBe("held");
+  });
+
+  it("does not confirm when Paystack reports a different amount", async () => {
+    const fetch = async () => ({ status: "success", amountCents: 100 });
+    const n = await reconcileStaleHolds({ fetch });
+    expect(n).toBe(0);
+    expect(await bookingStatus("b1")).toBe("held");
+  });
+
+  it("records the payment but not the booking when the sweeper already expired it", async () => {
+    await db.execute(sql`UPDATE bookings SET status='expired', held_until=NULL WHERE id='b1'`);
+    const fetch = async () => ({ status: "success", amountCents: 375000 });
+    const n = await reconcileStaleHolds({ fetch });
+    expect(n).toBe(0);
+    expect(await paymentStatus("pay1")).toBe("paid");
+    expect(await bookingStatus("b1")).toBe("expired");
+    expect(await payoutCount("b1")).toBe(0);
+  });
+
+  it("skips a payment that is already paid", async () => {
+    await db.execute(sql`UPDATE payments SET status='paid', paid_at=now() WHERE id='pay1'`);
+    let asked = 0;
+    const fetch = async () => {
+      asked += 1;
+      return { status: "success", amountCents: 375000 };
+    };
+    const n = await reconcileStaleHolds({ fetch });
+    expect(n).toBe(0);
+    expect(asked).toBe(0);
+    expect(await bookingStatus("b1")).toBe("held");
+    expect(await payoutCount("b1")).toBe(0);
+  });
+
+  it("confirms only the booking whose money landed among several", async () => {
+    await addSecondBooking();
+    const fetch = async (ref: string) =>
+      ref === "ref_2"
+        ? { status: "success", amountCents: 375000 }
+        : { status: "abandoned", amountCents: 0 };
+    const n = await reconcileStaleHolds({ fetch });
+    expect(n).toBe(1);
+    expect(await bookingStatus("b1")).toBe("held");
+    expect(await bookingStatus("b2")).toBe("confirmed");
+    expect(await payoutCount("b1")).toBe(0);
+    expect(await payoutCount("b2")).toBe(1);
+  });
+
+  it("still reconciles the others when one Paystack lookup rejects", async () => {
+    await addSecondBooking();
+    const fetch = async (ref: string) => {
+      if (ref === "ref_1") throw new Error("Paystack unreachable");
+      return { status: "success", amountCents: 375000 };
+    };
+    const n = await reconcileStaleHolds({ fetch });
+    expect(n).toBe(1);
+    expect(await bookingStatus("b1")).toBe("held");
+    expect(await paymentStatus("pay1")).toBe("pending");
+    expect(await bookingStatus("b2")).toBe("confirmed");
+    expect(await payoutCount("b2")).toBe(1);
+  });
+});
