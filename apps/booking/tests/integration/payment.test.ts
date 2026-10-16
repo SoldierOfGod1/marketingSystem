@@ -123,3 +123,24 @@ describe("createPayment", () => {
     expect(row.amount_cents).toBe(375000);
   });
 });
+
+describe("createPayment on a hold that is running out", () => {
+  it.each([
+    ["already past", "now() - interval '1 minute'"],
+    ["a minute away", "now() + interval '1 minute'"],
+  ])("refuses a hold that is %s and writes nothing", async (_label, expr) => {
+    const hold = await createHold({ ...stay, guest });
+    await db.execute(sql.raw(`UPDATE bookings SET held_until = ${expr} WHERE id = '${hold.bookingId}'`));
+    const paystack = fakePaystack();
+    await expect(createPayment(hold.bookingId, { initialise: paystack.initialise }))
+      .rejects.toThrow(BookingNotHeldError);
+    expect(await paymentCount(hold.bookingId)).toBe(0);
+    expect(paystack.calls).toHaveLength(0);
+  });
+
+  it("accepts a hold with comfortably more than the margin left", async () => {
+    const hold = await createHold({ ...stay, guest });
+    await db.execute(sql`UPDATE bookings SET held_until = now() + interval '5 minutes' WHERE id = ${hold.bookingId}`);
+    await expect(createPayment(hold.bookingId, { initialise: fakePaystack().initialise })).resolves.toBeTruthy();
+  });
+});

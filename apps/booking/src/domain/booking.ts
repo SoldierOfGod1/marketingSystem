@@ -120,7 +120,20 @@ export async function createHold(input: HoldInput) {
   return { bookingId, totalCents: q.totalCents, heldUntil };
 }
 
-type PayableBookingRow = { total_cents: number; status: string; guest_email: string };
+type PayableBookingRow = {
+  total_cents: number;
+  status: string;
+  guest_email: string;
+  seconds_left: number | null;
+};
+
+/**
+ * A guest needs a couple of minutes to enter a card. Starting a checkout
+ * against a hold with less than this left sets them up to pay for nothing: the
+ * sweeper expires the hold mid-payment and the charge lands on a booking that
+ * can no longer be confirmed.
+ */
+const MIN_HOLD_LEFT_SECONDS = 2 * 60;
 
 /** Short and recognisable in Paystack's dashboard; the UUID makes it unique. */
 const REFERENCE_PREFIX = "xbnb_";
@@ -149,12 +162,21 @@ export async function createPayment(
   // cannot both see "no payment yet" and each insert one.
   const { amountCents, email } = await db.transaction(async (tx) => {
     const rows = (await tx.execute(sql`
-      SELECT total_cents, status, guest_email FROM bookings
+      SELECT total_cents, status, guest_email,
+             EXTRACT(EPOCH FROM (held_until - now()))::float8 AS seconds_left FROM bookings
        WHERE id = ${bookingId} FOR UPDATE`)) as unknown as PayableBookingRow[];
     const booking = rows[0];
     if (!booking) throw new BookingNotFoundError(`no such booking: ${bookingId}`);
     if (booking.status !== "held") {
       throw new BookingNotHeldError(`booking ${bookingId} is ${booking.status}, not held; it cannot take a payment`);
+    }
+
+    // Measured on the database clock, which is the one the sweeper uses. A hold
+    // that has lapsed stays 'held' until the sweeper runs, so status alone is not enough.
+    if (booking.seconds_left === null || booking.seconds_left < MIN_HOLD_LEFT_SECONDS) {
+      throw new BookingNotHeldError(
+        `booking ${bookingId} has less than ${MIN_HOLD_LEFT_SECONDS / 60} minutes of hold left; start a new booking`,
+      );
     }
 
     const existing = (await tx.execute(sql`
