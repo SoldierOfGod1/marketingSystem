@@ -230,3 +230,57 @@ describe("reconciliation: when the host becomes payable", () => {
     expect(PAYOUT_WINDOW_DAYS).toBeGreaterThan(0);
   });
 });
+
+describe("reconciliation: checkouts older than the sweep window", () => {
+  const ageBooking = (id: string) =>
+    db.execute(sql`UPDATE bookings SET status='expired', held_until=NULL,
+                   created_at = now() - interval '30 hours' WHERE id=${id}`);
+
+  it("settles an old abandoned checkout to failed, then never asks about it again", async () => {
+    await ageBooking("b1");
+    let asked = 0;
+    const fetch = async () => {
+      asked += 1;
+      return { status: "abandoned", amountCents: 0 };
+    };
+
+    expect(await reconcileStaleHolds({ fetch })).toBe(0);
+    expect(asked).toBe(1);
+    expect(await paymentStatus("pay1")).toBe("failed");
+    expect(await bookingStatus("b1")).toBe("expired");
+    expect(await payoutCount("b1")).toBe(0);
+
+    asked = 0;
+    expect(await reconcileStaleHolds({ fetch })).toBe(0);
+    expect(asked).toBe(0);
+  });
+
+  it("settles an old checkout Paystack does not know at all", async () => {
+    await ageBooking("b1");
+    const fetch = async () => null;
+    await reconcileStaleHolds({ fetch });
+    expect(await paymentStatus("pay1")).toBe("failed");
+  });
+
+  it("still confirms an old checkout whose money did land", async () => {
+    await db.execute(sql`UPDATE bookings SET created_at = now() - interval '30 hours' WHERE id='b1'`);
+    const fetch = async () => ({ status: "success", amountCents: 375000 });
+    expect(await reconcileStaleHolds({ fetch })).toBe(1);
+    expect(await paymentStatus("pay1")).toBe("paid");
+    expect(await bookingStatus("b1")).toBe("confirmed");
+    expect(await payoutCount("b1")).toBe(1);
+  });
+
+  it("leaves an old checkout pending when the lookup fails, so the next run tries again", async () => {
+    await ageBooking("b1");
+    const fetch = async () => { throw new Error("Paystack unreachable"); };
+    await reconcileStaleHolds({ fetch });
+    expect(await paymentStatus("pay1")).toBe("pending");
+  });
+
+  it("does not settle a recent checkout whose money did not land", async () => {
+    const fetch = async () => ({ status: "abandoned", amountCents: 0 });
+    await reconcileStaleHolds({ fetch });
+    expect(await paymentStatus("pay1")).toBe("pending");
+  });
+});

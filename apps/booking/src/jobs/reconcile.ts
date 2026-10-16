@@ -11,6 +11,15 @@ import { fetchTransaction, PaystackConfigError } from "../payments/paystack";
  */
 const STALE_AFTER_MINUTES = 10;
 
+/**
+ * How far back the routine sweep looks. An abandoned checkout leaves its
+ * payment `pending` for ever, so without a ceiling every run would re-ask
+ * Paystack about every checkout ever abandoned, and the job's runtime would
+ * grow until runs overlapped. Anything older than this gets one final lookup
+ * and is then settled (see `settleAsFailed`), which removes it from the set.
+ */
+const SWEEP_WINDOW_HOURS = 24;
+
 type StaleRow = {
   payment_id: string;
   reference: string;
@@ -18,7 +27,14 @@ type StaleRow = {
   booking_id: string;
   check_in: Date | string;
   host_id: string;
+  past_window: boolean;
 };
+
+type PaystackLookup = typeof fetchTransaction;
+
+function messageOf(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 /**
  * Every booking system eventually takes money and shows a failure, because a
@@ -26,18 +42,24 @@ type StaleRow = {
  * awaiting payment past the cutoff, ask Paystack directly whether the money
  * landed. Returns the number of bookings confirmed.
  *
+ * Bookings older than SWEEP_WINDOW_HOURS are asked about exactly once more:
+ * if the money landed they are confirmed like any other; if it did not, the
+ * payment is marked `failed` so the row never comes back.
+ *
  * `deps.fetch` is injected so tests do not call Paystack.
  */
 export async function reconcileStaleHolds(
-  deps: { fetch?: typeof fetchTransaction } = {},
+  deps: { fetch?: PaystackLookup } = {},
   now: Date = new Date(),
 ): Promise<number> {
   const ask = deps.fetch ?? fetchTransaction;
   const cutoff = new Date(now.getTime() - STALE_AFTER_MINUTES * 60 * 1000);
+  const windowStart = new Date(now.getTime() - SWEEP_WINDOW_HOURS * 60 * 60 * 1000);
 
   const rows = (await db.execute(sql`
     SELECT p.id AS payment_id, p.reference, p.amount_cents, p.booking_id,
-           b.check_in, pr.host_id
+           b.check_in, pr.host_id,
+           (b.created_at < ${windowStart.toISOString()}::timestamptz) AS past_window
       FROM payments p
       JOIN bookings b ON b.id = p.booking_id
       JOIN properties pr ON pr.id = b.property_id
@@ -57,12 +79,20 @@ export async function reconcileStaleHolds(
       // unreachable lookup must not lose the other bookings' work; this
       // booking stays pending and the next run asks again.
       if (err instanceof PaystackConfigError) throw err;
-      console.error(
-        `reconcile: lookup failed for ${row.reference}: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      console.error(`reconcile: lookup failed for ${row.reference}: ${messageOf(err)}`);
       continue;
     }
-    if (!tx || tx.status !== "success") continue;
+    if (!tx || tx.status !== "success") {
+      if (row.past_window) {
+        try {
+          await settleAsFailed(row);
+        } catch (err) {
+          failed += 1;
+          console.error(`reconcile: settling ${row.reference} failed: ${messageOf(err)}`);
+        }
+      }
+      continue;
+    }
     if (tx.amountCents !== row.amount_cents) {
       // Never confirm a mismatch. Paystack says paid but for a different sum:
       // a stronger signal of trouble than a failed lookup, so it is logged.
@@ -89,9 +119,7 @@ export async function reconcileStaleHolds(
     } catch (err) {
       if (err instanceof PaystackConfigError) throw err;
       failed += 1;
-      console.error(
-        `reconcile: confirming ${row.reference} failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      console.error(`reconcile: confirming ${row.reference} failed: ${messageOf(err)}`);
       continue;
     }
     if (result.outcome === "confirmed") confirmed += 1;
@@ -120,4 +148,17 @@ export async function reconcileStaleHolds(
     throw new Error(`reconcile: ${confirmed} confirmed, ${failed} failed`);
   }
   return confirmed;
+}
+
+/**
+ * Paystack was asked a final time about a checkout older than the sweep window
+ * and the money did not land. Marking the payment `failed` is what takes it out
+ * of the work set for good. The booking is left alone: it is already expired
+ * (or will be, by the sweeper), and this job never moves a booking backwards.
+ * The `pending` guard means a payment that a late webhook just settled is not
+ * overwritten.
+ */
+async function settleAsFailed(row: StaleRow): Promise<void> {
+  await db.execute(sql`
+    UPDATE payments SET status='failed' WHERE id=${row.payment_id} AND status='pending'`);
 }
