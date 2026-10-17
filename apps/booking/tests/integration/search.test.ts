@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { db, sql } from "../../src/db/client";
 import { searchProperties } from "../../src/domain/search";
 import { RESILIENCE_FRESHNESS_DAYS } from "../../src/domain/resilience";
+import { resolveResilience } from "../../src/domain/claims";
 
 const ids = async (p: Promise<{ propertyId: string }[]>) => (await p).map((h) => h.propertyId).sort();
 
@@ -152,5 +153,43 @@ describe("searchProperties", () => {
     await db.execute(sql`UPDATE properties SET router_on_backup=NULL`);
     await db.execute(sql`UPDATE properties SET ${sql.raw(column)}=true WHERE id='silent'`);
     expect(await ids(searchProperties({ [field]: true }))).toEqual(["silent"]);
+  });
+});
+
+describe("searchProperties resilience states", () => {
+  const byId = async () => new Map((await searchProperties({})).map((h) => [h.propertyId, h]));
+
+  // The point of returning states at all: a results page cannot tell these
+  // three cottages apart from the filter it searched with.
+  it("resolves verified, claimed and absent for the three fixtures", async () => {
+    const hits = await byId();
+    expect(hits.get("verified")?.resilience.backupPowerScope)
+      .toEqual({ state: "verified", value: "whole_property" });
+    expect(hits.get("claimed")?.resilience.backupPowerScope)
+      .toEqual({ state: "claimed", value: "whole_property" });
+    expect(hits.get("silent")?.resilience.backupPowerScope)
+      .toEqual({ state: "absent", value: null });
+  });
+
+  it("resolves a claim per approval, not per property", async () => {
+    const verified = (await byId()).get("verified");
+    expect(verified?.resilience.routerOnBackup.state).toBe("verified");
+    expect(verified?.resilience.fibreDownMbps).toEqual({ state: "claimed", value: 200 });
+    expect(verified?.resilience.securityGated.state).toBe("absent");
+  });
+
+  it("reports a stale approval as claimed", async () => {
+    await db.execute(sql`
+      UPDATE property_evidence SET reviewed_at = now() - (${RESILIENCE_FRESHNESS_DAYS + 1} || ' days')::interval
+       WHERE property_id='verified'`);
+    expect((await byId()).get("verified")?.resilience.backupPowerScope.state).toBe("claimed");
+  });
+
+  // Stops the search path and the single-property path drifting apart.
+  it("matches resolveResilience for every property", async () => {
+    const now = new Date();
+    for (const hit of await searchProperties({}, now)) {
+      expect(hit.resilience).toEqual(await resolveResilience(hit.propertyId, now));
+    }
   });
 });

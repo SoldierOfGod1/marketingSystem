@@ -42,7 +42,7 @@ export type ClaimsRow = {
   security_secure_parking: boolean | null;
 };
 
-type ApprovalRow = { claim: string; approved_at: Date };
+export type ApprovalRow = { claim: string; approved_at: Date };
 
 /**
  * A claim is verified only when the host stated it AND an approved piece of
@@ -53,13 +53,13 @@ type ApprovalRow = { claim: string; approved_at: Date };
  * Absent is a third state, not a synonym for false: a property that never
  * mentioned an electric fence has not told us it lacks one.
  */
-function resolve<T>(value: T | null, approvedAt: Date | undefined, cutoff: Date): ResolvedClaim<T> {
+export function resolve<T>(value: T | null, approvedAt: Date | undefined, cutoff: Date): ResolvedClaim<T> {
   if (value === null || value === undefined) return { state: "absent", value: null };
   const verified = approvedAt !== undefined && new Date(approvedAt).getTime() > cutoff.getTime();
   return { state: verified ? "verified" : "claimed", value };
 }
 
-function stated<T>(value: T | null): StatedClaim<T> {
+export function stated<T>(value: T | null): StatedClaim<T> {
   if (value === null || value === undefined) return { state: "absent", value: null };
   return { state: "claimed", value };
 }
@@ -68,6 +68,11 @@ export async function resolveResilience(
   propertyId: string,
   now: Date = new Date(),
 ): Promise<PropertyResilience> {
+  // ORDER IS LOAD-BEARING: claims are read BEFORE approvals. If an edit commits
+  // between the two reads, this pairs the old value with an approval set the
+  // edit has already emptied, which under-states to `claimed`. Reading
+  // approvals first would pair the new value with a stale approval and show
+  // `verified` for something nobody proved. Do not swap them.
   const claimRows = (await db.execute(sql`
     SELECT backup_power_kind, backup_power_scope, backup_power_hours, fibre_down_mbps,
            router_on_backup, security_armed_response, security_electric_fence,
@@ -85,7 +90,19 @@ export async function resolveResilience(
      WHERE property_id = ${propertyId}`)) as unknown as ApprovalRow[];
   const approvals = new Map(approvalRows.map((r) => [r.claim, r.approved_at]));
 
-  const cutoff = freshnessCutoff(now);
+  return buildResilience(claims, approvals, freshnessCutoff(now));
+}
+
+/**
+ * The one place a claims row and its approvals become the three states. Both
+ * the single-property read above and search call this, so the freshness
+ * comparison cannot drift between display and filtering.
+ */
+export function buildResilience(
+  claims: ClaimsRow,
+  approvals: ReadonlyMap<string, Date>,
+  cutoff: Date,
+): PropertyResilience {
   const at = (claim: string) => approvals.get(claim);
 
   return {

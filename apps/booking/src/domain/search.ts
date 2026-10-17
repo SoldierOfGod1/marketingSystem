@@ -1,6 +1,7 @@
 // src/domain/search.ts
 import { db, sql } from "../db/client";
 import { validateStay } from "./dates";
+import { buildResilience, type ApprovalRow, type ClaimsRow, type PropertyResilience } from "./claims";
 import { freshnessCutoff, SCOPES_AT_LEAST, type BackupPowerScope } from "./resilience";
 
 
@@ -24,9 +25,17 @@ export type SearchHit = {
   name: string;
   suburb: string;
   baseRateCents: number;
+  /**
+   * Each claim as verified, claimed or absent. A results page must render from
+   * this, never from the filters the guest searched with: a filter is a claim
+   * filter, and showing it as a fact is how a claimed inverter ends up looking
+   * identical to a verified one.
+   */
+  resilience: PropertyResilience;
 };
 
-type HitRow = { id: string; name: string; suburb: string; base_rate_cents: number };
+type HitRow = ClaimsRow & { id: string; name: string; suburb: string; base_rate_cents: number };
+type HitApprovalRow = ApprovalRow & { property_id: string };
 
 /**
  * Every resilience filter is a claim filter. With `verifiedOnly`, each one also
@@ -42,7 +51,8 @@ export async function searchProperties(
     validateStay(filters.checkIn, filters.checkOut);
   }
 
-  const cutoff = freshnessCutoff(now).toISOString();
+  const cutoffDate = freshnessCutoff(now);
+  const cutoff = cutoffDate.toISOString();
   const where = [sql`p.active = true`];
 
   if (filters.suburb !== undefined) where.push(sql`p.suburb = ${filters.suburb}`);
@@ -88,15 +98,36 @@ export async function searchProperties(
   }
 
   const rows = (await db.execute(sql`
-    SELECT p.id, p.name, p.suburb, p.base_rate_cents
+    SELECT p.id, p.name, p.suburb, p.base_rate_cents,
+           p.backup_power_kind, p.backup_power_scope, p.backup_power_hours, p.fibre_down_mbps,
+           p.router_on_backup, p.security_armed_response, p.security_electric_fence,
+           p.security_gated, p.security_secure_parking
       FROM properties p
      WHERE ${sql.join(where, sql` AND `)}
      ORDER BY p.base_rate_cents, p.id`)) as unknown as HitRow[];
+
+  if (rows.length === 0) return [];
+
+  // A second query rather than a json_object_agg join: the approvals are
+  // collected for just the matched ids and joined here, which keeps the main
+  // query's row-per-property shape (and its ORDER BY and any later LIMIT)
+  // untouched. The claims are read first and approvals second, for the same
+  // reason as in resolveResilience.
+  const approvalRows = (await db.execute(sql`
+    SELECT property_id, claim, approved_at FROM property_claim_approval
+     WHERE property_id IN (${sql.join(rows.map((r) => sql`${r.id}`), sql`, `)})`)) as unknown as HitApprovalRow[];
+  const approvalsByProperty = new Map<string, Map<string, Date>>();
+  for (const a of approvalRows) {
+    const forProperty = approvalsByProperty.get(a.property_id) ?? new Map<string, Date>();
+    forProperty.set(a.claim, a.approved_at);
+    approvalsByProperty.set(a.property_id, forProperty);
+  }
 
   return rows.map((r) => ({
     propertyId: r.id,
     name: r.name,
     suburb: r.suburb,
     baseRateCents: r.base_rate_cents,
+    resilience: buildResilience(r, approvalsByProperty.get(r.id) ?? new Map(), cutoffDate),
   }));
 }
