@@ -60,6 +60,47 @@ describe("holds", () => {
   });
 });
 
+describe("lapsed holds", () => {
+  const lapse = (bookingId: string) =>
+    db.execute(sql`UPDATE bookings SET held_until = now() - interval '1 minute' WHERE id = ${bookingId}`);
+  const statusOf = async (bookingId: string) =>
+    ((await db.execute(sql`SELECT status, held_until FROM bookings WHERE id = ${bookingId}`)) as unknown as
+      { status: string; held_until: Date | null }[])[0];
+
+  // Search shows a lapsed hold's dates as free; createHold must agree rather
+  // than refuse them until the sweeper next runs.
+  it("accepts a new hold over dates whose only hold has lapsed", async () => {
+    const first = await createHold({ ...stay, guest });
+    await lapse(first.bookingId);
+    await expect(createHold({ ...stay, guest })).resolves.toBeTruthy();
+  });
+
+  it("leaves the lapsed hold as an expired row rather than deleting it", async () => {
+    const first = await createHold({ ...stay, guest });
+    await lapse(first.bookingId);
+    await createHold({ ...stay, guest });
+    expect(await statusOf(first.bookingId)).toMatchObject({ status: "expired", held_until: null });
+  });
+
+  it("still refuses dates under a live hold, and leaves that hold alone", async () => {
+    const live = await createHold({ ...stay, guest });
+    await expect(createHold({ ...stay, guest })).rejects.toThrow(DatesTakenError);
+    expect((await statusOf(live.bookingId))?.status).toBe("held");
+  });
+
+  it("does not clear a lapsed hold when the new booking then fails", async () => {
+    const lapsed = await createHold({ ...stay, checkIn: daysFromToday(30), checkOut: daysFromToday(32), guest });
+    const live = await createHold({ ...stay, checkIn: daysFromToday(33), checkOut: daysFromToday(35), guest });
+    await lapse(lapsed.bookingId);
+    // Overlaps the live hold, so the INSERT fails and the whole transaction rolls back.
+    await expect(
+      createHold({ ...stay, checkIn: daysFromToday(31), checkOut: daysFromToday(34), guest }),
+    ).rejects.toThrow(DatesTakenError);
+    expect((await statusOf(lapsed.bookingId))?.status).toBe("held");
+    expect((await statusOf(live.bookingId))?.status).toBe("held");
+  });
+});
+
 describe("guest details", () => {
   it("rejects a blank name", async () => {
     await expect(createHold({ ...stay, guest: { ...guest, name: "   " } })).rejects.toThrow(GuestDetailsError);

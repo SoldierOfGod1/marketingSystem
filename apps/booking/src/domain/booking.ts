@@ -99,14 +99,28 @@ export async function createHold(input: HoldInput) {
   const heldUntil = new Date(Date.now() + HOLD_MINUTES * 60 * 1000);
 
   try {
-    await db.execute(sql`
-      INSERT INTO bookings (id, property_id, guest_name, guest_email, guest_phone,
-                            check_in, check_out, guests, nightly_cents, fees_cents,
-                            total_cents, status, held_until)
-      VALUES (${bookingId}, ${input.propertyId}, ${input.guest.name},
-              ${input.guest.email}, ${input.guest.phone},
-              ${input.checkIn}::date, ${input.checkOut}::date, ${input.guests},
-              ${q.nightlyCents}, ${q.feesCents}, ${q.totalCents}, 'held', ${heldUntil.toISOString()}::timestamptz)`);
+    // One transaction, so a lapsed hold is never cleared for a booking that
+    // then fails to insert.
+    await db.transaction(async (tx) => {
+      // The no_overlap exclusion constraint cannot carry a now() term, so a hold
+      // whose held_until has passed still occupies it until something clears the
+      // row. Search already shows such dates as free, so createHold must not
+      // refuse them: clear this property's lapsed holds first, with the same
+      // condition the sweeper uses. A live hold, or a concurrent insert, is
+      // untouched here and still lands on the 23P01 catch below.
+      await tx.execute(sql`
+        UPDATE bookings SET status = 'expired', held_until = NULL
+         WHERE property_id = ${input.propertyId} AND status = 'held' AND held_until < now()`);
+
+      await tx.execute(sql`
+        INSERT INTO bookings (id, property_id, guest_name, guest_email, guest_phone,
+                              check_in, check_out, guests, nightly_cents, fees_cents,
+                              total_cents, status, held_until)
+        VALUES (${bookingId}, ${input.propertyId}, ${input.guest.name},
+                ${input.guest.email}, ${input.guest.phone},
+                ${input.checkIn}::date, ${input.checkOut}::date, ${input.guests},
+                ${q.nightlyCents}, ${q.feesCents}, ${q.totalCents}, 'held', ${heldUntil.toISOString()}::timestamptz)`);
+    });
   } catch (err) {
     // 23P01 is Postgres' exclusion_violation: the constraint did its job and
     // somebody else got these dates first. This is the race we cannot lose.
