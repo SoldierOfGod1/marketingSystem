@@ -65,7 +65,10 @@ a push would drop them. `npm run db:push` is wired to refuse.
 
 ## Configuration
 
-See `.env.example`. `HOLD_MINUTES`, `COMMISSION_PERCENT` and
-`PAYOUT_WINDOW_DAYS` are defaults taken from the spec and are pending the
-owner's confirmation before launch. Each throws at startup if set to something
-invalid.
+See `.env.example`.
+
+- `PAYOUT_WINDOW_DAYS` is 2 days, confirmed by the owner on 2026-10-17.
+- `HOLD_MINUTES` and `COMMISSION_PERCENT` are still defaults taken from the
+  spec, pending the owner's confirmation before launch.
+
+Each throws at startup if set to something invalid.

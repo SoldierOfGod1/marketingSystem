@@ -13,8 +13,7 @@ function readPayoutWindowDays(raw: string | undefined): number {
 /**
  * How many days after check-in a host becomes payable: `due_after` is
  * check-in plus this window, which leaves room for a no-show or a mid-stay
- * dispute to surface before the money leaves by EFT. Default of 2 days from
- * the spec's "check-in plus the agreed window", pending the owner's
- * confirmation before launch.
+ * dispute to surface before the money leaves by EFT. 2 days, confirmed by the
+ * owner on 2026-10-17 against the spec's "check-in plus the agreed window".
  */
 export const PAYOUT_WINDOW_DAYS = readPayoutWindowDays(process.env.PAYOUT_WINDOW_DAYS);
