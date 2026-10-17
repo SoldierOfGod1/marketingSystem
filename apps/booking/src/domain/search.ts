@@ -20,11 +20,14 @@ export type SearchFilters = {
   verifiedOnly?: boolean;
   /** Page size; defaults to DEFAULT_SEARCH_LIMIT, at most MAX_SEARCH_LIMIT. */
   limit?: number;
+  /** Rows to skip; at most MAX_SEARCH_OFFSET. */
   offset?: number;
 };
 
 export const DEFAULT_SEARCH_LIMIT = 50;
 export const MAX_SEARCH_LIMIT = 200;
+/** Past this, paging is the wrong tool: a deep OFFSET scans and discards every row before it. */
+export const MAX_SEARCH_OFFSET = 10_000;
 
 export class SearchFilterError extends Error {
   constructor(message: string) {
@@ -39,8 +42,8 @@ function pageOf(filters: SearchFilters): { limit: number; offset: number } {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAX_SEARCH_LIMIT) {
     throw new SearchFilterError(`limit must be a whole number from 1 to ${MAX_SEARCH_LIMIT}, got ${JSON.stringify(limit)}`);
   }
-  if (!Number.isSafeInteger(offset) || offset < 0) {
-    throw new SearchFilterError(`offset must be a whole number of 0 or more, got ${JSON.stringify(offset)}`);
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > MAX_SEARCH_OFFSET) {
+    throw new SearchFilterError(`offset must be a whole number from 0 to ${MAX_SEARCH_OFFSET}, got ${JSON.stringify(offset)}`);
   }
   return { limit, offset };
 }

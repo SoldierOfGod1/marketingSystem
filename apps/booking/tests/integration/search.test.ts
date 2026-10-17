@@ -1,7 +1,7 @@
 // tests/integration/search.test.ts
 import { describe, it, expect, beforeEach } from "vitest";
 import { db, sql } from "../../src/db/client";
-import { searchProperties, SearchFilterError, DEFAULT_SEARCH_LIMIT } from "../../src/domain/search";
+import { searchProperties, SearchFilterError, DEFAULT_SEARCH_LIMIT, MAX_SEARCH_OFFSET } from "../../src/domain/search";
 import { StayError } from "../../src/domain/dates";
 import { RESILIENCE_FRESHNESS_DAYS } from "../../src/domain/resilience";
 import { resolveResilience } from "../../src/domain/claims";
@@ -235,10 +235,16 @@ describe("searchProperties paging, suburb and holds", () => {
     expect(await searchProperties({})).toHaveLength(DEFAULT_SEARCH_LIMIT);
   });
 
-  it.each([{ limit: 0 }, { limit: -1 }, { limit: 1.5 }, { limit: 100000 }, { offset: -1 }])(
+  it.each([{ limit: 0 }, { limit: -1 }, { limit: 1.5 }, { limit: 100000 }, { offset: -1 }, { offset: 1e9 }, { offset: MAX_SEARCH_OFFSET + 1 }])(
     "refuses a bad page %j", async (page) => {
       await expect(searchProperties(page)).rejects.toBeInstanceOf(SearchFilterError);
     });
+
+  it("names the field and the bound when offset is too deep, and allows the bound itself", async () => {
+    await expect(searchProperties({ offset: MAX_SEARCH_OFFSET + 1 }))
+      .rejects.toThrow(/offset must be .* 0 to 10000/);
+    await expect(searchProperties({ offset: MAX_SEARCH_OFFSET })).resolves.toEqual([]);
+  });
 
   // Pinning `now` into the past must also move "today" for the date check.
   it("validates stay dates against the supplied now, not the real clock", async () => {
