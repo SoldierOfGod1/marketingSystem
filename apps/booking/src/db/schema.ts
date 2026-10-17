@@ -24,6 +24,18 @@ export const properties = pgTable("properties", {
   minNights: integer("min_nights").notNull().default(1),
   maxGuests: integer("max_guests").notNull(),
   active: boolean("active").notNull().default(true),
+  // Resilience claims. Nullable on purpose: null is "never stated", false is
+  // "stated absent". The CHECKs and the evidence-superseding trigger live in
+  // the migration; Drizzle cannot express them.
+  backupPowerKind: text("backup_power_kind"),
+  backupPowerScope: text("backup_power_scope"),
+  backupPowerHours: integer("backup_power_hours"),
+  fibreDownMbps: integer("fibre_down_mbps"),
+  routerOnBackup: boolean("router_on_backup"),
+  securityArmedResponse: boolean("security_armed_response"),
+  securityElectricFence: boolean("security_electric_fence"),
+  securityGated: boolean("security_gated"),
+  securitySecureParking: boolean("security_secure_parking"),
   createdAt: createdAt(),
 });
 
@@ -80,4 +92,17 @@ export const webhookEvents = pgTable("webhook_events", {
   eventId: text("event_id").primaryKey(),
   kind: text("kind").notNull(),
   receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const propertyEvidence = pgTable("property_evidence", {
+  id: text("id").primaryKey(),
+  propertyId: text("property_id").notNull().references(() => properties.id, { onDelete: "cascade" }),
+  claim: text("claim").notNull(),
+  fileKey: text("file_key").notNull(),
+  note: text("note"),
+  status: text("status").notNull(),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  reviewedBy: text("reviewed_by"),
+  rejectReason: text("reject_reason"),
 });

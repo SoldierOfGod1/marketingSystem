@@ -71,5 +71,10 @@ See `.env.example`.
   clusters at 15%, and ExpressBNB is not VAT registered, so 12% is a true 12%.
 - `PAYOUT_WINDOW_DAYS` is 2 days, confirmed by the owner on 2026-10-17.
 - `HOLD_MINUTES` is still the spec's default of 15 minutes.
+- `RESILIENCE_FRESHNESS_DAYS` is 180, the spec's default, **awaiting the owner's
+  confirmation**. It is how long an approved piece of evidence keeps a claim
+  `verified`. Raising it re-verifies every stale badge on the site with no new
+  evidence, so change it deliberately; lowering it demotes badges to `claimed`
+  the moment it takes effect.
 
 Each throws at startup if set to something invalid.
