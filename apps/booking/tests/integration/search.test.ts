@@ -54,7 +54,7 @@ describe("searchProperties", () => {
 
   it("excludes a property that never stated its scope", async () => {
     const hits = await ids(searchProperties({ minBackupScope: "none" }));
-    expect(hits).not.toContain("silent");
+    expect(hits).toEqual(["claimed", "verified"]);
   });
 
   // Review Focus 4: the whole point. Without this, the honest host who did the
@@ -124,5 +124,33 @@ describe("searchProperties", () => {
   it("excludes an inactive property", async () => {
     await db.execute(sql`UPDATE properties SET active=false WHERE id='claimed'`);
     expect(await ids(searchProperties({}))).toEqual(["silent", "verified"]);
+  });
+
+  // An approval is for one claim. Without this, one inverter photograph would
+  // make the host look verified for fibre and every security feature.
+  it("verifiedOnly requires an approval for that same claim, not any claim", async () => {
+    expect(await ids(searchProperties({ minFibreMbps: 100, verifiedOnly: true }))).toEqual([]);
+  });
+
+  it("verifiedOnly returns the property once that claim is approved", async () => {
+    await db.execute(sql`
+      INSERT INTO property_evidence (id,property_id,claim,file_key,status,reviewed_at)
+      VALUES ('v3','verified','fibre_down_mbps','k','approved', now() - interval '5 days')`);
+    expect(await ids(searchProperties({ minFibreMbps: 100, verifiedOnly: true })))
+      .toEqual(["verified"]);
+  });
+
+  // The field-to-column pairing is an unchecked tuple list; set exactly one
+  // column on one property so a mis-pairing finds nothing, or the wrong thing.
+  it.each([
+    ["securityArmedResponse", "security_armed_response"],
+    ["securityElectricFence", "security_electric_fence"],
+    ["securityGated", "security_gated"],
+    ["securitySecureParking", "security_secure_parking"],
+    ["routerOnBackup", "router_on_backup"],
+  ] as const)("%s filters on %s and no other column", async (field, column) => {
+    await db.execute(sql`UPDATE properties SET router_on_backup=NULL`);
+    await db.execute(sql`UPDATE properties SET ${sql.raw(column)}=true WHERE id='silent'`);
+    expect(await ids(searchProperties({ [field]: true }))).toEqual(["silent"]);
   });
 });
