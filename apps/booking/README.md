@@ -67,8 +67,9 @@ a push would drop them. `npm run db:push` is wired to refuse.
 
 See `.env.example`.
 
+- `COMMISSION_PERCENT` is 12, confirmed by the owner on 2026-10-17. The market
+  clusters at 15%, and ExpressBNB is not VAT registered, so 12% is a true 12%.
 - `PAYOUT_WINDOW_DAYS` is 2 days, confirmed by the owner on 2026-10-17.
-- `HOLD_MINUTES` and `COMMISSION_PERCENT` are still defaults taken from the
-  spec, pending the owner's confirmation before launch.
+- `HOLD_MINUTES` is still the spec's default of 15 minutes.
 
 Each throws at startup if set to something invalid.
