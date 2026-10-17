@@ -82,3 +82,33 @@ describe("superseding trigger", () => {
     expect((await statuses()).get("e_scope")).toBe("approved");
   });
 });
+
+describe("superseding trigger cannot be sidestepped by session settings", () => {
+  // Both tests roll back (by throwing) so a SET LOCAL never outlives them and a
+  // decoy schema never persists in the shared database.
+  const ROLLBACK = new Error("rollback");
+
+  it("supersedes the real table even when search_path puts a decoy first", async () => {
+    await expect(db.transaction(async (tx) => {
+      await tx.execute(sql`CREATE SCHEMA decoy`);
+      await tx.execute(sql`CREATE TABLE decoy.property_evidence (LIKE public.property_evidence INCLUDING ALL)`);
+      await tx.execute(sql`SET LOCAL search_path = decoy, public`);
+      await tx.execute(sql`UPDATE public.properties SET backup_power_scope = 'whole_property' WHERE id = 'p1'`);
+      const rows = (await tx.execute(
+        sql`SELECT status FROM public.property_evidence WHERE id = 'e_scope'`)) as unknown as { status: string }[];
+      expect(rows[0]?.status).toBe("superseded");
+      throw ROLLBACK;
+    })).rejects.toBe(ROLLBACK);
+  });
+
+  it("still fires when session_replication_role is replica", async () => {
+    await expect(db.transaction(async (tx) => {
+      await tx.execute(sql`SET LOCAL session_replication_role = 'replica'`);
+      await tx.execute(sql`UPDATE properties SET backup_power_scope = 'whole_property' WHERE id = 'p1'`);
+      const rows = (await tx.execute(
+        sql`SELECT status FROM property_evidence WHERE id = 'e_scope'`)) as unknown as { status: string }[];
+      expect(rows[0]?.status).toBe("superseded");
+      throw ROLLBACK;
+    })).rejects.toBe(ROLLBACK);
+  });
+});

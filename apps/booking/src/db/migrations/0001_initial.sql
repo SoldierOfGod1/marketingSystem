@@ -167,7 +167,12 @@ CREATE INDEX idx_evidence_property_claim ON property_evidence (property_id, clai
 -- IS DISTINCT FROM, not <>: 'x' <> NULL is NULL, which is not true, so <> would
 -- miss a claim being cleared. backup_power_hours has no branch because it has
 -- no evidence rows by construction; a change to it fires nothing.
-CREATE FUNCTION supersede_changed_claim_evidence() RETURNS trigger AS $$
+--
+-- Hardened against bypass: the table is schema-qualified and the search_path is
+-- pinned on the function, so a client that sets its own search_path cannot make
+-- the supersede land in a decoy property_evidence while the real badges stand.
+CREATE FUNCTION supersede_changed_claim_evidence() RETURNS trigger
+SET search_path = public, pg_temp AS $$
 DECLARE
   changed text[] := ARRAY[]::text[];
 BEGIN
@@ -181,7 +186,7 @@ BEGIN
   IF NEW.security_secure_parking IS DISTINCT FROM OLD.security_secure_parking THEN changed := array_append(changed, 'security_secure_parking'); END IF;
 
   IF cardinality(changed) > 0 THEN
-    UPDATE property_evidence
+    UPDATE public.property_evidence
        SET status = 'superseded', reviewed_at = COALESCE(reviewed_at, now())
      WHERE property_id = NEW.id
        AND status IN ('approved', 'pending')
@@ -194,6 +199,10 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER properties_supersede_evidence
   AFTER UPDATE ON properties
   FOR EACH ROW EXECUTE FUNCTION supersede_changed_claim_evidence();
+
+-- ALWAYS, not the default ORIGIN: a logical-replication apply, or a session with
+-- session_replication_role = 'replica', would otherwise skip the trigger.
+ALTER TABLE properties ENABLE ALWAYS TRIGGER properties_supersede_evidence;
 
 -- The newest approval per claim. max() is what makes an older approval unable
 -- to revive a badge the newest one let go stale.
