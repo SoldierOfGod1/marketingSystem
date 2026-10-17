@@ -254,7 +254,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f src/db/migrations/0001_initial.sql
 npx vitest run tests/integration/resilience-schema.test.ts
 ```
 
-Expected: 9 passed. Then `npm test` — every existing test must still pass, since all new columns are nullable.
+Expected: 10 passed. Then `npm test` — every existing test must still pass, since all new columns are nullable.
 
 - [ ] **Step 7: Commit**
 
@@ -541,7 +541,7 @@ export function freshnessCutoff(now: Date = new Date()): Date {
 - [ ] **Step 4: Run and verify**
 
 Run: `npx vitest run tests/domain/resilience.test.ts`
-Expected: 12 passed
+Expected: 13 passed
 
 - [ ] **Step 5: Commit**
 
@@ -1029,7 +1029,7 @@ export async function resolveResilience(
 - [ ] **Step 4: Run and verify**
 
 Run: `npx vitest run tests/integration/claims.test.ts`
-Expected: 11 passed
+Expected: 10 passed
 
 - [ ] **Step 5: Commit**
 
@@ -1511,7 +1511,7 @@ Note on `sql.join` and `sql.raw`: both are static methods on the `sql` tag that 
 - [ ] **Step 4: Run and verify**
 
 Run: `npx vitest run tests/integration/search.test.ts`
-Expected: 15 passed
+Expected: 14 passed
 
 - [ ] **Step 5: Run the whole suite**
 
