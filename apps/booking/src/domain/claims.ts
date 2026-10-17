@@ -1,6 +1,6 @@
 import { db, sql } from "../db/client";
 import {
-  freshnessCutoff, validateClaims, CLAIM_COLUMNS,
+  freshnessCutoff, validateClaims, CLAIM_COLUMNS, ClaimError,
   type BackupPowerKind, type BackupPowerScope, type ResilienceClaims,
 } from "./resilience";
 
@@ -119,7 +119,16 @@ export async function updateClaims(
 ): Promise<{ supersededClaims: string[] }> {
   validateClaims(claims);
 
-  const fields = Object.keys(claims) as (keyof ResilienceClaims)[];
+  // undefined means "not provided", as in validateClaims; only null clears. An
+  // unknown key is refused outright rather than looked up in CLAIM_COLUMNS,
+  // where it could resolve to an inherited property.
+  const fields: (keyof ResilienceClaims)[] = [];
+  for (const [key, value] of Object.entries(claims)) {
+    if (!Object.hasOwn(CLAIM_COLUMNS, key)) {
+      throw new ClaimError(`unknown claim: ${key}`);
+    }
+    if (value !== undefined) fields.push(key as keyof ResilienceClaims);
+  }
   if (fields.length === 0) return { supersededClaims: [] };
 
   return await db.transaction(async (tx) => {
@@ -154,9 +163,10 @@ export async function updateClaims(
 
     if (changed.length > 0) {
       await tx.execute(sql`
-        UPDATE property_evidence SET status='superseded'
+        UPDATE property_evidence
+           SET status='superseded', reviewed_at = COALESCE(reviewed_at, now())
          WHERE property_id = ${propertyId}
-           AND status = 'approved'
+           AND status IN ('approved', 'pending')
            AND claim IN (${sql.join(changed.map((c) => sql`${c}`), sql`, `)})`);
     }
 

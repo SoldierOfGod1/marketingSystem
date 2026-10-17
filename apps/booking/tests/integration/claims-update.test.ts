@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { db, sql } from "../../src/db/client";
 import { updateClaims, resolveResilience } from "../../src/domain/claims";
 import { ClaimError } from "../../src/domain/resilience";
+import { submitEvidence, approveEvidence, EvidenceError } from "../../src/domain/evidence";
 
 type StatusRow = { status: string };
 
@@ -100,5 +101,50 @@ describe("updateClaims", () => {
       backupPowerScope: "whole_property", backupPowerKind: "solar",
     });
     expect(supersededClaims.sort()).toEqual(["backup_power_kind", "backup_power_scope"]);
+  });
+  it("treats an undefined-valued key as not provided, not as a clear", async () => {
+    const { supersededClaims } = await updateClaims("p1", {
+      backupPowerScope: undefined, backupPowerHours: 8,
+    });
+    // hours genuinely changed (null to 8); the scope must not be reported.
+    expect(supersededClaims).toEqual(["backup_power_hours"]);
+    const r = await resolveResilience("p1");
+    expect(r.backupPowerScope).toEqual({ state: "verified", value: "essentials" });
+    expect(r.backupPowerHours).toEqual({ state: "claimed", value: 8 });
+  });
+
+  it("refuses an unknown key before writing anything", async () => {
+    await expect(
+      updateClaims("p1", { backupPowerHours: 8, constructor: 1 } as never),
+    ).rejects.toThrow(ClaimError);
+    const r = await resolveResilience("p1");
+    expect(r.backupPowerHours).toEqual({ state: "absent", value: null });
+  });
+
+  // Editing a claim while its photo is still pending must not let the old
+  // photo later verify the new value.
+  it("supersedes pending evidence too, so it can no longer be approved", async () => {
+    await db.execute(sql`DELETE FROM property_evidence`);
+    const { evidenceId } = await submitEvidence({
+      propertyId: "p1", claim: "backup_power_scope", fileKey: "photo-essentials",
+    });
+    const { supersededClaims } = await updateClaims("p1", { backupPowerScope: "whole_property" });
+    expect(supersededClaims).toEqual(["backup_power_scope"]);
+    const row = await one<{ status: string; reviewed_at: Date | null }>(
+      sql`SELECT status, reviewed_at FROM property_evidence WHERE id=${evidenceId}`);
+    expect(row.status).toBe("superseded");
+    expect(row.reviewed_at).not.toBeNull();
+    await expect(approveEvidence(evidenceId, "owner")).rejects.toThrow(EvidenceError);
+    const r = await resolveResilience("p1");
+    expect(r.backupPowerScope).toEqual({ state: "claimed", value: "whole_property" });
+  });
+
+  it("keeps an approved row's original approval time when superseding it", async () => {
+    const before = await one<{ reviewed_at: Date }>(
+      sql`SELECT reviewed_at FROM property_evidence WHERE id='e_scope'`);
+    await updateClaims("p1", { backupPowerScope: "whole_property" });
+    const after = await one<{ reviewed_at: Date }>(
+      sql`SELECT reviewed_at FROM property_evidence WHERE id='e_scope'`);
+    expect(new Date(after.reviewed_at).getTime()).toBe(new Date(before.reviewed_at).getTime());
   });
 });
