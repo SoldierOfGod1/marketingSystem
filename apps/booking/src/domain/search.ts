@@ -1,6 +1,6 @@
 // src/domain/search.ts
 import { db, sql } from "../db/client";
-import { StayError, validateStay } from "./dates";
+import { johannesburgToday, StayError, validateStay } from "./dates";
 import { buildResilience, type ApprovalRow, type ClaimsRow, type PropertyResilience } from "./claims";
 import { freshnessCutoff, SCOPES_AT_LEAST, type BackupPowerScope } from "./resilience";
 
@@ -18,7 +18,32 @@ export type SearchFilters = {
   securityGated?: boolean;
   securitySecureParking?: boolean;
   verifiedOnly?: boolean;
+  /** Page size; defaults to DEFAULT_SEARCH_LIMIT, at most MAX_SEARCH_LIMIT. */
+  limit?: number;
+  offset?: number;
 };
+
+export const DEFAULT_SEARCH_LIMIT = 50;
+export const MAX_SEARCH_LIMIT = 200;
+
+export class SearchFilterError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SearchFilterError";
+  }
+}
+
+function pageOf(filters: SearchFilters): { limit: number; offset: number } {
+  const limit = filters.limit ?? DEFAULT_SEARCH_LIMIT;
+  const offset = filters.offset ?? 0;
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAX_SEARCH_LIMIT) {
+    throw new SearchFilterError(`limit must be a whole number from 1 to ${MAX_SEARCH_LIMIT}, got ${JSON.stringify(limit)}`);
+  }
+  if (!Number.isSafeInteger(offset) || offset < 0) {
+    throw new SearchFilterError(`offset must be a whole number of 0 or more, got ${JSON.stringify(offset)}`);
+  }
+  return { limit, offset };
+}
 
 export type SearchHit = {
   propertyId: string;
@@ -47,29 +72,39 @@ export async function searchProperties(
   filters: SearchFilters,
   now: Date = new Date(),
 ): Promise<SearchHit[]> {
+  const { limit, offset } = pageOf(filters);
+
   // Exactly one date is a malformed range, not an absent one: silently
   // dropping it would show a guest listings that are fully booked.
   if ((filters.checkIn === undefined) !== (filters.checkOut === undefined)) {
     throw new StayError("checkIn and checkOut must be supplied together, or both left out");
   }
   if (filters.checkIn !== undefined && filters.checkOut !== undefined) {
-    validateStay(filters.checkIn, filters.checkOut);
+    // `today` derives from `now`, so pinning `now` pins both the freshness
+    // cutoff and the past-date check.
+    validateStay(filters.checkIn, filters.checkOut, johannesburgToday(now));
   }
 
   const cutoffDate = freshnessCutoff(now);
   const cutoff = cutoffDate.toISOString();
   const where = [sql`p.active = true`];
 
-  if (filters.suburb !== undefined) where.push(sql`p.suburb = ${filters.suburb}`);
+  // Both sides normalised, matching idx_properties_suburb.
+  if (filters.suburb !== undefined) {
+    where.push(sql`lower(trim(p.suburb)) = lower(trim(${filters.suburb}))`);
+  }
   if (filters.guests !== undefined) where.push(sql`p.max_guests >= ${filters.guests}`);
 
-  // A booking blocks a stay only while it holds the dates. Ranges are [), so a
+  // A booking blocks a stay only while it holds the dates. A hold whose
+  // held_until has passed no longer does, even before the sweeper marks it
+  // expired; createPayment refuses to trust `status` alone for the same reason. Ranges are [), so a
   // booking that ends on the new check-in day does not overlap.
   if (filters.checkIn !== undefined && filters.checkOut !== undefined) {
     where.push(sql`NOT EXISTS (
       SELECT 1 FROM bookings b
        WHERE b.property_id = p.id
          AND b.status IN ('held','confirmed','checked_in')
+         AND (b.status <> 'held' OR b.held_until > now())
          AND daterange(b.check_in, b.check_out, '[)')
              && daterange(${filters.checkIn}::date, ${filters.checkOut}::date, '[)'))`);
   }
@@ -109,7 +144,8 @@ export async function searchProperties(
            p.security_gated, p.security_secure_parking
       FROM properties p
      WHERE ${sql.join(where, sql` AND `)}
-     ORDER BY p.base_rate_cents, p.id`)) as unknown as HitRow[];
+     ORDER BY p.base_rate_cents, p.id
+     LIMIT ${limit} OFFSET ${offset}`)) as unknown as HitRow[];
 
   if (rows.length === 0) return [];
 

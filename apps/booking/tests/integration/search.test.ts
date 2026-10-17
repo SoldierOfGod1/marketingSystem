@@ -1,7 +1,7 @@
 // tests/integration/search.test.ts
 import { describe, it, expect, beforeEach } from "vitest";
 import { db, sql } from "../../src/db/client";
-import { searchProperties } from "../../src/domain/search";
+import { searchProperties, SearchFilterError, DEFAULT_SEARCH_LIMIT } from "../../src/domain/search";
 import { StayError } from "../../src/domain/dates";
 import { RESILIENCE_FRESHNESS_DAYS } from "../../src/domain/resilience";
 import { resolveResilience } from "../../src/domain/claims";
@@ -210,3 +210,63 @@ describe("searchProperties resilience states", () => {
     }
   });
 });
+
+describe("searchProperties paging, suburb and holds", () => {
+  it("matches a suburb regardless of case and surrounding space", async () => {
+    expect(await ids(searchProperties({ suburb: "ballito" }))).toHaveLength(3);
+    expect(await ids(searchProperties({ suburb: "  BALLITO " }))).toHaveLength(3);
+    expect(await ids(searchProperties({ suburb: "Umhlanga" }))).toEqual([]);
+  });
+
+  it("pages with limit and offset in a stable price order", async () => {
+    const page = async (f: { limit: number; offset?: number }) =>
+      (await searchProperties(f)).map((h) => h.propertyId);
+    expect(await page({ limit: 2 })).toEqual(["silent", "claimed"]);
+    expect(await page({ limit: 2, offset: 2 })).toEqual(["verified"]);
+    expect(await page({ limit: 2, offset: 3 })).toEqual([]);
+  });
+
+  it("caps an unpaged search at the default limit", async () => {
+    for (let i = 0; i < DEFAULT_SEARCH_LIMIT; i++) {
+      await db.execute(sql`
+        INSERT INTO properties (id,host_id,name,suburb,base_rate_cents,max_guests)
+        VALUES (${"bulk" + i},'h1','Bulk','Ballito',90000,2)`);
+    }
+    expect(await searchProperties({})).toHaveLength(DEFAULT_SEARCH_LIMIT);
+  });
+
+  it.each([{ limit: 0 }, { limit: -1 }, { limit: 1.5 }, { limit: 100000 }, { offset: -1 }])(
+    "refuses a bad page %j", async (page) => {
+      await expect(searchProperties(page)).rejects.toBeInstanceOf(SearchFilterError);
+    });
+
+  // Pinning `now` into the past must also move "today" for the date check.
+  it("validates stay dates against the supplied now, not the real clock", async () => {
+    const pinned = new Date("2020-01-01T10:00:00Z");
+    await expect(searchProperties({ checkIn: "2020-02-01", checkOut: "2020-02-03" }, pinned))
+      .resolves.toHaveLength(3);
+    await expect(searchProperties({ checkIn: "2019-12-30", checkOut: "2020-01-03" }, pinned))
+      .rejects.toBeInstanceOf(StayError);
+  });
+
+  async function hold(id: string, heldUntil: string) {
+    await db.execute(sql`
+      INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
+                            check_in,check_out,guests,nightly_cents,total_cents,status,held_until)
+      VALUES (${id},'verified','G','g@x.co.za','0821234567','2027-03-02','2027-03-06',2,340000,340000,
+              'held', ${heldUntil}::timestamptz)`);
+  }
+
+  it("does not let a lapsed hold block the dates before the sweeper runs", async () => {
+    await hold("lapsed", new Date(Date.now() - 60_000).toISOString());
+    expect(await ids(searchProperties({ checkIn: "2027-03-03", checkOut: "2027-03-05" })))
+      .toContain("verified");
+  });
+
+  it("still lets a live hold block the dates", async () => {
+    await hold("live", new Date(Date.now() + 600_000).toISOString());
+    expect(await ids(searchProperties({ checkIn: "2027-03-03", checkOut: "2027-03-05" })))
+      .not.toContain("verified");
+  });
+});
+
