@@ -1,0 +1,128 @@
+// tests/integration/search.test.ts
+import { describe, it, expect, beforeEach } from "vitest";
+import { db, sql } from "../../src/db/client";
+import { searchProperties } from "../../src/domain/search";
+import { RESILIENCE_FRESHNESS_DAYS } from "../../src/domain/resilience";
+
+const ids = async (p: Promise<{ propertyId: string }[]>) => (await p).map((h) => h.propertyId).sort();
+
+beforeEach(async () => {
+  await db.execute(sql`DELETE FROM property_evidence`);
+  await db.execute(sql`DELETE FROM payouts`);
+  await db.execute(sql`DELETE FROM payments`);
+  await db.execute(sql`DELETE FROM bookings`);
+  await db.execute(sql`DELETE FROM properties`);
+  await db.execute(sql`DELETE FROM hosts`);
+  await db.execute(sql`INSERT INTO hosts (id,name,email) VALUES ('h1','Host','h@x.co.za')`);
+
+  // verified whole-property inverter, router on backup
+  await db.execute(sql`
+    INSERT INTO properties (id,host_id,name,suburb,base_rate_cents,max_guests,
+                            backup_power_kind,backup_power_scope,fibre_down_mbps,router_on_backup)
+    VALUES ('verified','h1','Solar Cottage','Ballito',85000,4,'solar','whole_property',200,true)`);
+  await db.execute(sql`
+    INSERT INTO property_evidence (id,property_id,claim,file_key,status,reviewed_at)
+    VALUES ('v1','verified','backup_power_scope','k','approved', now() - interval '5 days'),
+           ('v2','verified','router_on_backup','k','approved', now() - interval '5 days')`);
+
+  // claims the same thing, no evidence
+  await db.execute(sql`
+    INSERT INTO properties (id,host_id,name,suburb,base_rate_cents,max_guests,
+                            backup_power_kind,backup_power_scope,router_on_backup)
+    VALUES ('claimed','h1','Claimed Cottage','Ballito',80000,4,'inverter','whole_property',true)`);
+
+  // says nothing about power at all
+  await db.execute(sql`
+    INSERT INTO properties (id,host_id,name,suburb,base_rate_cents,max_guests)
+    VALUES ('silent','h1','Plain Cottage','Ballito',70000,4)`);
+});
+
+describe("searchProperties", () => {
+  it("returns everything when nothing is filtered", async () => {
+    expect(await ids(searchProperties({}))).toEqual(["claimed", "silent", "verified"]);
+  });
+
+  it("filters on suburb and guest count", async () => {
+    expect(await ids(searchProperties({ suburb: "Ballito", guests: 4 }))).toHaveLength(3);
+    expect(await ids(searchProperties({ guests: 9 }))).toEqual([]);
+  });
+
+  it("includes whole_property when the minimum is essentials", async () => {
+    expect(await ids(searchProperties({ minBackupScope: "essentials" })))
+      .toEqual(["claimed", "verified"]);
+  });
+
+  it("excludes a property that never stated its scope", async () => {
+    const hits = await ids(searchProperties({ minBackupScope: "none" }));
+    expect(hits).not.toContain("silent");
+  });
+
+  // Review Focus 4: the whole point. Without this, the honest host who did the
+  // work ranks level with the one who only ticked a box.
+  it("verifiedOnly keeps the verified property and drops the merely claimed one", async () => {
+    expect(await ids(searchProperties({ minBackupScope: "whole_property", verifiedOnly: true })))
+      .toEqual(["verified"]);
+  });
+
+  it("verifiedOnly also drops a property that said nothing", async () => {
+    const hits = await ids(searchProperties({ routerOnBackup: true, verifiedOnly: true }));
+    expect(hits).toEqual(["verified"]);
+    expect(hits).not.toContain("silent");
+  });
+
+  it("verifiedOnly ignores an approval that has gone stale", async () => {
+    await db.execute(sql`
+      UPDATE property_evidence SET reviewed_at = now() - (${RESILIENCE_FRESHNESS_DAYS + 1} || ' days')::interval
+       WHERE property_id='verified'`);
+    expect(await ids(searchProperties({ minBackupScope: "whole_property", verifiedOnly: true })))
+      .toEqual([]);
+  });
+
+  it("filters on a minimum fibre speed", async () => {
+    expect(await ids(searchProperties({ minFibreMbps: 100 }))).toEqual(["verified"]);
+    expect(await ids(searchProperties({ minFibreMbps: 500 }))).toEqual([]);
+  });
+
+  it("treats a false security claim as not matching a request for true", async () => {
+    await db.execute(sql`UPDATE properties SET security_gated=false WHERE id='claimed'`);
+    await db.execute(sql`UPDATE properties SET security_gated=true WHERE id='verified'`);
+    expect(await ids(searchProperties({ securityGated: true }))).toEqual(["verified"]);
+  });
+
+  it("excludes a property already booked for those dates", async () => {
+    await db.execute(sql`
+      INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
+                            check_in,check_out,guests,nightly_cents,total_cents,status)
+      VALUES ('b1','verified','G','g@x.co.za','0821234567','2027-03-02','2027-03-06',2,340000,340000,'confirmed')`);
+    const hits = await ids(searchProperties({ checkIn: "2027-03-03", checkOut: "2027-03-05" }));
+    expect(hits).not.toContain("verified");
+    expect(hits).toContain("claimed");
+  });
+
+  it("does not exclude a property whose booking merely abuts the stay", async () => {
+    await db.execute(sql`
+      INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
+                            check_in,check_out,guests,nightly_cents,total_cents,status)
+      VALUES ('b2','verified','G','g@x.co.za','0821234567','2027-03-02','2027-03-06',2,340000,340000,'confirmed')`);
+    expect(await ids(searchProperties({ checkIn: "2027-03-06", checkOut: "2027-03-08" })))
+      .toContain("verified");
+  });
+
+  it("ignores a cancelled booking when deciding availability", async () => {
+    await db.execute(sql`
+      INSERT INTO bookings (id,property_id,guest_name,guest_email,guest_phone,
+                            check_in,check_out,guests,nightly_cents,total_cents,status)
+      VALUES ('b3','verified','G','g@x.co.za','0821234567','2027-03-02','2027-03-06',2,340000,340000,'cancelled')`);
+    expect(await ids(searchProperties({ checkIn: "2027-03-03", checkOut: "2027-03-05" })))
+      .toContain("verified");
+  });
+
+  it("refuses a stay that is not a real range", async () => {
+    await expect(searchProperties({ checkIn: "2027-03-05", checkOut: "2027-03-05" })).rejects.toThrow();
+  });
+
+  it("excludes an inactive property", async () => {
+    await db.execute(sql`UPDATE properties SET active=false WHERE id='claimed'`);
+    expect(await ids(searchProperties({}))).toEqual(["silent", "verified"]);
+  });
+});
