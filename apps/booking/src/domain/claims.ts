@@ -1,6 +1,7 @@
 import { db, sql } from "../db/client";
 import {
-  freshnessCutoff, type BackupPowerKind, type BackupPowerScope,
+  freshnessCutoff, validateClaims, CLAIM_COLUMNS,
+  type BackupPowerKind, type BackupPowerScope, type ResilienceClaims,
 } from "./resilience";
 
 export class PropertyNotFoundForClaimsError extends Error {
@@ -98,4 +99,67 @@ export async function resolveResilience(
     securityGated: resolve(claims.security_gated, at("security_gated"), cutoff),
     securitySecureParking: resolve(claims.security_secure_parking, at("security_secure_parking"), cutoff),
   };
+}
+
+/**
+ * Writes claims, and supersedes the approved evidence for every claim whose
+ * value actually changed — in the same transaction, so a property is never
+ * briefly showing a verified badge for a value nobody proved.
+ *
+ * This is the load-bearing rule of the subsystem. A photograph that proved
+ * "essentials" says nothing about "whole_property", so without this the badge
+ * is farmable: claim something modest, get it verified, then edit it upward.
+ *
+ * Writing a claim's existing value is not a change. Otherwise a host saving a
+ * form without touching the power fields would silently lose their badge.
+ */
+export async function updateClaims(
+  propertyId: string,
+  claims: ResilienceClaims,
+): Promise<{ supersededClaims: string[] }> {
+  validateClaims(claims);
+
+  const fields = Object.keys(claims) as (keyof ResilienceClaims)[];
+  if (fields.length === 0) return { supersededClaims: [] };
+
+  return await db.transaction(async (tx) => {
+    // FOR UPDATE so a concurrent edit cannot interleave between the read that
+    // decides what changed and the write that acts on it.
+    const currentRows = (await tx.execute(sql`
+      SELECT backup_power_kind, backup_power_scope, backup_power_hours, fibre_down_mbps,
+             router_on_backup, security_armed_response, security_electric_fence,
+             security_gated, security_secure_parking
+        FROM properties WHERE id = ${propertyId} FOR UPDATE`)) as unknown as ClaimsRow[];
+    const current = currentRows[0];
+    if (current === undefined) {
+      throw new PropertyNotFoundForClaimsError(`no such property: ${propertyId}`);
+    }
+
+    const changed: string[] = [];
+    for (const field of fields) {
+      const column = CLAIM_COLUMNS[field];
+      const next = claims[field] ?? null;
+      const previous = (current as unknown as Record<string, unknown>)[column] ?? null;
+      if (next !== previous) changed.push(column);
+    }
+
+    for (const field of fields) {
+      const column = CLAIM_COLUMNS[field];
+      const next = claims[field] ?? null;
+      // The column name comes from CLAIM_COLUMNS, never from the caller, so
+      // sql.raw here cannot carry anything a caller chose.
+      await tx.execute(sql`
+        UPDATE properties SET ${sql.raw(column)} = ${next} WHERE id = ${propertyId}`);
+    }
+
+    if (changed.length > 0) {
+      await tx.execute(sql`
+        UPDATE property_evidence SET status='superseded'
+         WHERE property_id = ${propertyId}
+           AND status = 'approved'
+           AND claim IN (${sql.join(changed.map((c) => sql`${c}`), sql`, `)})`);
+    }
+
+    return { supersededClaims: changed };
+  });
 }
