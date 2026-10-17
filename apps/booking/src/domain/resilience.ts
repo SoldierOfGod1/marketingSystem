@@ -131,7 +131,7 @@ export function validateClaims(input: ResilienceClaims): ResilienceClaims {
 
 const DEFAULT_FRESHNESS_DAYS = 180;
 
-function readFreshnessDays(raw: string | undefined): number {
+export function readFreshnessDays(raw: string | undefined): number {
   if (raw === undefined) return DEFAULT_FRESHNESS_DAYS;
   const days = Number(raw);
   if (!/^\d+$/.test(raw.trim()) || !Number.isSafeInteger(days) || days < 1 || days > 3650) {

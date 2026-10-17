@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ClaimError, validateClaims, scopeAtLeast, isVerifiableClaim,
-  RESILIENCE_FRESHNESS_DAYS, freshnessCutoff, CLAIM_COLUMNS,
+  RESILIENCE_FRESHNESS_DAYS, freshnessCutoff, CLAIM_COLUMNS, readFreshnessDays,
 } from "../../src/domain/resilience";
 
 describe("validateClaims", () => {
@@ -69,8 +69,28 @@ describe("verifiable claims", () => {
 });
 
 describe("freshness", () => {
-  it("defaults to 180 days", () => {
-    expect(RESILIENCE_FRESHNESS_DAYS).toBe(180);
+  it("defaults to 180 days when the environment does not set it", () => {
+    if (process.env.RESILIENCE_FRESHNESS_DAYS === undefined) {
+      expect(RESILIENCE_FRESHNESS_DAYS).toBe(180);
+    } else {
+      expect(RESILIENCE_FRESHNESS_DAYS).toBe(readFreshnessDays(process.env.RESILIENCE_FRESHNESS_DAYS));
+    }
+  });
+
+  it.each(["", "1.5", "-5", "abc", "0", "3651", "1e2", "12345678901234567890"])(
+    "refuses %j, naming the variable",
+    (raw) => {
+      expect(() => readFreshnessDays(raw)).toThrow(/RESILIENCE_FRESHNESS_DAYS/);
+    },
+  );
+
+  it.each([
+    ["1", 1],
+    ["180", 180],
+    ["3650", 3650],
+    [undefined, 180],
+  ] as const)("reads %j as %i days", (raw, expected) => {
+    expect(readFreshnessDays(raw)).toBe(expected);
   });
 
   it("puts the cutoff that many days before now", () => {
