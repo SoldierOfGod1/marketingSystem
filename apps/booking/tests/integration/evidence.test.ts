@@ -112,3 +112,20 @@ describe("rejectEvidence", () => {
     await expect(rejectEvidence(evidenceId, "baptista", "changed my mind")).rejects.toThrow(EvidenceError);
   });
 });
+
+describe("submitEvidence unknown-claim messages", () => {
+  it("explains battery runtime only for backup_power_hours", async () => {
+    await expect(submitEvidence({ propertyId: "p1", claim: "backup_power_hours", fileKey: "k" }))
+      .rejects.toThrow(/how long it lasts/);
+  });
+
+  it("tells a typo it is an unknown claim and lists the real ones", async () => {
+    const err = await submitEvidence({ propertyId: "p1", claim: "backup_power_kidn", fileKey: "k" })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ClaimError);
+    expect((err as Error).message).toMatch(/unknown claim "backup_power_kidn"/);
+    expect((err as Error).message).toMatch(/backup_power_kind/);
+    expect((err as Error).message).not.toMatch(/how long it lasts/);
+  });
+});
+

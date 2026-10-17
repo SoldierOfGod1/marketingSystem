@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { db, sql } from "../db/client";
 import { sqlState } from "../db/errors";
-import { ClaimError, isVerifiableClaim } from "./resilience";
+import { ClaimError, isVerifiableClaim, VERIFIABLE_CLAIMS } from "./resilience";
 
 export class EvidenceError extends Error {
   constructor(message: string) {
@@ -20,9 +20,14 @@ export async function submitEvidence(input: {
   note?: string;
 }): Promise<{ evidenceId: string }> {
   if (!isVerifiableClaim(input.claim)) {
+    if (input.claim === "backup_power_hours") {
+      throw new ClaimError(
+        `backup_power_hours cannot be verified from evidence. A photograph proves an inverter ` +
+          `exists, not how long it lasts.`,
+      );
+    }
     throw new ClaimError(
-      `${input.claim} cannot be verified from evidence. A photograph proves an inverter ` +
-        `exists, not how long it lasts.`,
+      `unknown claim "${input.claim}". Claims that can be verified: ${VERIFIABLE_CLAIMS.join(", ")}.`,
     );
   }
   if (input.fileKey.trim() === "") {
