@@ -1,6 +1,6 @@
 // src/domain/search.ts
 import { db, sql } from "../db/client";
-import { validateStay } from "./dates";
+import { StayError, validateStay } from "./dates";
 import { buildResilience, type ApprovalRow, type ClaimsRow, type PropertyResilience } from "./claims";
 import { freshnessCutoff, SCOPES_AT_LEAST, type BackupPowerScope } from "./resilience";
 
@@ -47,6 +47,11 @@ export async function searchProperties(
   filters: SearchFilters,
   now: Date = new Date(),
 ): Promise<SearchHit[]> {
+  // Exactly one date is a malformed range, not an absent one: silently
+  // dropping it would show a guest listings that are fully booked.
+  if ((filters.checkIn === undefined) !== (filters.checkOut === undefined)) {
+    throw new StayError("checkIn and checkOut must be supplied together, or both left out");
+  }
   if (filters.checkIn !== undefined && filters.checkOut !== undefined) {
     validateStay(filters.checkIn, filters.checkOut);
   }

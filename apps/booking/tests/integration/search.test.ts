@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db, sql } from "../../src/db/client";
 import { searchProperties } from "../../src/domain/search";
+import { StayError } from "../../src/domain/dates";
 import { RESILIENCE_FRESHNESS_DAYS } from "../../src/domain/resilience";
 import { resolveResilience } from "../../src/domain/claims";
 
@@ -120,6 +121,22 @@ describe("searchProperties", () => {
 
   it("refuses a stay that is not a real range", async () => {
     await expect(searchProperties({ checkIn: "2027-03-05", checkOut: "2027-03-05" })).rejects.toThrow();
+  });
+
+  // A form that posts checkIn with an empty checkOut is the ordinary case.
+  it.each([
+    ["checkIn only", { checkIn: "2027-03-03" }],
+    ["checkOut only", { checkOut: "2027-03-05" }],
+  ] as const)("refuses %s rather than ignoring the dates", async (_label, filters) => {
+    const err = await searchProperties(filters).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(StayError);
+    expect((err as Error).message).toMatch(/checkIn/);
+    expect((err as Error).message).toMatch(/checkOut/);
+  });
+
+  it("accepts both dates together", async () => {
+    expect(await ids(searchProperties({ checkIn: "2027-03-03", checkOut: "2027-03-05" })))
+      .toEqual(["claimed", "silent", "verified"]);
   });
 
   it("excludes an inactive property", async () => {
