@@ -34,10 +34,18 @@ never confirmed.
 ## Running it locally
 
 ```
+npm run demo       # walk the whole engine and watch it work
 npm test           # needs a disposable Postgres, see tests/guard.ts
 npm run typecheck
 npm run jobs       # LOCAL USE ONLY
 ```
+
+`npm run demo` (`src/demo.ts`) is the quickest way to see what this package
+actually does: it seeds two listings, searches them, has a host submit evidence,
+approves it, shows the badge appear, edits the claim and shows the badge drop,
+then quotes, holds, pays and releases a booking. It **wipes the database it
+points at** and refuses to run unless the test guard accepts it as disposable.
+Paystack is never called.
 
 `npm run jobs` starts a small runner (`src/jobs/run.ts`) for local and
 dress-rehearsal use. It is not a production process manager: no supervision, no
