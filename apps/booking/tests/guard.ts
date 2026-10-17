@@ -1,6 +1,6 @@
 /**
  * Refuses to let the suite run against anything that is not clearly disposable.
- * Integration tests DELETE every row in hosts/properties/bookings, so this
+ * Integration tests DELETE every row in hosts/properties/bookings/property_evidence, so this
  * fails closed: anything unparseable or unrecognised is rejected.
  *
  * Accepted: database name containing "test", OR the dev container
@@ -10,7 +10,7 @@ export function assertDisposableDatabase(rawUrl: string | undefined): void {
   const refuse = (why: string): never => {
     throw new Error(
       `Refusing to run tests: ${why}. The integration tests delete all rows from hosts, ` +
-        `properties and bookings. Point DATABASE_URL in apps/booking/.env at a disposable ` +
+        `properties, bookings and property_evidence. Point DATABASE_URL in apps/booking/.env at a disposable ` +
         `database (name containing "test", or the local Docker "expressbnb" on a non-5432 port).`,
     );
   };

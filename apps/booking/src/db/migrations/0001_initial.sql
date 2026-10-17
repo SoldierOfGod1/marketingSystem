@@ -23,6 +23,20 @@ CREATE TABLE properties (
   min_nights      INTEGER NOT NULL DEFAULT 1 CHECK (min_nights >= 1),
   max_guests      INTEGER NOT NULL CHECK (max_guests >= 1),
   active          BOOLEAN NOT NULL DEFAULT true,
+  -- Resilience claims. Every one is NULLABLE and that is load-bearing: NULL
+  -- means the host never stated it, false means they stated it is absent.
+  -- Collapsing those would make "no electric fence" indistinguishable from
+  -- "did not say", and the Absent display state unimplementable.
+  backup_power_kind       TEXT CHECK (backup_power_kind IN ('none','inverter','solar','generator')),
+  backup_power_scope      TEXT CHECK (backup_power_scope IN ('none','essentials','whole_property')),
+  -- The host's estimate at normal use. Never verifiable: see property_evidence.
+  backup_power_hours      INTEGER CHECK (backup_power_hours BETWEEN 1 AND 48),
+  fibre_down_mbps         INTEGER CHECK (fibre_down_mbps BETWEEN 1 AND 10000),
+  router_on_backup        BOOLEAN,
+  security_armed_response BOOLEAN,
+  security_electric_fence BOOLEAN,
+  security_gated          BOOLEAN,
+  security_secure_parking BOOLEAN,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -103,5 +117,43 @@ CREATE TABLE webhook_events (
   kind         TEXT NOT NULL,
   received_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE TABLE property_evidence (
+  id            TEXT PRIMARY KEY,
+  property_id   TEXT NOT NULL REFERENCES properties(id) ON DELETE CASCADE,
+  -- Only claims a photograph can honestly prove. backup_power_hours is absent
+  -- deliberately: a photo shows that an inverter exists and how it is wired,
+  -- never how long it lasts. Enforced here so no caller can bypass it.
+  claim         TEXT NOT NULL CHECK (claim IN (
+                  'backup_power_kind','backup_power_scope','fibre_down_mbps','router_on_backup',
+                  'security_armed_response','security_electric_fence',
+                  'security_gated','security_secure_parking')),
+  -- An opaque reference. This subsystem never receives bytes.
+  file_key      TEXT NOT NULL CHECK (length(trim(file_key)) > 0),
+  note          TEXT,
+  status        TEXT NOT NULL CHECK (status IN ('pending','approved','rejected','superseded')),
+  submitted_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reviewed_at   TIMESTAMPTZ,
+  reviewed_by   TEXT,
+  reject_reason TEXT,
+  -- Pending has no review; everything else has exactly one.
+  CHECK ((status = 'pending') = (reviewed_at IS NULL)),
+  -- A rejection must say why, or the host cannot fix it.
+  CHECK (status <> 'rejected' OR (reject_reason IS NOT NULL AND length(trim(reject_reason)) > 0))
+);
+
+CREATE INDEX idx_evidence_property_claim ON property_evidence (property_id, claim, status);
+
+-- The newest approval per claim. max() is what makes an older approval unable
+-- to revive a badge the newest one let go stale.
+--
+-- Freshness is NOT applied here: the domain owns RESILIENCE_FRESHNESS_DAYS and
+-- passes a cutoff, so the window stays configurable in one place rather than
+-- frozen into an interval in this file.
+CREATE VIEW property_claim_approval AS
+SELECT property_id, claim, max(reviewed_at) AS approved_at
+  FROM property_evidence
+ WHERE status = 'approved'
+ GROUP BY property_id, claim;
 
 COMMIT;
