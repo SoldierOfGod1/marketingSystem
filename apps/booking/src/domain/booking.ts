@@ -5,12 +5,42 @@ import { sqlState } from "../db/errors";
 import { initialiseTransaction } from "../payments/paystack";
 import { quote, type SeasonalRate } from "./quote";
 
-export class DatesTakenError extends Error {}
-export class PropertyNotFoundError extends Error {}
-export class GuestDetailsError extends Error {}
-export class BookingNotFoundError extends Error {}
-export class BookingNotHeldError extends Error {}
-export class PaymentAlreadyExistsError extends Error {}
+export class DatesTakenError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DatesTakenError";
+  }
+}
+export class PropertyNotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PropertyNotFoundError";
+  }
+}
+export class GuestDetailsError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GuestDetailsError";
+  }
+}
+export class BookingNotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BookingNotFoundError";
+  }
+}
+export class BookingNotHeldError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BookingNotHeldError";
+  }
+}
+export class PaymentAlreadyExistsError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PaymentAlreadyExistsError";
+  }
+}
 
 export type HoldInput = {
   propertyId: string;

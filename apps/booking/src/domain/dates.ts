@@ -1,6 +1,11 @@
 // src/domain/dates.ts
 
-export class StayError extends Error {}
+export class StayError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "StayError";
+  }
+}
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 

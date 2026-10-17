@@ -4,7 +4,12 @@ const BASE = "https://api.paystack.co";
 const TIMEOUT_MS = 10_000;
 
 /** A deployment problem, not a network one: callers must not treat it as a failed lookup. */
-export class PaystackConfigError extends Error {}
+export class PaystackConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PaystackConfigError";
+  }
+}
 
 function secret(): string {
   const k = process.env.PAYSTACK_SECRET_KEY;

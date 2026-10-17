@@ -1,7 +1,12 @@
 // src/domain/quote.ts
 import { eachNight, nights, validateStay } from "./dates";
 
-export class QuoteError extends Error {}
+export class QuoteError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "QuoteError";
+  }
+}
 
 export type QuoteProperty = {
   baseRateCents: number;

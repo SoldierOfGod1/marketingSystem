@@ -3,7 +3,12 @@ import { db, sql } from "../db/client";
 import { sqlState } from "../db/errors";
 import { confirmPaidBooking } from "./confirm";
 
-export class HostNotFoundError extends Error {}
+export class HostNotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "HostNotFoundError";
+  }
+}
 
 type PaymentRow = {
   id: string;
@@ -44,14 +49,24 @@ function declined(event: ChargeEvent, pay: PaymentRow, outcome: Outcome): Outcom
 }
 
 /** Thrown inside the transaction to roll it back when another delivery won the race. */
-class PaymentNotPendingError extends Error {}
+class PaymentNotPendingError extends Error {
+  constructor(message?: string) {
+    super(message);
+    this.name = "PaymentNotPendingError";
+  }
+}
 
 /**
  * Thrown inside the transaction when the payment does not match its booking's
  * total. Rolling back also discards the webhook_events row, so the event is not
  * marked as processed.
  */
-class PaymentBookingMismatchError extends Error {}
+class PaymentBookingMismatchError extends Error {
+  constructor(message?: string) {
+    super(message);
+    this.name = "PaymentBookingMismatchError";
+  }
+}
 
 function malformed(parsed: unknown): string | undefined {
   const data = (parsed as { data?: Record<string, unknown> } | null)?.data;
