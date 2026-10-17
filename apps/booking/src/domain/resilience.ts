@@ -102,6 +102,36 @@ function requireWholeNumberInRange(field: string, value: unknown, min: number, m
 }
 
 /**
+ * A listing cannot state that it has no backup power and also state that it has
+ * some. Takes the three fields as a set because the check is about their
+ * combination: undefined and null both mean "not stated", which constrains
+ * nothing, exactly as in the database CHECK (backup_power_coherent).
+ *
+ * validateClaims calls this on the fields being written; updateClaims calls it
+ * again on those fields merged over the stored row, because an edit that sets
+ * only `kind = 'none'` must be judged against the scope already on file.
+ */
+export function assertCoherentBackupPower(fields: {
+  backupPowerKind?: BackupPowerKind | null;
+  backupPowerScope?: BackupPowerScope | null;
+  routerOnBackup?: boolean | null;
+}): void {
+  if (fields.backupPowerKind !== "none") return;
+  if (fields.backupPowerScope === "essentials" || fields.backupPowerScope === "whole_property") {
+    throw new ClaimError(
+      `a listing cannot have backup power kind "none" and backup power scope ` +
+        `"${fields.backupPowerScope}". Change the kind to the equipment you have, or the scope to "none".`,
+    );
+  }
+  if (fields.routerOnBackup === true) {
+    throw new ClaimError(
+      `a listing cannot have backup power kind "none" and also say the router stays on during ` +
+        `load shedding. Change the kind to the equipment you have, or set router on backup to false.`,
+    );
+  }
+}
+
+/**
  * Validates a partial set of claims. A field that is absent is left alone; a
  * field set to null clears the claim. Both differ from false, which states the
  * thing is absent — that distinction is the whole basis of the three display
@@ -126,6 +156,7 @@ export function validateClaims(input: ResilienceClaims): ResilienceClaims {
       throw new ClaimError(`${field} must be true or false, got ${JSON.stringify(value)}`);
     }
   }
+  assertCoherentBackupPower(input);
   return input;
 }
 

@@ -1,6 +1,6 @@
 import { db, sql } from "../db/client";
 import {
-  freshnessCutoff, validateClaims, CLAIM_COLUMNS, ClaimError,
+  assertCoherentBackupPower, freshnessCutoff, validateClaims, CLAIM_COLUMNS, ClaimError,
   type BackupPowerKind, type BackupPowerScope, type ResilienceClaims,
 } from "./resilience";
 
@@ -119,9 +119,10 @@ export function buildResilience(
 }
 
 /**
- * Writes claims, and supersedes the approved evidence for every claim whose
- * value actually changed — in the same transaction, so a property is never
- * briefly showing a verified badge for a value nobody proved.
+ * Writes claims and reports which values actually changed. The evidence for a
+ * changed claim is superseded by a database trigger in the same transaction,
+ * so a property is never briefly showing a verified badge for a value nobody
+ * proved — and the same holds for any writer that is not this function.
  *
  * This is the load-bearing rule of the subsystem. A photograph that proved
  * "essentials" says nothing about "whole_property", so without this the badge
@@ -161,6 +162,19 @@ export async function updateClaims(
       throw new PropertyNotFoundForClaimsError(`no such property: ${propertyId}`);
     }
 
+    // The input judged against the stored row: undefined keeps what is there,
+    // null clears it. validateClaims only saw the fields being written, so it
+    // cannot catch `kind = 'none'` landing on a property whose scope is already
+    // 'whole_property'; this can, and does so under the row lock.
+    assertCoherentBackupPower({
+      backupPowerKind: fields.includes("backupPowerKind")
+        ? (claims.backupPowerKind ?? null) : current.backup_power_kind,
+      backupPowerScope: fields.includes("backupPowerScope")
+        ? (claims.backupPowerScope ?? null) : current.backup_power_scope,
+      routerOnBackup: fields.includes("routerOnBackup")
+        ? (claims.routerOnBackup ?? null) : current.router_on_backup,
+    });
+
     const changed: string[] = [];
     for (const field of fields) {
       const column = CLAIM_COLUMNS[field];
@@ -169,24 +183,17 @@ export async function updateClaims(
       if (next !== previous) changed.push(column);
     }
 
-    for (const field of fields) {
-      const column = CLAIM_COLUMNS[field];
-      const next = claims[field] ?? null;
-      // The column name comes from CLAIM_COLUMNS, never from the caller, so
-      // sql.raw here cannot carry anything a caller chose.
-      await tx.execute(sql`
-        UPDATE properties SET ${sql.raw(column)} = ${next} WHERE id = ${propertyId}`);
-    }
+    // One statement, so the table CHECKs see the whole edit at once rather
+    // than a half-applied one. The column names come from CLAIM_COLUMNS, never
+    // from the caller, so sql.raw here cannot carry anything a caller chose.
+    const assignments = fields.map((f) => sql`${sql.raw(CLAIM_COLUMNS[f])} = ${claims[f] ?? null}`);
+    await tx.execute(sql`
+      UPDATE properties SET ${sql.join(assignments, sql`, `)} WHERE id = ${propertyId}`);
 
-    if (changed.length > 0) {
-      await tx.execute(sql`
-        UPDATE property_evidence
-           SET status='superseded', reviewed_at = COALESCE(reviewed_at, now())
-         WHERE property_id = ${propertyId}
-           AND status IN ('approved', 'pending')
-           AND claim IN (${sql.join(changed.map((c) => sql`${c}`), sql`, `)})`);
-    }
-
+    // Superseding the evidence for every claim in `changed` is the database's
+    // job (trigger properties_supersede_evidence), so it holds for writers
+    // other than this function too. `changed` is computed here only to report
+    // it; the FOR UPDATE above is what serialises concurrent edits.
     return { supersededClaims: changed };
   });
 }

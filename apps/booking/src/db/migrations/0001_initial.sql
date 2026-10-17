@@ -37,8 +37,22 @@ CREATE TABLE properties (
   security_electric_fence BOOLEAN,
   security_gated          BOOLEAN,
   security_secure_parking BOOLEAN,
-  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- A listing cannot say it has no backup power and also say it has some. No
+  -- single field is false; the listing as a whole is incoherent, and a guest
+  -- filtering on backup power must not find a place that states it has none.
+  -- NULL-safe by construction: if kind is NULL the conjunction is false or
+  -- NULL (never true), and an unstated scope or router leaves the OR NULL or
+  -- false, so an unstated field stays unconstrained. Only a stated 'none'
+  -- beside a stated essentials/whole_property/true can make this true.
+  CONSTRAINT backup_power_coherent CHECK (NOT (
+    backup_power_kind = 'none'
+    AND (backup_power_scope IN ('essentials','whole_property') OR router_on_backup)))
 );
+
+-- Case-insensitive suburb search normalises both sides with lower(trim(...)),
+-- so the index has to be on that same expression to be usable.
+CREATE INDEX idx_properties_suburb ON properties (lower(trim(suburb)));
 
 -- Seasonal overrides. A night is priced by the most specific row covering it.
 CREATE TABLE property_rates (
@@ -143,6 +157,43 @@ CREATE TABLE property_evidence (
 );
 
 CREATE INDEX idx_evidence_property_claim ON property_evidence (property_id, claim, status);
+
+-- The superseding rule: an approval proves a value, so when the value changes
+-- the proof no longer applies. Every other load-bearing rule in this feature is
+-- a CHECK; this one used to live only in the application's updateClaims, which
+-- meant any other writer (a host editing UI in another codebase, a psql
+-- correction) left every approval and badge in place for a value nobody proved.
+--
+-- IS DISTINCT FROM, not <>: 'x' <> NULL is NULL, which is not true, so <> would
+-- miss a claim being cleared. backup_power_hours has no branch because it has
+-- no evidence rows by construction; a change to it fires nothing.
+CREATE FUNCTION supersede_changed_claim_evidence() RETURNS trigger AS $$
+DECLARE
+  changed text[] := ARRAY[]::text[];
+BEGIN
+  IF NEW.backup_power_kind       IS DISTINCT FROM OLD.backup_power_kind       THEN changed := array_append(changed, 'backup_power_kind'); END IF;
+  IF NEW.backup_power_scope      IS DISTINCT FROM OLD.backup_power_scope      THEN changed := array_append(changed, 'backup_power_scope'); END IF;
+  IF NEW.fibre_down_mbps         IS DISTINCT FROM OLD.fibre_down_mbps         THEN changed := array_append(changed, 'fibre_down_mbps'); END IF;
+  IF NEW.router_on_backup        IS DISTINCT FROM OLD.router_on_backup        THEN changed := array_append(changed, 'router_on_backup'); END IF;
+  IF NEW.security_armed_response IS DISTINCT FROM OLD.security_armed_response THEN changed := array_append(changed, 'security_armed_response'); END IF;
+  IF NEW.security_electric_fence IS DISTINCT FROM OLD.security_electric_fence THEN changed := array_append(changed, 'security_electric_fence'); END IF;
+  IF NEW.security_gated          IS DISTINCT FROM OLD.security_gated          THEN changed := array_append(changed, 'security_gated'); END IF;
+  IF NEW.security_secure_parking IS DISTINCT FROM OLD.security_secure_parking THEN changed := array_append(changed, 'security_secure_parking'); END IF;
+
+  IF cardinality(changed) > 0 THEN
+    UPDATE property_evidence
+       SET status = 'superseded', reviewed_at = COALESCE(reviewed_at, now())
+     WHERE property_id = NEW.id
+       AND status IN ('approved', 'pending')
+       AND claim = ANY(changed);
+  END IF;
+  RETURN NULL;  -- AFTER trigger: the return value is ignored
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER properties_supersede_evidence
+  AFTER UPDATE ON properties
+  FOR EACH ROW EXECUTE FUNCTION supersede_changed_claim_evidence();
 
 -- The newest approval per claim. max() is what makes an older approval unable
 -- to revive a badge the newest one let go stale.
