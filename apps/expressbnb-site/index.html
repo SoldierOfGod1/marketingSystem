@@ -1,0 +1,3214 @@
+<!doctype html>
+<html lang="en-ZA" data-build="0029cac9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The vetted collection — Express BNB</title>
+<meta name="description" content="South African places to stay, vetted. We check backup power, fibre and security, and only say verified once we have seen the proof.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/hero.jpg" fetchpriority="high">
+<link rel="stylesheet" href="assets/app.css?v=04dd5ad2">
+</head>
+<body>
+
+<p class="notice">
+  <strong>Preview.</strong> Sample properties, and the booking button sends a request, not a payment.
+  The search, the verification and the prices all run the real rules.
+</p>
+
+<div class="mast-band">
+<header class="masthead">
+  <a class="wordmark" href="index.html">Express<em>BNB</em></a>
+  <nav>
+    <a href="#collection">The collection</a>
+    <a href="#promise">How we vet</a>
+    <a href="blog.html">Journal</a>
+    <a href="contact.html" class="ghost">Contact us</a>
+  </nav>
+</header>
+
+<nav class="verticals" aria-label="What you are looking for">
+  <div class="verticals-inner">
+    <button class="vtab" type="button" data-vertical="all" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg><span>Everything</span><em class="vtab-n"></em></button>
+    <button class="vtab" type="button" data-vertical="rental" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2M5.6 9.8V20h12.8V9.8"/><path d="M10 20v-5.2h4V20"/></svg><span>Rentals</span><em class="vtab-n"></em></button>
+    <button class="vtab" type="button" data-vertical="hotel" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V6h18v14"/><path d="M3 13h18M7.5 9.5h2M14.5 9.5h2M7.5 16.5h2M14.5 16.5h2"/></svg><span>Hotels</span><em class="vtab-n"></em></button>
+    <button class="vtab" type="button" data-vertical="tours" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg><span>Tours</span><em class="vtab-n"></em></button>
+    <button class="vtab" type="button" data-vertical="activity" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21c1.8-4.6 4-7.5 7-9.4"/><path d="M19 3c0 4-1.6 7-4.2 8.6-1.7 1-3.6 1-4.8-.2s-1.2-3.1-.2-4.8C11.4 4 14.4 3 19 3Z"/></svg><span>Experiences</span><em class="vtab-n"></em></button>
+  </div>
+</nav>
+</div>
+
+<section class="hero">
+  <div class="hero-media">
+    <img id="hero-img" src="assets/img/hero.jpg" fetchpriority="high" width="1600" height="900" fetchpriority="high" width="1600" height="900" fetchpriority="high" width="1600" height="900" fetchpriority="high" width="1600" height="900" fetchpriority="high" width="1600" height="900" fetchpriority="high" width="1600" height="900" fetchpriority="high" width="1600" height="900" fetchpriority="high" width="1600" height="900" fetchpriority="high" width="1600" height="900" fetchpriority="high" width="1600" height="900" fetchpriority="high" width="1600" height="900" alt="South African coastline at dusk">
+  </div>
+  <div class="hero-copy">
+    <span class="hero-kicker label">Vetted · South Africa</span>
+    <h1>Anyone can show you the view. We tell you <em>whether the lights stay on.</em></h1>
+    <p>
+      Every place here is checked for the things that actually decide a South African
+      stay — backup power and what it carries, fibre that survives load shedding,
+      security. Where we have seen the proof, it says verified.
+    </p>
+  </div>
+</section>
+
+<!-- The pill. Airbnb's shape, because people already know how to use it. -->
+<section class="search">
+  <form class="pill" id="search">
+    <div class="pill-seg pill-where">
+      <label class="label" for="f-suburb">Where</label>
+      <input id="f-suburb" type="text" list="suburbs" placeholder="Anywhere in South Africa" autocomplete="off">
+      <datalist id="suburbs">
+        <option>Ballito</option><option>Umhlanga</option><option>Green Point</option>
+        <option>V&amp;A Waterfront</option><option>Northern Drakensberg</option>
+      </datalist>
+    </div>
+    <div class="pill-seg">
+      <label class="label" for="f-in">Arrive</label>
+      <input id="f-in" type="date">
+    </div>
+    <div class="pill-seg">
+      <label class="label" for="f-out">Leave</label>
+      <input id="f-out" type="date">
+    </div>
+    <div class="pill-seg pill-who">
+      <label class="label" for="f-guests">Guests</label>
+      <input id="f-guests" type="number" min="1" max="12" placeholder="Any">
+    </div>
+    <button class="pill-go" type="submit" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
+      </svg>
+    </button>
+  </form>
+
+  <div class="filters">
+    <span class="label">Load shedding &amp; safety</span>
+    <label class="chip" for="f-scope">
+      Backup power covers
+      <select id="f-scope">
+        <option value="">anything</option>
+        <option value="essentials">essentials or better</option>
+        <option value="whole_property">the whole place</option>
+      </select>
+    </label>
+    <label class="chip" for="f-fibre">
+      Fibre from
+      <select id="f-fibre">
+        <option value="">any</option>
+        <option value="100">100 Mbps</option>
+        <option value="200">200 Mbps</option>
+        <option value="500">500 Mbps</option>
+      </select>
+    </label>
+    <label class="chip"><input type="checkbox" id="f-router"> Router on the backup</label>
+    <label class="chip"><input type="checkbox" id="f-armed"> Armed response</label>
+    <label class="chip chip-verified"><input type="checkbox" id="f-verified"> <strong>Verified only</strong></label>
+  </div>
+
+  <!-- Airbnb puts "Prices include all fees" here. Ours can go further. -->
+  <p class="fee-pill">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.6 13.4 12 22l-8.6-8.6A5 5 0 0 1 2 9.9V4a2 2 0 0 1 2-2h5.9a5 5 0 0 1 3.5 1.4l7.2 7.2a2 2 0 0 1 0 2.8Z"/><circle cx="7.2" cy="7.2" r="1.1"/>
+    </svg>
+    No service fee on top, ever. The price you see is the price you pay — and the host keeps 88% of it.
+  </p>
+</section>
+
+<nav class="cats" aria-label="Browse by what matters">
+  <div class="cats-inner">
+    <button class="cat" type="button" data-cat="all" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/></svg><span>Everywhere</span></button>
+    <button class="cat cat-proven" type="button" data-cat="proven" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.1 1.6 2.6-.3.9 2.5L20 8.1l-.9 2.5.9 2.5-2.4 1.3-.9 2.5-2.6-.3L12 18.2l-2.1-1.6-2.6.3-.9-2.5L4 13.1l.9-2.5L4 8.1l2.4-1.3.9-2.5 2.6.3z"/><path d="M9.2 11.4l1.9 1.9 3.7-4"/></svg><span>Proven backup</span></button>
+    <button class="cat" type="button" data-cat="whole" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg><span>Whole-house power</span></button>
+    <button class="cat" type="button" data-cat="wfh" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12" rx="1.5"/><path d="M8 20.5h8M12 16.5v4"/></svg><span>Works in a blackout</span></button>
+    <button class="cat" type="button" data-cat="coast" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 4-1.6"/><path d="M7 13c1-5 4-7 7-7-2 1-3 3-3 7"/></svg><span>On the coast</span></button>
+    <button class="cat" type="button" data-cat="bush" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 6 13h3l-4 7h14l-4-7h3z"/></svg><span>Mountains &amp; bush</span></button>
+    <button class="cat" type="button" data-cat="secure" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.3 2.9 8.2 7 9.5 4.1-1.3 7-5.2 7-9.5V6z"/><path d="M9.3 12.2l1.9 1.9 3.6-3.9"/></svg><span>Armed response</span></button>
+  </div>
+</nav>
+
+<!-- A carousel row, the way Airbnb runs "Available in Langebaan next weekend". -->
+<!-- A carousel row, the way Airbnb runs "Available in Langebaan next weekend". -->
+<section class="rail-wrap wrap">
+  <div class="rail-head">
+    <div>
+      <h2>Proven through a blackout <em>right now</em></h2>
+      <p>Places where we have seen the evidence ourselves, rather than just been told</p>
+    </div>
+    <div class="rail-nav">
+      <button type="button" class="rail-btn" data-rail="prev" aria-label="Scroll left">&#8592;</button>
+      <button type="button" class="rail-btn" data-rail="next" aria-label="Scroll right">&#8594;</button>
+    </div>
+  </div>
+  <div class="rail" id="rail">
+    <!-- rail:start -->
+<div class="card-slot">
+    <a class="card" href="listing.html?id=greenpoint-studio">
+    <div class="card-media">
+      <img src="assets/img/greenpoint-studio.jpg" alt="Green Point Studio, Green Point" loading="lazy" decoding="async">
+      <span class="seal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.3 1 2.8 2.6 1.5-1 2.9 1 2.9-2.6 1.5-1 2.8-3-.3L12 22l-2.4-1.8-3 .3-1-2.8L3 16.2l1-2.9-1-2.9 2.6-1.5 1-2.8 3 .3z" fill="currentColor" opacity=".3"/><path d="M8.4 12.3l2.5 2.5 4.8-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Verified</span>
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Green Point &middot; Cape Town</span>
+        <span class="score score--mid">
+    <span class="score-n">5<small>/8</small></span>
+    <span class="score-w">Half proven</span>
+  </span>
+      </div>
+      <h3 class="card-name">Green Point Studio</h3>
+      <p class="card-blurb">Ten minutes to the stadium on foot, and the promenade is two streets down. Noisy on a match night, which is worth knowing before you book.</p>
+      <div class="cert">
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">Essentials</span>
+      <span class="cert-state">Verified</span>
+    </div>
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">300 Mbps</span>
+      <span class="cert-state">Verified</span>
+    </div>
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">Yes</span>
+      <span class="cert-state">Verified</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        <li class="tag">Evidence checked 9 days ago</li>
+      </ul>
+      <div class="card-foot">
+        <span class="price">R950.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="greenpoint-studio"
+      aria-label="Save Green Point Studio" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=ballito-palms">
+    <div class="card-media">
+      <img src="assets/img/ballito-palms.jpg" alt="Palm House, Salt Rock, Ballito" loading="lazy" decoding="async">
+      <span class="seal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.3 1 2.8 2.6 1.5-1 2.9 1 2.9-2.6 1.5-1 2.8-3-.3L12 22l-2.4-1.8-3 .3-1-2.8L3 16.2l1-2.9-1-2.9 2.6-1.5 1-2.8 3 .3z" fill="currentColor" opacity=".3"/><path d="M8.4 12.3l2.5 2.5 4.8-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Verified</span>
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Ballito &middot; KwaZulu-Natal</span>
+        <span class="score score--mid">
+    <span class="score-n">4<small>/8</small></span>
+    <span class="score-w">Half proven</span>
+  </span>
+      </div>
+      <h3 class="card-name">Palm House, Salt Rock</h3>
+      <p class="card-blurb">Four minutes' walk to the tidal pool. The stoep gets the morning sun, which is the right way round for coffee.</p>
+      <div class="cert">
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">Whole place</span>
+      <span class="cert-state">Verified</span>
+    </div>
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">200 Mbps</span>
+      <span class="cert-state">Verified</span>
+    </div>
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">Yes</span>
+      <span class="cert-state">Verified</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        <li class="tag">Evidence checked 17 days ago</li>
+      </ul>
+      <div class="card-foot">
+        <span class="price">R850.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="ballito-palms"
+      aria-label="Save Palm House, Salt Rock" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=drakensberg-escarpment">
+    <div class="card-media">
+      <img src="assets/img/drakensberg-escarpment.jpg" alt="Escarpment Cottage, Northern Drakensberg" loading="lazy" decoding="async">
+      <span class="seal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.3 1 2.8 2.6 1.5-1 2.9 1 2.9-2.6 1.5-1 2.8-3-.3L12 22l-2.4-1.8-3 .3-1-2.8L3 16.2l1-2.9-1-2.9 2.6-1.5 1-2.8 3 .3z" fill="currentColor" opacity=".3"/><path d="M8.4 12.3l2.5 2.5 4.8-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Verified</span>
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Northern Drakensberg &middot; KwaZulu-Natal</span>
+        <span class="score score--mid">
+    <span class="score-n">1<small>/4</small></span>
+    <span class="score-w">Partly proven</span>
+  </span>
+      </div>
+      <h3 class="card-name">Escarpment Cottage</h3>
+      <p class="card-blurb">Last two kilometres are gravel and worth it. No neighbours in sight, and the Amphitheatre out of the main window.</p>
+      <div class="cert">
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">Whole place</span>
+      <span class="cert-state">Verified</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        <li class="tag">Evidence checked 7 days ago</li>
+      </ul>
+      <div class="card-foot">
+        <span class="price">R720.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="drakensberg-escarpment"
+      aria-label="Save Escarpment Cottage" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+    <!-- rail:end -->
+  </div>
+</section>
+
+<section class="results wrap" id="collection">
+  <div class="section-head">
+    <h2>The <em>collection</em></h2>
+    <div class="sort-bar">
+      <span class="label" id="count">55 of 55 places</span>
+      <label class="chip" for="f-sort">
+        Sort by
+        <select id="f-sort">
+          <option value="proven">most proven</option>
+          <option value="cheap">price, lowest first</option>
+          <option value="dear">price, highest first</option>
+          <option value="guests">sleeps the most</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="grid" id="grid">
+    <!-- grid:start -->
+<div class="card-slot">
+    <a class="card" href="listing.html?id=greenpoint-studio">
+    <div class="card-media">
+      <img src="assets/img/greenpoint-studio.jpg" alt="Green Point Studio, Green Point" loading="lazy" decoding="async">
+      <span class="seal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.3 1 2.8 2.6 1.5-1 2.9 1 2.9-2.6 1.5-1 2.8-3-.3L12 22l-2.4-1.8-3 .3-1-2.8L3 16.2l1-2.9-1-2.9 2.6-1.5 1-2.8 3 .3z" fill="currentColor" opacity=".3"/><path d="M8.4 12.3l2.5 2.5 4.8-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Verified</span>
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Green Point &middot; Cape Town</span>
+        <span class="score score--mid">
+    <span class="score-n">5<small>/8</small></span>
+    <span class="score-w">Half proven</span>
+  </span>
+      </div>
+      <h3 class="card-name">Green Point Studio</h3>
+      <p class="card-blurb">Ten minutes to the stadium on foot, and the promenade is two streets down. Noisy on a match night, which is worth knowing before you book.</p>
+      <div class="cert">
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">Essentials</span>
+      <span class="cert-state">Verified</span>
+    </div>
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">300 Mbps</span>
+      <span class="cert-state">Verified</span>
+    </div>
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">Yes</span>
+      <span class="cert-state">Verified</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        <li class="tag">Evidence checked 9 days ago</li>
+      </ul>
+      <div class="card-foot">
+        <span class="price">R950.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="greenpoint-studio"
+      aria-label="Save Green Point Studio" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=ballito-palms">
+    <div class="card-media">
+      <img src="assets/img/ballito-palms.jpg" alt="Palm House, Salt Rock, Ballito" loading="lazy" decoding="async">
+      <span class="seal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.3 1 2.8 2.6 1.5-1 2.9 1 2.9-2.6 1.5-1 2.8-3-.3L12 22l-2.4-1.8-3 .3-1-2.8L3 16.2l1-2.9-1-2.9 2.6-1.5 1-2.8 3 .3z" fill="currentColor" opacity=".3"/><path d="M8.4 12.3l2.5 2.5 4.8-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Verified</span>
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Ballito &middot; KwaZulu-Natal</span>
+        <span class="score score--mid">
+    <span class="score-n">4<small>/8</small></span>
+    <span class="score-w">Half proven</span>
+  </span>
+      </div>
+      <h3 class="card-name">Palm House, Salt Rock</h3>
+      <p class="card-blurb">Four minutes' walk to the tidal pool. The stoep gets the morning sun, which is the right way round for coffee.</p>
+      <div class="cert">
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">Whole place</span>
+      <span class="cert-state">Verified</span>
+    </div>
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">200 Mbps</span>
+      <span class="cert-state">Verified</span>
+    </div>
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">Yes</span>
+      <span class="cert-state">Verified</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        <li class="tag">Evidence checked 17 days ago</li>
+      </ul>
+      <div class="card-foot">
+        <span class="price">R850.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="ballito-palms"
+      aria-label="Save Palm House, Salt Rock" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=drakensberg-escarpment">
+    <div class="card-media">
+      <img src="assets/img/drakensberg-escarpment.jpg" alt="Escarpment Cottage, Northern Drakensberg" loading="lazy" decoding="async">
+      <span class="seal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.3 1 2.8 2.6 1.5-1 2.9 1 2.9-2.6 1.5-1 2.8-3-.3L12 22l-2.4-1.8-3 .3-1-2.8L3 16.2l1-2.9-1-2.9 2.6-1.5 1-2.8 3 .3z" fill="currentColor" opacity=".3"/><path d="M8.4 12.3l2.5 2.5 4.8-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Verified</span>
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Northern Drakensberg &middot; KwaZulu-Natal</span>
+        <span class="score score--mid">
+    <span class="score-n">1<small>/4</small></span>
+    <span class="score-w">Partly proven</span>
+  </span>
+      </div>
+      <h3 class="card-name">Escarpment Cottage</h3>
+      <p class="card-blurb">Last two kilometres are gravel and worth it. No neighbours in sight, and the Amphitheatre out of the main window.</p>
+      <div class="cert">
+        <div class="cert-row s-verified">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">Whole place</span>
+      <span class="cert-state">Verified</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        <li class="tag">Evidence checked 7 days ago</li>
+      </ul>
+      <div class="card-foot">
+        <span class="price">R720.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="drakensberg-escarpment"
+      aria-label="Save Escarpment Cottage" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=umhlanga-ridge">
+    <div class="card-media">
+      <img src="assets/img/umhlanga-ridge.jpg" alt="Umhlanga Ridge Apartment, Umhlanga" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Umhlanga &middot; KwaZulu-Natal</span>
+        <span class="score score--claimed">
+    <span class="score-n">0<small>/9</small></span>
+    <span class="score-w">Nothing proven</span>
+  </span>
+      </div>
+      <h3 class="card-name">Umhlanga Ridge Apartment</h3>
+      <p class="card-blurb">Walking distance to the promenade and the lighthouse. Secure building, lift, two parking bays.</p>
+      <div class="cert">
+        <div class="cert-row s-claimed">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">Essentials</span>
+      <span class="cert-state">Host states</span>
+    </div>
+        <div class="cert-row s-claimed">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">100 Mbps</span>
+      <span class="cert-state">Host states</span>
+    </div>
+        <div class="cert-row s-claimed">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">Yes</span>
+      <span class="cert-state">Host states</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price">R1 450.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="umhlanga-ridge"
+      aria-label="Save Umhlanga Ridge Apartment" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=urban-artisan-luxury-suites-by-totalstay">
+    <div class="card-media">
+      <img src="assets/img/stock/urban-artisan-luxury-suites-by-totalstay.jpg" alt="Urban Artisan Luxury Suites by Totalstay, Woodstock" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Woodstock &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Urban Artisan Luxury Suites by Totalstay</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price">R1 500.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="urban-artisan-luxury-suites-by-totalstay"
+      aria-label="Save Urban Artisan Luxury Suites by Totalstay" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=waterfront-marina">
+    <div class="card-media">
+      <img src="assets/img/waterfront-marina.jpg" alt="Granger Bay Marina Flat, V&A Waterfront" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">V&A Waterfront &middot; Cape Town</span>
+        <span class="score score--claimed">
+    <span class="score-n">0<small>/8</small></span>
+    <span class="score-w">Nothing proven</span>
+  </span>
+      </div>
+      <h3 class="card-name">Granger Bay Marina Flat</h3>
+      <p class="card-blurb">Second floor, boats below, stadium behind. Walk to the Waterfront in six minutes without crossing a road that matters.</p>
+      <div class="cert">
+        <div class="cert-row s-claimed">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">Whole place</span>
+      <span class="cert-state">Host states</span>
+    </div>
+        <div class="cert-row s-claimed">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">500 Mbps</span>
+      <span class="cert-state">Host states</span>
+    </div>
+        <div class="cert-row s-claimed">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">Yes</span>
+      <span class="cert-state">Host states</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        <li class="tag tag--stale">Evidence lapsed &mdash; last seen 8 months ago</li>
+      </ul>
+      <div class="card-foot">
+        <span class="price">R1 650.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="waterfront-marina"
+      aria-label="Save Granger Bay Marina Flat" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=homey-2-bedroom-apartment-loft-space-5-night">
+    <div class="card-media">
+      <img src="assets/img/stock/homey-2-bedroom-apartment-loft-space-5-night.jpg" alt="Homey 2 Bedroom Apartment Loft Space 5 Night, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Homey 2 Bedroom Apartment Loft Space 5 Night</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price">R1 680.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="homey-2-bedroom-apartment-loft-space-5-night"
+      aria-label="Save Homey 2 Bedroom Apartment Loft Space 5 Night" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=point-break-luxury-apartments">
+    <div class="card-media">
+      <img src="assets/img/stock/point-break-luxury-apartments.jpg" alt="Point Break Luxury Apartments, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Point Break Luxury Apartments</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price">R2 200.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="point-break-luxury-apartments"
+      aria-label="Save Point Break Luxury Apartments" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=the-reservoir-pod">
+    <div class="card-media">
+      <img src="assets/img/stock/the-reservoir-pod.jpg" alt="The Reservoir Pod, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">The Reservoir Pod</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price">R2 700.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="the-reservoir-pod"
+      aria-label="Save The Reservoir Pod" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=signature-lux-hotel">
+    <div class="card-media">
+      <img src="assets/img/stock/signature-lux-hotel.jpg" alt="Signature Lux Hotel, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Signature Lux Hotel</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price">R5 200.00 <small>a night</small></span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="signature-lux-hotel"
+      aria-label="Save Signature Lux Hotel" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=entire-cottage-hosted-by-express-bnb">
+    <div class="card-media">
+      <img src="assets/img/stock/entire-cottage-hosted-by-express-bnb.jpg" alt="Entire Cottage Hosted by Express BNB, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Entire Cottage Hosted by Express BNB</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="entire-cottage-hosted-by-express-bnb"
+      aria-label="Save Entire Cottage Hosted by Express BNB" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=3br-standard-latitude-aparthotel-by-totalstay">
+    <div class="card-media">
+      <img src="assets/img/stock/3br-standard-latitude-aparthotel-by-totalstay.jpg" alt="3BR Standard Latitude Aparthotel by Totalstay, Woodstock" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Woodstock &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">3BR Standard Latitude Aparthotel by Totalstay</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="3br-standard-latitude-aparthotel-by-totalstay"
+      aria-label="Save 3BR Standard Latitude Aparthotel by Totalstay" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=designer-penthousein-the-heart-of-cape-town">
+    <div class="card-media">
+      <img src="assets/img/stock/designer-penthousein-the-heart-of-cape-town.jpg" alt="Designer Penthousein the Heart of Cape Town, Cape Town" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Cape Town &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Designer Penthousein the Heart of Cape Town</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="designer-penthousein-the-heart-of-cape-town"
+      aria-label="Save Designer Penthousein the Heart of Cape Town" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=hutchinson-villa">
+    <div class="card-media">
+      <img src="assets/img/stock/hutchinson-villa.jpg" alt="Hutchinson Villa, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Hutchinson Villa</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="hutchinson-villa"
+      aria-label="Save Hutchinson Villa" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=villa-del-mar-kommetjie">
+    <div class="card-media">
+      <img src="assets/img/stock/villa-del-mar-kommetjie.jpg" alt="Villa Del Mar Kommetjie, Kommetjie" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Kommetjie &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Villa Del Mar Kommetjie</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="villa-del-mar-kommetjie"
+      aria-label="Save Villa Del Mar Kommetjie" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=premier-resort-sani-pass-suite-with-king-bed">
+    <div class="card-media">
+      <img src="assets/img/stock/premier-resort-sani-pass-suite-with-king-bed.jpg" alt="Premier Resort Sani Pass Suite with King Bed, Drakensberg" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Drakensberg &middot; KwaZulu-Natal</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Premier Resort Sani Pass Suite with King Bed</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="premier-resort-sani-pass-suite-with-king-bed"
+      aria-label="Save Premier Resort Sani Pass Suite with King Bed" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=beach-resort-apartments">
+    <div class="card-media">
+      <img src="assets/img/stock/beach-resort-apartments.jpg" alt="Beach Resort Apartments, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Beach Resort Apartments</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="beach-resort-apartments"
+      aria-label="Save Beach Resort Apartments" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=in-the-sky-instaworthy-views-designer-apartment">
+    <div class="card-media">
+      <img src="assets/img/stock/in-the-sky-instaworthy-views-designer-apartment.jpg" alt="In the Sky Instaworthy Views Designer Apartment, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">In the Sky Instaworthy Views Designer Apartment</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="in-the-sky-instaworthy-views-designer-apartment"
+      aria-label="Save In the Sky Instaworthy Views Designer Apartment" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=designer-oasis-in-the-easy-city">
+    <div class="card-media">
+      <img src="assets/img/stock/designer-oasis-in-the-easy-city.jpg" alt="Designer Oasis in the Easy City, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Designer Oasis in the Easy City</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="designer-oasis-in-the-easy-city"
+      aria-label="Save Designer Oasis in the Easy City" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=9th-floor-modern-elegant-stay-in-city-pool">
+    <div class="card-media">
+      <img src="assets/img/stock/9th-floor-modern-elegant-stay-in-city-pool.jpg" alt="9th Floor Modern Elegant Stay in City Pool, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">9th Floor Modern Elegant Stay in City Pool</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="9th-floor-modern-elegant-stay-in-city-pool"
+      aria-label="Save 9th Floor Modern Elegant Stay in City Pool" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=sunset-hill-2-apartment-sunset-beach-cape-town">
+    <div class="card-media">
+      <img src="assets/img/stock/sunset-hill-2-apartment-sunset-beach-cape-town.jpg" alt="Sunset Hill 2 Apartment Sunset Beach Cape Town, Cape Town" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Cape Town &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Sunset Hill 2 Apartment Sunset Beach Cape Town</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="sunset-hill-2-apartment-sunset-beach-cape-town"
+      aria-label="Save Sunset Hill 2 Apartment Sunset Beach Cape Town" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=crystal-towers-luxury-apartments-by-century-city-letting-stu">
+    <div class="card-media">
+      <img src="assets/img/stock/crystal-towers-luxury-apartments-by-century-city-letting-stu.jpg" alt="Crystal Towers Luxury Apartments by Century City Letting Studio Apartment, Century City" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Century City &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Crystal Towers Luxury Apartments by Century City Letting Studio Apartment</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="crystal-towers-luxury-apartments-by-century-city-letting-stu"
+      aria-label="Save Crystal Towers Luxury Apartments by Century City Letting Studio Apartment" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=pont-de-val-4-en-suite-bedroom-house-5-night-package">
+    <div class="card-media">
+      <img src="assets/img/stock/pont-de-val-4-en-suite-bedroom-house-5-night-package.jpg" alt="Pont De Val 4 En Suite Bedroom House 5 Night Package, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Pont De Val 4 En Suite Bedroom House 5 Night Package</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="pont-de-val-4-en-suite-bedroom-house-5-night-package"
+      aria-label="Save Pont De Val 4 En Suite Bedroom House 5 Night Package" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=river-and-rest-modern-farm-house-in-golf-estate">
+    <div class="card-media">
+      <img src="assets/img/stock/river-and-rest-modern-farm-house-in-golf-estate.jpg" alt="River and Rest Modern Farm House in Golf Estate, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">River and Rest Modern Farm House in Golf Estate</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="river-and-rest-modern-farm-house-in-golf-estate"
+      aria-label="Save River and Rest Modern Farm House in Golf Estate" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=midlands-cottage">
+    <div class="card-media">
+      <img src="assets/img/stock/midlands-cottage.jpg" alt="Midlands Cottage, Drakensberg" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Drakensberg &middot; KwaZulu-Natal</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Midlands Cottage</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="midlands-cottage"
+      aria-label="Save Midlands Cottage" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=private-chalet-meru-view-sunset">
+    <div class="card-media">
+      <img src="assets/img/stock/private-chalet-meru-view-sunset.jpg" alt="Private Chalet Meru View Sunset, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Private Chalet Meru View Sunset</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="private-chalet-meru-view-sunset"
+      aria-label="Save Private Chalet Meru View Sunset" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=sleek-modern-apartment-patio-secure-parking">
+    <div class="card-media">
+      <img src="assets/img/stock/sleek-modern-apartment-patio-secure-parking.jpg" alt="Sleek Modern Apartment Patio Secure Parking, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Sleek Modern Apartment Patio Secure Parking</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="sleek-modern-apartment-patio-secure-parking"
+      aria-label="Save Sleek Modern Apartment Patio Secure Parking" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=sea-point-beach-front-apartment">
+    <div class="card-media">
+      <img src="assets/img/stock/sea-point-beach-front-apartment.jpg" alt="Sea Point Beach Front Apartment, Sea Point" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Sea Point &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Sea Point Beach Front Apartment</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="sea-point-beach-front-apartment"
+      aria-label="Save Sea Point Beach Front Apartment" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=bantry-bay-luxury-with-atlantic-views-forever">
+    <div class="card-media">
+      <img src="assets/img/stock/bantry-bay-luxury-with-atlantic-views-forever.jpg" alt="Bantry Bay Luxury with Atlantic Views Forever, Bantry Bay" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Bantry Bay &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Bantry Bay Luxury with Atlantic Views Forever</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="bantry-bay-luxury-with-atlantic-views-forever"
+      aria-label="Save Bantry Bay Luxury with Atlantic Views Forever" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=amazing-ocean-views-from-every-room">
+    <div class="card-media">
+      <img src="assets/img/stock/amazing-ocean-views-from-every-room.jpg" alt="Amazing Ocean Views from Every Room, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Amazing Ocean Views from Every Room</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="amazing-ocean-views-from-every-room"
+      aria-label="Save Amazing Ocean Views from Every Room" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=the-garden-route-beacon-wharf-george-hay-seafront-accommodat">
+    <div class="card-media">
+      <img src="assets/img/stock/the-garden-route-beacon-wharf-george-hay-seafront-accommodat.jpg" alt="The Garden Route Beacon Wharf George Hay Seafront Accommodation, George" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">George &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">The Garden Route Beacon Wharf George Hay Seafront Accommodation</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="the-garden-route-beacon-wharf-george-hay-seafront-accommodat"
+      aria-label="Save The Garden Route Beacon Wharf George Hay Seafront Accommodation" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=modern-light-and-spacious-on-pezula-golf-estate">
+    <div class="card-media">
+      <img src="assets/img/stock/modern-light-and-spacious-on-pezula-golf-estate.jpg" alt="Modern Light and Spacious on Pezula Golf Estate, Knysna" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Knysna &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Modern Light and Spacious on Pezula Golf Estate</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="modern-light-and-spacious-on-pezula-golf-estate"
+      aria-label="Save Modern Light and Spacious on Pezula Golf Estate" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=breathtaking-oceanfront-apartment-net-hier">
+    <div class="card-media">
+      <img src="assets/img/stock/breathtaking-oceanfront-apartment-net-hier.jpg" alt="Breathtaking Oceanfront Apartment Net Hier, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Breathtaking Oceanfront Apartment Net Hier</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="breathtaking-oceanfront-apartment-net-hier"
+      aria-label="Save Breathtaking Oceanfront Apartment Net Hier" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=cliff-top-houses-forest-whisper">
+    <div class="card-media">
+      <img src="assets/img/stock/cliff-top-houses-forest-whisper.jpg" alt="Cliff Top Houses Forest Whisper, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Cliff Top Houses Forest Whisper</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="cliff-top-houses-forest-whisper"
+      aria-label="Save Cliff Top Houses Forest Whisper" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=spacious-with-sea-views-and-close-to-the-beach">
+    <div class="card-media">
+      <img src="assets/img/stock/spacious-with-sea-views-and-close-to-the-beach.jpg" alt="Spacious with Sea Views and Close to the Beach, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Spacious with Sea Views and Close to the Beach</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="spacious-with-sea-views-and-close-to-the-beach"
+      aria-label="Save Spacious with Sea Views and Close to the Beach" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=ocean-blue-at-chakas-cove-beachfront">
+    <div class="card-media">
+      <img src="assets/img/stock/ocean-blue-at-chakas-cove-beachfront.jpg" alt="Ocean Blue at Chakas Cove Beachfront, Chaka's Rock" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Chaka's Rock &middot; KwaZulu-Natal</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Ocean Blue at Chakas Cove Beachfront</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="ocean-blue-at-chakas-cove-beachfront"
+      aria-label="Save Ocean Blue at Chakas Cove Beachfront" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=villa-blue-on-pezula-championship-golf-course">
+    <div class="card-media">
+      <img src="assets/img/stock/villa-blue-on-pezula-championship-golf-course.jpg" alt="Villa Blue on Pezula Championship Golf Course, Knysna" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Knysna &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Villa Blue on Pezula Championship Golf Course</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="villa-blue-on-pezula-championship-golf-course"
+      aria-label="Save Villa Blue on Pezula Championship Golf Course" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=table-mountain-show-stopper-in-de-waterkant">
+    <div class="card-media">
+      <img src="assets/img/stock/table-mountain-show-stopper-in-de-waterkant.jpg" alt="Table Mountain Show Stopper in De Waterkant, Cape Town" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Cape Town &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Table Mountain Show Stopper in De Waterkant</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="table-mountain-show-stopper-in-de-waterkant"
+      aria-label="Save Table Mountain Show Stopper in De Waterkant" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=chic-penthouse">
+    <div class="card-media">
+      <img src="assets/img/stock/chic-penthouse.jpg" alt="Chic Penthouse, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Chic Penthouse</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="chic-penthouse"
+      aria-label="Save Chic Penthouse" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=umdloti-beach-apartment">
+    <div class="card-media">
+      <img src="assets/img/stock/umdloti-beach-apartment.jpg" alt="Umdloti Beach Apartment, Umdloti" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Umdloti &middot; KwaZulu-Natal</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Umdloti Beach Apartment</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="umdloti-beach-apartment"
+      aria-label="Save Umdloti Beach Apartment" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=umdloti-beachfront-escape-27-mallorca">
+    <div class="card-media">
+      <img src="assets/img/stock/umdloti-beachfront-escape-27-mallorca.jpg" alt="Umdloti Beachfront Escape 27 Mallorca, Umdloti" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Umdloti &middot; KwaZulu-Natal</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Umdloti Beachfront Escape 27 Mallorca</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="umdloti-beachfront-escape-27-mallorca"
+      aria-label="Save Umdloti Beachfront Escape 27 Mallorca" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=casa-seaview-apartment-in-warner-beach">
+    <div class="card-media">
+      <img src="assets/img/stock/casa-seaview-apartment-in-warner-beach.jpg" alt="Casa Seaview Apartment in Warner Beach, Warner Beach" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Warner Beach &middot; KwaZulu-Natal</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Casa Seaview Apartment in Warner Beach</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="casa-seaview-apartment-in-warner-beach"
+      aria-label="Save Casa Seaview Apartment in Warner Beach" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=emolweni-beach-house-self-catering">
+    <div class="card-media">
+      <img src="assets/img/stock/emolweni-beach-house-self-catering.jpg" alt="Emolweni Beach House Self Catering, Emolweni" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Emolweni &middot; KwaZulu-Natal</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Emolweni Beach House Self Catering</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="emolweni-beach-house-self-catering"
+      aria-label="Save Emolweni Beach House Self Catering" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=radisson-blu-hotel-waterfront-cape-town">
+    <div class="card-media">
+      <img src="assets/img/stock/radisson-blu-hotel-waterfront-cape-town.jpg" alt="Radisson Blu Hotel Waterfront Cape Town, Cape Town" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Cape Town &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Radisson Blu Hotel Waterfront Cape Town</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="radisson-blu-hotel-waterfront-cape-town"
+      aria-label="Save Radisson Blu Hotel Waterfront Cape Town" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=lagoon-beach-hotel-spa">
+    <div class="card-media">
+      <img src="assets/img/stock/lagoon-beach-hotel-spa.jpg" alt="Lagoon Beach Hotel Spa, Milnerton" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Milnerton &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Lagoon Beach Hotel Spa</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="lagoon-beach-hotel-spa"
+      aria-label="Save Lagoon Beach Hotel Spa" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=bliss-boutique-hotel-2">
+    <div class="card-media">
+      <img src="assets/img/stock/bliss-boutique-hotel-2.jpg" alt="Bliss Boutique Hotel 2, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Bliss Boutique Hotel 2</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="bliss-boutique-hotel-2"
+      aria-label="Save Bliss Boutique Hotel 2" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=hotel-sky-cape-town">
+    <div class="card-media">
+      <img src="assets/img/stock/hotel-sky-cape-town.jpg" alt="Hotel Sky Cape Town, Cape Town" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Cape Town &middot; Western Cape</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Hotel Sky Cape Town</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="hotel-sky-cape-town"
+      aria-label="Save Hotel Sky Cape Town" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=the-rockefeller-hotel-by-newmark">
+    <div class="card-media">
+      <img src="assets/img/stock/the-rockefeller-hotel-by-newmark.jpg" alt="The Rockefeller Hotel by Newmark, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">The Rockefeller Hotel by Newmark</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="the-rockefeller-hotel-by-newmark"
+      aria-label="Save The Rockefeller Hotel by Newmark" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=president-hotel">
+    <div class="card-media">
+      <img src="assets/img/stock/president-hotel.jpg" alt="President Hotel, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">President Hotel</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="president-hotel"
+      aria-label="Save President Hotel" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=aha-casa-do-sol-hotel-resort">
+    <div class="card-media">
+      <img src="assets/img/stock/aha-casa-do-sol-hotel-resort.jpg" alt="Aha Casa Do Sol Hotel Resort, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Aha Casa Do Sol Hotel Resort</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="aha-casa-do-sol-hotel-resort"
+      aria-label="Save Aha Casa Do Sol Hotel Resort" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=southeast-asia-5-day-vietnam-tour">
+    <div class="card-media">
+      <img src="assets/img/stock/southeast-asia-5-day-vietnam-tour.jpg" alt="Southeast Asia 5 Day Vietnam Tour, Vietnam" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Vietnam &middot; South-East Asia</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Southeast Asia 5 Day Vietnam Tour</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="southeast-asia-5-day-vietnam-tour"
+      aria-label="Save Southeast Asia 5 Day Vietnam Tour" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=package-at-the-5-sea-cliff-resort-spa-in-zanzibar-7-nights">
+    <div class="card-media">
+      <img src="assets/img/stock/package-at-the-5-sea-cliff-resort-spa-in-zanzibar-7-nights.jpg" alt="Package at the 5 Sea Cliff Resort Spa in Zanzibar 7 Nights, Zanzibar" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Zanzibar &middot; Tanzania</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Package at the 5 Sea Cliff Resort Spa in Zanzibar 7 Nights</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="package-at-the-5-sea-cliff-resort-spa-in-zanzibar-7-nights"
+      aria-label="Save Package at the 5 Sea Cliff Resort Spa in Zanzibar 7 Nights" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=package-for-the-5-nungwi-dreams-by-mantis-in-zanzibar-7-nigh">
+    <div class="card-media">
+      <img src="assets/img/stock/package-for-the-5-nungwi-dreams-by-mantis-in-zanzibar-7-nigh.jpg" alt="Package For the 5 Nungwi Dreams by Mantis in Zanzibar 7 Nights, Zanzibar" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Zanzibar &middot; Tanzania</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Package For the 5 Nungwi Dreams by Mantis in Zanzibar 7 Nights</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="package-for-the-5-nungwi-dreams-by-mantis-in-zanzibar-7-nigh"
+      aria-label="Save Package For the 5 Nungwi Dreams by Mantis in Zanzibar 7 Nights" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=cliff-resort-spa-zanzibar-package-7-nights">
+    <div class="card-media">
+      <img src="assets/img/stock/cliff-resort-spa-zanzibar-package-7-nights.jpg" alt="Cliff Resort Spa Zanzibar Package 7 Nights, Zanzibar" loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Zanzibar &middot; Tanzania</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Cliff Resort Spa Zanzibar Package 7 Nights</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="cliff-resort-spa-zanzibar-package-7-nights"
+      aria-label="Save Cliff Resort Spa Zanzibar Package 7 Nights" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+<div class="card-slot">
+    <a class="card" href="listing.html?id=horse-outride-experience">
+    <div class="card-media">
+      <img src="assets/img/stock/horse-outride-experience.jpg" alt="Horse Outride Experience, " loading="lazy" decoding="async">
+      
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="card-where label">Location to confirm</span>
+        <span class="score score--none" title="This host has not stated any of the nine claims">
+      <span class="score-n">&ndash;</span><span class="score-w">Nothing stated</span></span>
+      </div>
+      <h3 class="card-name">Horse Outride Experience</h3>
+      <p class="card-blurb"></p>
+      <div class="cert">
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Backup power</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Fibre</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+        <div class="cert-row s-absent">
+      <span class="cert-dot"></span>
+      <span class="cert-key">Armed response</span>
+      <span class="cert-val">—</span>
+      <span class="cert-state">Not stated</span>
+    </div>
+      </div>
+      <ul class="tags">
+        <li class="tag tag--good">Free cancellation to 7 days before</li>
+        <li class="tag tag--good">No service fee</li>
+        
+      </ul>
+      <div class="card-foot">
+        <span class="price price--ask">Price on request</span>
+        <span class="card-go">View &rarr;</span>
+      </div>
+    </div>
+    </a>
+    <button class="heart" type="button" data-save="horse-outride-experience"
+      aria-label="Save Horse Outride Experience" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 0-6.7 4.7 4.7 0 0 1 6.7 0l.7.7.7-.7a4.7 4.7 0 0 1 6.7 0 4.7 4.7 0 0 1 0 6.7Z"/></svg>
+    </button>
+  </div>
+    <!-- grid:end -->
+  </div>
+</section>
+
+<section class="dests wrap">
+  <div class="section-head">
+    <h2>Where South Africans <em>actually go</em></h2>
+    <span class="label">Four to start with</span>
+  </div>
+  <div class="dest-grid">
+    <a class="dest" href="#collection" data-dest="Ballito">
+      <img src="assets/img/ballito-palms.jpg" alt="Ballito" loading="lazy" decoding="async">
+      <span class="dest-label"><span>KwaZulu-Natal coast</span><strong>Ballito</strong></span></a>
+    <a class="dest" href="#collection" data-dest="Cape Town">
+      <img src="assets/img/greenpoint-studio.jpg" alt="Cape Town" loading="lazy" decoding="async">
+      <span class="dest-label"><span>Mountain and sea</span><strong>Cape Town</strong></span></a>
+    <a class="dest" href="#collection" data-dest="Northern Drakensberg">
+      <img src="assets/img/drakensberg-escarpment.jpg" alt="Drakensberg" loading="lazy" decoding="async">
+      <span class="dest-label"><span>Berg and escarpment</span><strong>Drakensberg</strong></span></a>
+    <a class="dest" href="#collection" data-dest="Umhlanga">
+      <img src="assets/img/umhlanga-ridge.jpg" alt="Umhlanga" loading="lazy" decoding="async">
+      <span class="dest-label"><span>Promenade and lighthouse</span><strong>Umhlanga</strong></span></a>
+  </div>
+</section>
+
+<section class="promise" id="promise">
+  <div class="wrap">
+    <div class="section-head" style="border-color:rgba(255,255,255,.18);margin-bottom:var(--s7)">
+      <h2 style="color:var(--paper)">How a place earns <em>verified</em></h2>
+    </div>
+    <div class="promise-grid">
+      <div>
+        <span class="num">01</span>
+        <h3>The host claims it</h3>
+        <p>Solar, an inverter, fibre on the backup, armed response. Anyone can type that
+          into a form, which is exactly why a claim on its own is only ever shown as a claim.</p>
+      </div>
+      <div>
+        <span class="num">02</span>
+        <h3>They send proof</h3>
+        <p>A photograph of the installation. A speed test. We look at it and either approve
+          it or tell them why we have not. Nothing is verified automatically.</p>
+      </div>
+      <div>
+        <span class="num">03</span>
+        <h3>Change it, and it lapses</h3>
+        <p>If a host later upgrades the claim, the verification is cancelled and they send
+          new proof. A photograph of a small inverter does not prove a bigger one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <!-- The link grid Airbnb runs above its footer. Ours is South African. -->
+    <div class="seo-grid">
+      <div><a href="#collection">Ballito</a><span>Beach houses</span></div>
+      <div><a href="#collection">Umhlanga</a><span>Apartments</span></div>
+      <div><a href="#collection">Cape Town</a><span>City flats</span></div>
+      <div><a href="#collection">V&amp;A Waterfront</a><span>Marina stays</span></div>
+      <div><a href="#collection">Drakensberg</a><span>Mountain cottages</span></div>
+      <div><a href="#collection">Green Point</a><span>Studios</span></div>
+      <div><a href="#collection">Durban</a><span>Family houses</span></div>
+      <div><a href="#collection">Johannesburg</a><span>Business stays</span></div>
+      <div><a href="#collection">Pretoria</a><span>Guest houses</span></div>
+      <div><a href="#collection">Hermanus</a><span>Whale season</span></div>
+      <div><a href="#collection">Knysna</a><span>Garden Route</span></div>
+      <div><a href="#collection">Plettenberg Bay</a><span>Holiday homes</span></div>
+    </div>
+
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="wordmark" href="index.html">Express<em>BNB</em></a>
+        <p class="tagline">Travelling made easy.</p>
+        <p>
+          A South African travel marketplace. We check the things that decide a stay
+          here — backup power, fibre, security — and only say verified once we have
+          seen the proof.
+        </p>
+      </div>
+
+      <div class="foot-col">
+        <h4>Where to stay</h4>
+        <ul>
+          <li><a href="#collection">Ballito</a></li>
+          <li><a href="#collection">Umhlanga</a></li>
+          <li><a href="#collection">Cape Town</a></li>
+          <li><a href="#collection">Drakensberg</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col foot-col--owners">
+        <h4>Property owners</h4>
+        <ul>
+          <li><a href="submit.html">List your place</a></li>
+          <li><a href="#promise">How vetting works</a></li>
+          <li><a href="submit.html#cost">What it costs</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h4>Talk to us</h4>
+        <ul>
+          <li><a class="wa" href="https://wa.me/27502161423?text=Hi%20Express%20BNB%2C%20I%27d%20like%20to%20ask%20about%20a%20place%20to%20stay." target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.48 1.34 5L2 22l5.17-1.36a9.9 9.9 0 0 0 4.87 1.24h.01c5.5 0 9.96-4.46 9.96-9.96 0-2.66-1.04-5.16-2.92-7.04A9.9 9.9 0 0 0 12.04 2Zm0 1.84c2.17 0 4.21.85 5.74 2.38a8.07 8.07 0 0 1 2.38 5.74c0 4.48-3.64 8.12-8.12 8.12a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.07.8.82-2.99-.2-.31a8.07 8.07 0 0 1-1.24-4.31c0-4.48 3.64-8.12 8.12-8.12Zm-2.3 4.1c-.17 0-.45.06-.69.32-.24.26-.9.88-.9 2.15 0 1.27.92 2.49 1.05 2.66.13.17 1.79 2.86 4.42 3.9 2.19.86 2.63.69 3.11.65.48-.04 1.54-.63 1.76-1.24.22-.61.22-1.13.16-1.24-.07-.11-.24-.17-.5-.3-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.1-.4-2.09-1.29a7.8 7.8 0 0 1-1.45-1.8c-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.58-1.4-.8-1.92-.21-.5-.42-.44-.58-.44Z"/></svg>
+            WhatsApp us</a></li>
+          <li><a href="tel:+27502161423">+27 50 216-1423</a></li>
+          <li><a href="mailto:info@expressbnb.co.za">info@expressbnb.co.za</a></li>
+          <li><a href="mailto:support@expressbnb.co.za">support@expressbnb.co.za</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <span>&copy; 2026 Express BNB &middot; Preview build, not the live site</span>
+      <nav>
+        <a href="contact.html">Contact</a>
+        <a href="blog.html">Journal</a>
+        <a href="submit.html">List your place</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js?v=93053e25"></script>
+</body>
+</html>

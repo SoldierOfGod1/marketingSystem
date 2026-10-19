@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en-ZA" data-build="0029cac9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Listing — Express BNB</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=04dd5ad2">
+</head>
+<body>
+
+<p class="notice">
+  <strong>Preview.</strong> A sample property. The booking button sends a request, not a payment.
+</p>
+
+<header class="masthead">
+  <a class="wordmark" href="index.html">Express<em>BNB</em></a>
+  <nav>
+    <a href="index.html#collection">The collection</a>
+    <a href="index.html#promise">How we vet</a>
+    <a href="blog.html">Journal</a>
+    <a href="contact.html" class="ghost">Contact us</a>
+  </nav>
+</header>
+
+<section class="detail-hero">
+  <img id="d-photo" src="" alt="">
+  <div class="detail-hero-copy">
+    <span class="label" id="d-where">&nbsp;</span>
+    <h1 id="d-name">&nbsp;</h1>
+    <div class="hero-facts" id="d-facts"></div>
+  </div>
+</section>
+
+<main class="detail wrap">
+  <a class="crumb label" href="index.html">&larr; Back to the collection</a>
+
+  <div class="cols">
+    <div>
+      <p class="lede" id="d-blurb"></p>
+
+      <!-- The certificate. This is the page, and the reason the page exists. -->
+      <section class="cert-panel" id="d-cert"></section>
+
+      <section class="block">
+        <h2 class="block-head">Worth knowing before you book</h2>
+        <ul class="notes" id="d-notes"></ul>
+      </section>
+
+      <section class="block">
+        <h2 class="block-head">Getting there</h2>
+        <ul class="drives" id="d-drives"></ul>
+      </section>
+
+      <section class="block host-card" id="d-host"></section>
+    </div>
+
+    <aside class="quote">
+      <div class="quote-head">
+        <span class="price" id="d-rate"></span>
+        <span class="quote-seal" id="d-quote-seal"></span>
+      </div>
+      <div class="quote-dates">
+        <div class="field">
+          <label class="label" for="q-in">Arrive</label>
+          <input id="q-in" type="date">
+        </div>
+        <div class="field">
+          <label class="label" for="q-out">Leave</label>
+          <input id="q-out" type="date">
+        </div>
+      </div>
+      <div class="quote-lines" id="q-lines"></div>
+      <button class="quote-cta" id="q-book" type="button">Book these dates</button>
+      <a class="quote-wa" id="q-wa"
+        href="https://wa.me/27502161423?text=Hi%20Express%20BNB%2C%20I%27d%20like%20to%20ask%20about%20a%20place%20to%20stay." target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.48 1.34 5L2 22l5.17-1.36a9.9 9.9 0 0 0 4.87 1.24h.01c5.5 0 9.96-4.46 9.96-9.96 0-2.66-1.04-5.16-2.92-7.04A9.9 9.9 0 0 0 12.04 2Zm0 1.84c2.17 0 4.21.85 5.74 2.38a8.07 8.07 0 0 1 2.38 5.74c0 4.48-3.64 8.12-8.12 8.12a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.07.8.82-2.99-.2-.31a8.07 8.07 0 0 1-1.24-4.31c0-4.48 3.64-8.12 8.12-8.12Zm-2.3 4.1c-.17 0-.45.06-.69.32-.24.26-.9.88-.9 2.15 0 1.27.92 2.49 1.05 2.66.13.17 1.79 2.86 4.42 3.9 2.19.86 2.63.69 3.11.65.48-.04 1.54-.63 1.76-1.24.22-.61.22-1.13.16-1.24-.07-.11-.24-.17-.5-.3-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.1-.4-2.09-1.29a7.8 7.8 0 0 1-1.45-1.8c-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.58-1.4-.8-1.92-.21-.5-.42-.44-.58-.44Z"/></svg>
+        Ask about this place on WhatsApp</a>
+      <form class="reserve" id="q-form" hidden>
+        <p class="reserve-head">Request this booking</p>
+        <p class="reserve-sub" id="q-summary"></p>
+        <label class="field-block">
+          <span class="label">Your name</span>
+          <input name="name" type="text" autocomplete="name" required>
+        </label>
+        <label class="field-block">
+          <span class="label">Email</span>
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label class="field-block">
+          <span class="label">Phone or WhatsApp</span>
+          <input name="phone" type="tel" autocomplete="tel">
+        </label>
+        <label class="field-block">
+          <span class="label">Anything we should know</span>
+          <textarea name="note" rows="3" placeholder="Arriving late, bringing a dog, anything."></textarea>
+        </label>
+        <label class="hp" aria-hidden="true"><span>Website</span>
+          <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+        <button class="quote-cta quote-cta--send" type="submit">Send the booking request</button>
+        <p class="form-note" id="q-note" role="status"></p>
+        <p class="quote-small">
+          We confirm the dates are free and send you a payment link. Nothing is
+          charged from this page, and nothing is held until we reply.
+        </p>
+      </form>
+      <ul class="quote-points">
+        <li>No service fee. The figure above is the figure you pay.</li>
+        <li>Free cancellation up to 7 days before you arrive.</li>
+        <li>Paid in rands, to a South African account.</li>
+      </ul>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="wordmark" href="index.html">Express<em>BNB</em></a>
+        <p class="tagline">Travelling made easy.</p>
+        <p>
+          A South African travel marketplace. We check the things that decide a stay
+          here — backup power, fibre, security — and only say verified once we have
+          seen the proof.
+        </p>
+      </div>
+
+      <div class="foot-col">
+        <h4>Where to stay</h4>
+        <ul>
+          <li><a href="index.html">Ballito</a></li>
+          <li><a href="index.html">Umhlanga</a></li>
+          <li><a href="index.html">Cape Town</a></li>
+          <li><a href="index.html">Drakensberg</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col foot-col--owners">
+        <h4>Property owners</h4>
+        <ul>
+          <li><a href="submit.html">List your place</a></li>
+          <li><a href="index.html#promise">How vetting works</a></li>
+          <li><a href="submit.html#cost">What it costs</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h4>Talk to us</h4>
+        <ul>
+          <li><a class="wa" href="https://wa.me/27502161423?text=Hi%20Express%20BNB%2C%20I%27d%20like%20to%20ask%20about%20a%20place%20to%20stay." target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.48 1.34 5L2 22l5.17-1.36a9.9 9.9 0 0 0 4.87 1.24h.01c5.5 0 9.96-4.46 9.96-9.96 0-2.66-1.04-5.16-2.92-7.04A9.9 9.9 0 0 0 12.04 2Zm0 1.84c2.17 0 4.21.85 5.74 2.38a8.07 8.07 0 0 1 2.38 5.74c0 4.48-3.64 8.12-8.12 8.12a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.07.8.82-2.99-.2-.31a8.07 8.07 0 0 1-1.24-4.31c0-4.48 3.64-8.12 8.12-8.12Zm-2.3 4.1c-.17 0-.45.06-.69.32-.24.26-.9.88-.9 2.15 0 1.27.92 2.49 1.05 2.66.13.17 1.79 2.86 4.42 3.9 2.19.86 2.63.69 3.11.65.48-.04 1.54-.63 1.76-1.24.22-.61.22-1.13.16-1.24-.07-.11-.24-.17-.5-.3-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.1-.4-2.09-1.29a7.8 7.8 0 0 1-1.45-1.8c-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.58-1.4-.8-1.92-.21-.5-.42-.44-.58-.44Z"/></svg>
+            WhatsApp us</a></li>
+          <li><a href="tel:+27502161423">+27 50 216-1423</a></li>
+          <li><a href="mailto:info@expressbnb.co.za">info@expressbnb.co.za</a></li>
+          <li><a href="mailto:support@expressbnb.co.za">support@expressbnb.co.za</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <span>&copy; 2026 Express BNB &middot; Preview build, not the live site</span>
+      <nav>
+        <a href="contact.html">Contact</a>
+        <a href="blog.html">Journal</a>
+        <a href="submit.html">List your place</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js?v=93053e25"></script>
+</body>
+</html>

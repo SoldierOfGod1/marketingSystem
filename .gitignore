@@ -31,3 +31,13 @@ businesses/expressbnb/robots.txt
 businesses/expressbnb/.htaccess
 businesses/expressbnb/google*.html
 businesses/expressbnb/xmlrpc.php
+
+# The live admin hash and the runtime data the forms write. config.example.php
+# is the template; copy it to config.php on the server and put your own hash
+# in there. A real hash does not belong in git even in a private repo —
+# anyone who can read the history can attack it offline at their leisure.
+apps/expressbnb-site/api/config.php
+apps/expressbnb-site/api/data/*.json
+
+# Built on demand from apps/expressbnb-site; no need to version the archive.
+expressbnb-new.zip

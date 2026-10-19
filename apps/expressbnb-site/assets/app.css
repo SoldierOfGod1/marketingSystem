@@ -1,0 +1,1409 @@
+/* ExpressBNB — "The Vetted Collection"
+ *
+ * Aesthetic: luxury editorial. Airbnb is friendly-casual — rounded, white,
+ * soft. Booking.com is utilitarian blue. Neither can say a place was checked.
+ * So this reads as a private travel service that vets what it lists: bone
+ * paper rather than white, a crafted serif, hairline rules, brass, and the
+ * verification presented as a seal rather than a badge.
+ *
+ * The anchor is the certification line under every property name. Logo
+ * removed, you would still know it.
+ */
+
+:root {
+  --ink: #101b2d;          /* deeper than the site navy, for contrast on bone */
+  --ink-2: #2d3b50;
+  --ink-soft: #5d6a7d;
+  --ink-faint: #8e99a8;
+
+  --paper: #faf8f5;        /* warm bone. The single biggest tell against Airbnb's white */
+  --paper-pure: #ffffff;
+  --paper-deep: #f2eee8;
+
+  --brass: #a8824e;
+  --brass-light: #c2a06b;
+  --seal: #1f5d4c;         /* verified — reads as wax, not as a UI chip */
+  --seal-wash: #eef4f1;
+  --stated: #8a6a22;       /* host says, unproven */
+  --stated-wash: #fdf8ed;
+
+  --rule: #e2dbd1;
+  --rule-strong: #cfc5b8;
+
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 36px; --s7: 56px; --s8: 88px; --s9: 128px;
+
+  /* Strong ease-out. Built-in ease-out is too weak to read as intentional. */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --t-press: 140ms;   /* press feedback */
+  --t-ui: 200ms;      /* chips, borders, buttons */
+  --t-results: 190ms; /* a filter change — fast, because it is re-triggered often */
+  --t-enter: 620ms;   /* the one-per-visit entrance; marketing tier, so it may breathe */
+  --bound: 1240px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+
+.wrap { max-width: var(--bound); margin: 0 auto; padding: 0 var(--s6); }
+
+/* Letterspaced small caps — used for every label. Part of the voice. */
+.label {
+  font-size: 10.5px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--s6);
+  padding: var(--s5) var(--s6);
+  max-width: var(--bound);
+  margin: 0 auto;
+}
+
+.wordmark {
+  font-family: var(--display);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  color: var(--paper);
+}
+.wordmark em { font-style: italic; font-weight: 400; color: var(--brass-light); }
+
+.masthead nav { margin-left: auto; display: flex; gap: var(--s5); align-items: center; }
+.masthead nav a {
+  font-size: 12px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgba(255,255,255,.72);
+  transition: color .2s var(--ease);
+}
+.masthead nav a:hover { color: #fff; }
+.masthead nav a.ghost {
+  border: 1px solid rgba(255,255,255,.35);
+  padding: 9px var(--s4);
+}
+.masthead nav a.ghost:hover { border-color: var(--brass-light); color: var(--brass-light); }
+
+/* ---------- Hero ---------- */
+
+.hero { position: relative; margin-top: -84px; overflow: hidden; }
+
+/* The photograph is absolutely positioned and the copy sits in normal flow,
+   so the section is exactly as tall as its text needs plus the min-height.
+   A fixed height here is what made the headline collide with the search box:
+   the type scales with the viewport, the box did not. */
+.hero-media { position: absolute; inset: 0; }
+.hero-media img { width: 100%; height: 100%; object-fit: cover; }
+.hero-media::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(16,27,45,.74) 0%, rgba(16,27,45,.34) 40%, rgba(16,27,45,.82) 100%);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: var(--bound);
+  margin: 0 auto;
+  padding: 150px var(--s6) var(--s7);
+  min-height: 46vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #fff;
+}
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: var(--s3);
+  color: var(--brass-light);
+  margin-bottom: var(--s4);
+}
+.hero-kicker::before { content: ""; width: 44px; height: 1px; background: var(--brass-light); }
+
+.hero-copy h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(32px, 5.2vw, 62px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  margin: 0 0 var(--s4);
+  max-width: 16em;
+}
+.hero-copy h1 em { font-style: italic; color: var(--brass-light); }
+
+.hero-copy p {
+  margin: 0;
+  max-width: 50ch;
+  font-size: 16px;
+  color: rgba(255,255,255,.84);
+  font-weight: 300;
+}
+
+/* ---------- Search, floating over the hero's lower edge ---------- */
+
+.search { max-width: var(--bound); margin: -46px auto var(--s5); padding: 0 var(--s6); position: relative; z-index: 2; }
+
+.search-card {
+  background: var(--paper-pure);
+  border: 1px solid var(--rule);
+  box-shadow: 0 32px 60px -40px rgba(16,27,45,.55);
+}
+
+.search-row { display: grid; grid-template-columns: 1.5fr .7fr 1fr 1fr auto; }
+
+.field {
+  padding: var(--s4) var(--s5);
+  border-right: 1px solid var(--rule);
+  display: flex; flex-direction: column; gap: var(--s1);
+  min-width: 0;
+}
+.field:last-of-type { border-right: 0; }
+.field input, .field select {
+  border: 0; padding: 0; background: none; font: inherit;
+  font-size: 15px; font-weight: 400; color: var(--ink); width: 100%; min-width: 0;
+}
+.field input::placeholder { color: var(--ink-faint); font-weight: 300; }
+.field input:focus, .field select:focus { outline: 2px solid var(--brass); outline-offset: 4px; }
+
+.search-go {
+  border: 0; background: var(--ink); color: var(--paper);
+  font-family: var(--sans); font-size: 12px; font-weight: 500;
+  letter-spacing: .18em; text-transform: uppercase;
+  padding: 0 var(--s7); cursor: pointer;
+  transition: background .2s var(--ease);
+}
+.search-go:hover { background: var(--brass); }
+
+/* ---------- Filters ---------- */
+
+.filters {
+  border-top: 1px solid var(--rule);
+  background: var(--paper-deep);
+  padding: var(--s4) var(--s5);
+  display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap;
+}
+.filters .label { color: var(--ink-2); margin-right: var(--s2); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  padding: 9px var(--s4);
+  background: var(--paper-pure);
+  border: 1px solid var(--rule);
+  font-size: 13px; font-weight: 300;
+  cursor: pointer; user-select: none;
+  min-height: 40px;
+  transition: border-color .2s var(--ease);
+}
+.chip:hover { border-color: var(--brass); }
+.chip input { accent-color: var(--seal); margin: 0; }
+.chip select { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 400; }
+.chip select:focus, .chip input:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+.chip-verified { border-color: var(--seal); background: var(--seal-wash); }
+.chip-verified strong { color: var(--seal); font-weight: 500; letter-spacing: .04em; }
+
+/* ---------- Section heads ---------- */
+
+.section-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: var(--s5); flex-wrap: wrap;
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--rule-strong);
+  margin-bottom: var(--s5);
+}
+.section-head h2 {
+  font-family: var(--display);
+  font-weight: 400; font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.025em; margin: 0;
+}
+.section-head h2 em { font-style: italic; color: var(--brass); }
+
+/* ---------- The collection ---------- */
+
+.results { padding-bottom: var(--s9); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(286px, 1fr)); gap: var(--s6) var(--s5); }
+
+.card-slot { position: relative; display: flex; }
+.card-slot > .card { flex: 1; min-width: 0; }
+.card { text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+
+.card-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+/* Hover motion lives in the gated block at the end of this file. */
+.card-media img { width: 100%; height: 100%; object-fit: cover; }
+.card:focus-visible { outline: 3px solid var(--brass); outline-offset: 5px; }
+
+/* The seal. A certification mark, not a UI badge — that distinction is the
+   whole luxury argument, and it is also the honest one. */
+.seal {
+  position: absolute; top: var(--s4); left: var(--s4);
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(31,93,76,.94);
+  color: #fff;
+  padding: 7px var(--s3) 7px var(--s2);
+  font-size: 10px; letter-spacing: .16em; text-transform: uppercase; font-weight: 500;
+  backdrop-filter: blur(3px);
+}
+.seal svg { width: 13px; height: 13px; flex: none; }
+
+.card-body { padding: var(--s4) 0 0; display: flex; flex-direction: column; gap: var(--s2); flex: 1; }
+
+.card-where { color: var(--ink-faint); }
+
+.card-name {
+  font-family: var(--display);
+  font-weight: 400; font-size: 23px; line-height: 1.18;
+  letter-spacing: -0.02em; margin: 0;
+}
+
+.card-blurb { margin: 0; font-size: 14px; color: var(--ink-soft); flex: 1; }
+
+/* ---------- THE ANCHOR: the certification line ---------- */
+
+.cert {
+  border-top: 1px solid var(--rule);
+  margin-top: var(--s3);
+  padding-top: var(--s3);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.cert-row { display: flex; align-items: baseline; gap: var(--s2); font-size: 12.5px; }
+.cert-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; transform: translateY(-1px); }
+.cert-key { color: var(--ink-soft); font-weight: 300; }
+.cert-val { font-weight: 500; margin-left: auto; text-align: right; }
+.cert-state { font-size: 10px; letter-spacing: .13em; text-transform: uppercase; flex: none; }
+
+/* Three states, unmistakably different. A stated claim must never be able to
+   pass for a proven one — prettier styling does not get to blur that. */
+.s-verified .cert-dot { background: var(--seal); }
+.s-verified .cert-val { color: var(--ink); }
+.s-verified .cert-state { color: var(--seal); }
+
+.s-claimed .cert-dot { background: var(--stated); opacity: .55; }
+.s-claimed .cert-val { color: var(--stated); font-weight: 400; }
+.s-claimed .cert-state { color: var(--stated); opacity: .85; }
+
+.s-absent .cert-dot { background: var(--rule-strong); }
+.s-absent .cert-val { color: var(--ink-faint); font-weight: 300; }
+.s-absent .cert-state { color: var(--ink-faint); }
+
+.card-foot {
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rule);
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3);
+}
+.price { font-family: var(--display); font-size: 21px; font-weight: 400; letter-spacing: -0.02em; }
+.price small { font-family: var(--sans); font-size: 11.5px; color: var(--ink-faint); font-weight: 300; letter-spacing: .04em; }
+.card-go { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); }
+
+.empty {
+  grid-column: 1 / -1;
+  border: 1px solid var(--rule);
+  background: var(--paper-pure);
+  padding: var(--s8) var(--s6);
+  text-align: center; color: var(--ink-soft);
+}
+.empty strong { display: block; font-family: var(--display); font-size: 24px; color: var(--ink); margin-bottom: var(--s3); font-weight: 400; }
+
+/* ---------- The promise band ---------- */
+
+.promise { background: var(--ink); color: var(--paper); padding: var(--s8) 0; }
+.promise-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s7); }
+.promise h3 {
+  font-family: var(--display); font-weight: 400; font-size: 21px;
+  letter-spacing: -0.015em; margin: 0 0 var(--s2);
+}
+.promise p { margin: 0; color: rgba(250,248,245,.62); font-size: 14px; font-weight: 300; }
+.promise .num {
+  font-family: var(--display); font-size: 13px; color: var(--brass-light);
+  display: block; margin-bottom: var(--s3); letter-spacing: .1em;
+}
+
+/* ---------- Listing detail ---------- */
+
+.detail-hero { position: relative; height: clamp(380px, 56vh, 580px); overflow: hidden; margin-top: -84px; }
+.detail-hero img { width: 100%; height: 100%; object-fit: cover; }
+/* Weighted to the foot, because the property name sits there and the
+   photographs behind it are bright. Legibility beats a pretty gradient. */
+.detail-hero::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg,
+    rgba(16,27,45,.62) 0%,
+    rgba(16,27,45,.20) 38%,
+    rgba(16,27,45,.72) 74%,
+    rgba(16,27,45,.92) 100%);
+}
+/* z-index is load-bearing: ::after is generated as the last child of
+   .detail-hero, so without this the scrim paints over the property name
+   instead of behind it. */
+.detail-hero-copy { position: absolute; z-index: 1; inset: auto 0 0 0; padding: 0 var(--s6) var(--s6); max-width: var(--bound); margin: 0 auto; color: #fff; }
+.detail-hero-copy h1 {
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(30px, 4.6vw, 54px); letter-spacing: -0.03em; line-height: 1.05; margin: var(--s2) 0 var(--s2);
+}
+.detail-hero-copy .label { color: rgba(255,255,255,.72); }
+
+.detail { padding: var(--s7) 0 var(--s9); }
+.crumb { text-decoration: none; display: inline-block; margin-bottom: var(--s5); color: var(--ink-soft); }
+.crumb:hover { color: var(--brass); }
+
+.cols { display: grid; grid-template-columns: 1.55fr .85fr; gap: var(--s8); align-items: start; }
+
+.lede { font-size: 17px; font-weight: 300; color: var(--ink-2); max-width: 56ch; margin: 0 0 var(--s7); line-height: 1.65; }
+
+/* Facts in the hero, so the shape of the place is known before scrolling. */
+.hero-facts { display: flex; gap: var(--s4); flex-wrap: wrap; margin-top: var(--s3); }
+.hero-facts span {
+  font-size: 13px; color: rgba(255,255,255,.88); font-weight: 300;
+  display: inline-flex; align-items: center;
+}
+.hero-facts span + span::before {
+  content: ""; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--brass-light); margin-right: var(--s4); opacity: .85;
+}
+
+/* ---------- THE CERTIFICATE ----------
+   The centrepiece of this page, and the only thing on it a competitor cannot
+   copy by Friday. Styled as a document rather than a feature list. */
+
+.cert-panel {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-pure);
+  margin-bottom: var(--s7);
+}
+
+.cert-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s5);
+  padding: var(--s5);
+  background: var(--ink); color: var(--paper);
+  border-bottom: 3px solid var(--brass);
+}
+.cert-head .label { color: var(--brass-light); }
+.cert-head h2 {
+  font-family: var(--display); font-weight: 400; font-size: clamp(20px, 2.5vw, 27px);
+  letter-spacing: -0.025em; margin: var(--s2) 0 0; max-width: 17ch; line-height: 1.12;
+}
+
+.cert-tally { text-align: right; flex: none; display: flex; align-items: baseline; gap: var(--s2); }
+.tally-n {
+  font-family: var(--display); font-size: 46px; line-height: .9;
+  color: var(--brass-light); font-weight: 400;
+}
+.tally-w {
+  font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(250,248,245,.6); text-align: left; line-height: 1.5;
+}
+
+.cert-intro {
+  margin: 0; padding: var(--s5) var(--s5) var(--s4);
+  font-size: 14.5px; font-weight: 300; color: var(--ink-2);
+  border-bottom: 1px solid var(--rule); max-width: 70ch;
+}
+
+.cert-group { border-bottom: 1px solid var(--rule); padding: 0 var(--s5); }
+.cert-group:last-of-type { border-bottom: 0; }
+.cert-group-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4);
+  padding: var(--s4) 0 var(--s1);
+}
+.cert-group-head h3 {
+  margin: 0; font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+  font-weight: 500; color: var(--ink);
+}
+.group-score {
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--seal); font-weight: 500;
+}
+
+.cert-foot {
+  padding: var(--s4) var(--s5);
+  background: var(--paper-deep);
+  border-top: 1px solid var(--rule);
+  font-size: 12.5px; font-weight: 300; color: var(--ink-soft);
+}
+
+/* ---------- Blocks ---------- */
+
+.block { margin-bottom: var(--s7); }
+.block-head {
+  font-family: var(--display); font-weight: 400; font-size: 24px; letter-spacing: -0.02em;
+  margin: 0 0 var(--s4); padding-bottom: var(--s3); border-bottom: 1px solid var(--rule-strong);
+}
+
+.notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.notes li {
+  position: relative; padding-left: var(--s5);
+  font-size: 14.5px; font-weight: 300; color: var(--ink-2); max-width: 64ch;
+}
+.notes li::before {
+  content: ""; position: absolute; left: 0; top: .66em;
+  width: 11px; height: 1px; background: var(--brass);
+}
+
+.drives { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 var(--s6); }
+.drives li {
+  display: flex; justify-content: space-between; gap: var(--s4);
+  padding: var(--s3) 0; border-bottom: 1px solid var(--rule);
+  font-size: 14px; font-weight: 300; color: var(--ink-soft);
+}
+.drive-time { font-weight: 500; color: var(--ink); }
+
+.host-card {
+  display: flex; align-items: center; gap: var(--s4);
+  border: 1px solid var(--rule); padding: var(--s5); background: var(--paper-pure);
+}
+.host-mark {
+  width: 54px; height: 54px; flex: none; border-radius: 50%;
+  background: var(--ink); color: var(--brass-light);
+  display: grid; place-items: center;
+  font-family: var(--display); font-size: 23px;
+}
+.host-card h3 { font-family: var(--display); font-weight: 400; font-size: 21px; margin: var(--s1) 0 2px; letter-spacing: -0.02em; }
+.host-card p { margin: 0; font-size: 13.5px; color: var(--ink-soft); font-weight: 300; }
+
+/* ---------- Booking rail additions ---------- */
+
+.quote-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
+.quote-seal {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--seal); font-weight: 500;
+}
+.quote-seal svg { width: 13px; height: 13px; }
+.quote-seal .unproven { color: var(--stated); }
+
+.quote-points { list-style: none; margin: 0; padding: var(--s4) var(--s5) var(--s5); display: flex; flex-direction: column; gap: var(--s2); border-top: 1px solid var(--rule); }
+.quote-points li { position: relative; padding-left: var(--s4); font-size: 12.5px; font-weight: 300; color: var(--ink-soft); }
+.quote-points li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 1px; background: var(--brass); }
+
+@media (max-width: 760px) {
+  .drives { grid-template-columns: 1fr; }
+  .cert-head { flex-direction: column; gap: var(--s4); }
+  .cert-tally { text-align: left; }
+}
+
+.panel-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4);
+  border-bottom: 1px solid var(--rule-strong); padding-bottom: var(--s3); margin-bottom: var(--s2);
+}
+.panel-head h2 { font-family: var(--display); font-weight: 400; font-size: 24px; letter-spacing: -0.02em; margin: 0; }
+
+.rows { display: flex; flex-direction: column; }
+.row { padding: var(--s4) 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 1fr auto; gap: var(--s2) var(--s4); align-items: baseline; }
+.row-key { font-size: 15px; font-weight: 400; }
+.row-val { font-weight: 500; text-align: right; }
+.row-note { grid-column: 1 / -1; font-size: 12.5px; font-weight: 300; }
+
+.s-verified .row-val { color: var(--seal); }
+.s-verified .row-note { color: var(--seal); }
+.s-claimed .row-val { color: var(--stated); }
+.s-claimed .row-note { color: var(--stated); }
+.s-absent .row-val, .s-absent .row-note { color: var(--ink-faint); }
+
+.footnote { font-size: 13px; color: var(--ink-soft); font-weight: 300; margin-top: var(--s5); max-width: 60ch; }
+.footnote strong { color: var(--ink); font-weight: 500; }
+
+/* ---------- Quote ---------- */
+
+.quote { border: 1px solid var(--rule); background: var(--paper-pure); position: sticky; top: var(--s5); }
+.quote-head { padding: var(--s5) var(--s5) var(--s4); border-bottom: 1px solid var(--rule); }
+.quote-head .price { font-size: 28px; }
+
+.quote-dates { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--rule); }
+.quote-dates .field { border-right: 1px solid var(--rule); padding: var(--s3) var(--s4); }
+.quote-dates .field:last-child { border-right: 0; }
+
+.quote-lines { padding: var(--s5); display: flex; flex-direction: column; gap: var(--s3); }
+.quote-line { display: flex; justify-content: space-between; gap: var(--s4); font-size: 14px; font-weight: 300; }
+.quote-line span:last-child { font-weight: 400; }
+.quote-total {
+  border-top: 1px solid var(--rule-strong); padding-top: var(--s4); margin-top: var(--s2);
+  font-family: var(--display); font-size: 19px; font-weight: 400;
+}
+.quote-total span:last-child { font-weight: 400; }
+
+.quote-cta {
+  display: block; width: 100%; border: 0;
+  background: var(--ink); color: var(--paper);
+  font-family: var(--sans); font-size: 12px; font-weight: 500;
+  letter-spacing: .18em; text-transform: uppercase;
+  padding: var(--s5); cursor: pointer;
+  transition: background .2s var(--ease);
+}
+.quote-cta:hover { background: var(--brass); }
+.quote-small { padding: var(--s4) var(--s5); font-size: 12px; font-weight: 300; color: var(--ink-soft); border-top: 1px solid var(--rule); }
+
+/* ---------- Notice + footer ---------- */
+
+.notice {
+  background: var(--ink); color: rgba(250,248,245,.74);
+  padding: var(--s3) var(--s6); font-size: 12.5px; font-weight: 300; text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.notice strong { color: var(--brass-light); font-weight: 500; }
+
+/* The footer sits on the same navy as the section above it, so without a rule
+   the two merge into one undifferentiated slab. */
+footer {
+  background: var(--ink);
+  color: rgba(250,248,245,.52);
+  font-size: 13px;
+  font-weight: 300;
+  border-top: 1px solid rgba(250,248,245,.14);
+}
+
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.1fr;
+  gap: var(--s6);
+  padding: var(--s7) 0 var(--s6);
+}
+
+.foot-brand .wordmark { font-size: 20px; color: var(--paper); display: inline-block; margin-bottom: var(--s3); }
+.foot-brand p { margin: 0; max-width: 30ch; line-height: 1.6; }
+.foot-brand .tagline { color: var(--brass-light); font-style: italic; font-family: var(--display); font-size: 15px; margin-bottom: var(--s2); }
+
+.foot-col h4 {
+  margin: 0 0 var(--s3);
+  font-size: 10.5px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: rgba(250,248,245,.9);
+}
+.foot-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.foot-col a { color: rgba(250,248,245,.58); text-decoration: none; transition: color var(--t-ui) var(--ease); }
+.foot-col a:hover { color: var(--brass-light); }
+
+/* Property owners get their own column rather than a sentence folded into the
+   guest copy. The brand kit is explicit that the two audiences do not mix. */
+.foot-col--owners h4 { color: var(--brass-light); }
+
+/* WhatsApp is how most South Africans actually make first contact, so it is
+   given a mark rather than being a line of text among others. */
+.foot-col a.wa { display: inline-flex; align-items: center; gap: 7px; color: #41c352; }
+.foot-col a.wa:hover { color: #5ce070; }
+.foot-col a.wa svg { width: 15px; height: 15px; flex: none; }
+
+.foot-base {
+  border-top: 1px solid rgba(250,248,245,.14);
+  padding: var(--s4) 0 var(--s6);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: rgba(250,248,245,.42);
+}
+.foot-base nav { display: flex; gap: var(--s4); flex-wrap: wrap; }
+.foot-base a { color: rgba(250,248,245,.52); text-decoration: none; }
+.foot-base a:hover { color: var(--brass-light); }
+
+@media (max-width: 860px) {
+  .foot-grid { grid-template-columns: 1fr 1fr; gap: var(--s5); padding-top: var(--s6); }
+  .foot-brand { grid-column: 1 / -1; }
+  .foot-base { flex-direction: column; gap: var(--s2); }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 980px) {
+  .cols { grid-template-columns: 1fr; gap: var(--s7); }
+  .quote { position: static; }
+  .promise-grid { grid-template-columns: 1fr; gap: var(--s5); }
+}
+
+@media (max-width: 760px) {
+  .wrap, .masthead, .search, .hero-copy, .detail-hero-copy { padding-left: var(--s4); padding-right: var(--s4); }
+  .search-row { grid-template-columns: 1fr 1fr; }
+  .field { border-bottom: 1px solid var(--rule); }
+  .search-go { grid-column: 1 / -1; padding: var(--s5); }
+  .masthead nav { gap: var(--s3); }
+  .masthead nav a:not(.ghost) { display: none; }
+  .hero { margin-top: -76px; }
+  .grid { grid-template-columns: 1fr; gap: var(--s6); }
+  .section-head { margin-bottom: var(--s5); }
+}
+
+/* ---------- Motion ----------
+ *
+ * Three animations, and one deliberate omission. The verified seal does NOT
+ * animate: it is a certification mark, and motion on a trust signal reads as
+ * decoration exactly where decoration costs credibility.
+ *
+ * All of it is CSS, not JavaScript, because the hero is a 1MB photograph —
+ * a requestAnimationFrame entrance would drop frames during the very load it
+ * is meant to cover. CSS animation runs off the main thread.
+ */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 1. Entrance. Seen once a visit, so the delight budget lives here.
+      Staggered at 70ms so it arrives as a sequence, not a slab. */
+.hero-kicker,
+.hero-copy h1,
+.hero-copy p,
+.search-card {
+  animation: rise var(--t-enter) var(--ease) backwards;
+}
+.hero-kicker   { animation-delay: 40ms; }
+.hero-copy h1  { animation-delay: 110ms; }
+.hero-copy p   { animation-delay: 180ms; }
+.search-card   { animation-delay: 250ms; }
+
+/* 2. Results. Purpose is preventing a jarring change: without this, cards
+      teleport in and out as filters toggle. Short, because it re-fires often.
+      Keyframes rather than a transition is correct here — innerHTML replaces
+      the nodes, so there is no previous value to retarget from. The stagger
+      is capped at six so a long list never feels like it is queueing. */
+.card { animation: rise var(--t-results) var(--ease) backwards; }
+.card:nth-child(1) { animation-delay: 0ms; }
+.card:nth-child(2) { animation-delay: 35ms; }
+.card:nth-child(3) { animation-delay: 70ms; }
+.card:nth-child(4) { animation-delay: 105ms; }
+.card:nth-child(5) { animation-delay: 140ms; }
+.card:nth-child(n+6) { animation-delay: 175ms; }
+
+/* 3. Press feedback on the one deliberate action on the page. */
+.quote-cta:active, .search-go:active { transform: scale(.985); }
+.quote-cta, .search-go { transition: background var(--t-ui) var(--ease), transform var(--t-press) var(--ease); }
+
+/* Hover motion is gated: a tap on a touch screen fires a false hover, which
+   would leave a photograph stuck mid-zoom under the finger. */
+@media (hover: hover) and (pointer: fine) {
+  .card-media img { transition: transform 600ms var(--ease); }
+  .card:hover .card-media img { transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  /* Fewer and gentler, not none: the fade still signals that results changed,
+     but nothing travels across the screen. */
+  .hero-kicker, .hero-copy h1, .hero-copy p, .search-card, .card {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .card:hover .card-media img { transform: none; }
+  .quote-cta:active, .search-go:active { transform: none; }
+  * { transition-duration: .01ms !important; }
+}
+
+/* ---------- WhatsApp in the booking rail ---------- */
+
+.quote-wa {
+  display: flex; align-items: center; justify-content: center; gap: var(--s2);
+  padding: var(--s4); text-decoration: none;
+  border-top: 1px solid var(--rule);
+  color: #128c3e; font-size: 13px; font-weight: 400;
+  transition: background var(--t-ui) var(--ease);
+}
+.quote-wa:hover { background: #f0faf2; }
+.quote-wa svg { width: 17px; height: 17px; flex: none; }
+
+/* ---------- The category strip ----------
+   Airbnb's landing page device, pointed at something that actually decides a
+   South African booking. Theirs says "Amazing pools", which you could tell
+   from the photograph. Ours says the backup power is proven, which you
+   could not tell from anything. */
+
+.cats {
+  position: sticky; top: 0; z-index: 5;
+  background: rgba(250,248,245,.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.cats-inner {
+  max-width: var(--bound); margin: 0 auto; padding: var(--s3) var(--s6);
+  display: flex; gap: var(--s5); overflow-x: auto; scrollbar-width: none;
+  /* Centred while the row fits. "safe" drops back to the left edge once it
+     overflows, so the first category never scrolls out of reach on a phone. */
+  justify-content: center;
+  justify-content: safe center;
+}
+.cats-inner::-webkit-scrollbar { display: none; }
+
+.cat {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: var(--s2) var(--s1) var(--s3);
+  background: none; border: 0; border-bottom: 2px solid transparent;
+  font: inherit; font-size: 11.5px; color: var(--ink-soft); cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--t-ui) var(--ease), border-color var(--t-ui) var(--ease), opacity var(--t-ui) var(--ease);
+  opacity: .72;
+}
+/* The tile. Airbnb puts a photograph in this shape, which works because its
+   categories are activities. Ours are infrastructure claims — nobody can
+   photograph "armed response" honestly — so the mark sits in the circle
+   instead, and the shape does the same job in the row. */
+.cat svg {
+  width: 54px; height: 54px; padding: 15px; box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+  transition: background var(--t-ui) var(--ease), border-color var(--t-ui) var(--ease),
+              color var(--t-ui) var(--ease);
+}
+.cat:hover { opacity: 1; color: var(--ink); }
+.cat:hover svg { background: var(--paper-pure); border-color: var(--rule-strong); }
+.cat[aria-pressed="true"] { opacity: 1; color: var(--ink); border-bottom-color: var(--ink); font-weight: 500; }
+.cat[aria-pressed="true"] svg { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.cat[aria-pressed="true"].cat-proven { border-bottom-color: var(--seal); color: var(--seal); }
+.cat[aria-pressed="true"].cat-proven svg { background: var(--seal); border-color: var(--seal); }
+
+/* ---------- Destinations ---------- */
+
+.dests { padding-bottom: var(--s9); }
+.dest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--s4); }
+.dest {
+  position: relative; aspect-ratio: 3 / 4; overflow: hidden; display: block;
+  text-decoration: none; color: #fff;
+}
+.dest img { width: 100%; height: 100%; object-fit: cover; }
+.dest::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(16,27,45,.05) 40%, rgba(16,27,45,.82) 100%);
+}
+.dest-label { position: absolute; z-index: 1; left: var(--s4); right: var(--s4); bottom: var(--s4); }
+.dest-label strong { display: block; font-family: var(--display); font-size: 23px; font-weight: 400; letter-spacing: -.02em; }
+.dest-label span { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.76); }
+
+@media (hover: hover) and (pointer: fine) {
+  .dest img { transition: transform 900ms var(--ease); }
+  .dest:hover img { transform: scale(1.05); }
+}
+
+@media (max-width: 760px) {
+  .cats-inner { padding: var(--s2) var(--s4); gap: var(--s3); }
+  .cat { font-size: 11px; }
+  .cat svg { width: 46px; height: 46px; padding: 12px; }
+}
+
+/* ---------- The pill ----------
+   Airbnb's search shape, because people already know how to drive it, drawn
+   in our materials instead of theirs: a hairline, a brass focus ring and a
+   square-ish ink button rather than the fuchsia circle. */
+
+.pill {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr .9fr auto;
+  align-items: stretch;
+  background: var(--paper-pure);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  padding: 6px 6px 6px var(--s2);
+  box-shadow: 0 18px 44px -28px rgba(16,27,45,.34);
+}
+.pill-seg {
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  padding: var(--s3) var(--s5);
+  border-right: 1px solid var(--rule);
+  min-width: 0;
+}
+.pill-seg:last-of-type { border-right: 0; }
+.pill-seg .label { color: var(--ink-2); font-size: 10px; }
+.pill-seg input {
+  border: 0; background: none; font: inherit; font-size: 14px; font-weight: 400;
+  color: var(--ink); min-width: 0; width: 100%; padding: 0;
+}
+.pill-seg input::placeholder { color: var(--ink-faint); font-weight: 300; }
+.pill-seg input:focus { outline: 0; }
+/* The ring belongs on the segment, not the bare input — a pill has no corners
+   for an outline to follow. */
+.pill-seg:focus-within { border-radius: 999px; box-shadow: inset 0 0 0 2px var(--brass); border-right-color: transparent; }
+
+.pill-go {
+  display: grid; place-items: center;
+  width: 54px; height: 54px; align-self: center; margin-left: var(--s2);
+  border: 0; border-radius: 999px;
+  background: var(--ink); color: var(--paper);
+  cursor: pointer;
+  transition: background var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
+}
+.pill-go svg { width: 21px; height: 21px; }
+.pill-go:hover { background: var(--brass); }
+.pill-go:active { transform: scale(.94); }
+.pill-go:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+/* The filters now stand on their own under the pill, not inside a card. */
+.search .filters {
+  border-top: 0; background: none;
+  padding: var(--s5) 0 0;
+  justify-content: center;
+}
+
+/* ---------- The fee line ----------
+   Airbnb's "Prices include all fees" pill, and the one place we can say
+   something it cannot. */
+
+.fee-pill {
+  display: flex; align-items: center; gap: var(--s3);
+  justify-content: center; text-align: left;
+  margin: var(--s5) auto 0; max-width: 760px;
+  padding: var(--s3) var(--s5);
+  background: var(--seal-wash);
+  border: 1px solid rgba(31,93,76,.22);
+  border-radius: 999px;
+  color: var(--seal); font-size: 13px; font-weight: 400;
+}
+.fee-pill svg { width: 18px; height: 18px; flex: none; }
+
+/* ---------- The rail ----------
+   One horizontal row, the way Airbnb runs "Available in Langebaan next
+   weekend". Scroll-snap so a flick lands on a card rather than between two. */
+
+.rail-wrap { padding: var(--s8) var(--s6) 0; }
+.rail-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s5);
+  margin-bottom: var(--s5);
+}
+.rail-head h2 {
+  font-family: var(--display); font-size: clamp(24px, 3vw, 34px);
+  font-weight: 400; letter-spacing: -.02em; line-height: 1.12;
+}
+.rail-head h2 em { font-style: italic; color: var(--brass); }
+.rail-head p { color: var(--ink-soft); font-size: 14px; font-weight: 300; margin-top: 6px; }
+
+.rail-nav { display: flex; gap: var(--s2); flex: none; }
+.rail-btn {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  background: var(--paper-pure); border: 1px solid var(--rule-strong);
+  border-radius: 999px; cursor: pointer;
+  font-size: 15px; color: var(--ink);
+  transition: border-color var(--t-ui) var(--ease), background var(--t-ui) var(--ease);
+}
+.rail-btn:hover { border-color: var(--brass); background: var(--paper-deep); }
+.rail-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+.rail-btn[disabled] { opacity: .32; cursor: default; }
+
+.rail {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(264px, 1fr);
+  gap: var(--s5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding-bottom: var(--s3);
+}
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; }
+/* The rail is a teaser, so the cards lose the certificate rows the grid
+   shows, and the two tags that are true of every listing. The evidence
+   tag stays: it is the one thing the rail is claiming. */
+.rail .cert, .rail .card-blurb, .rail .tag--good { display: none; }
+
+/* No fixed column count: with three cards they stretch and fill the row,
+   with eight they hold 264px and the row scrolls. Either way it never
+   leaves a dead quarter on the right. */
+.rail-nav[hidden] { display: none; }
+
+/* ---------- Footer link grid ----------
+   The slab of destination links Airbnb runs above its footer. Ours is South
+   African, which is the only version of it worth having here. */
+
+.seo-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--s4) var(--s5);
+  padding-bottom: var(--s7); margin-bottom: var(--s7);
+  border-bottom: 1px solid rgba(255,255,255,.14);
+}
+.seo-grid div { display: flex; flex-direction: column; gap: 2px; }
+.seo-grid a {
+  color: var(--paper); text-decoration: none; font-size: 14px;
+  transition: color var(--t-ui) var(--ease);
+}
+.seo-grid a:hover { color: var(--brass-light); }
+.seo-grid span { color: rgba(255,255,255,.52); font-size: 12px; font-weight: 300; }
+
+@media (max-width: 860px) {
+  .pill { grid-template-columns: 1fr 1fr; border-radius: 22px; padding: var(--s2); }
+  .pill-seg { border-right: 0; border-bottom: 1px solid var(--rule); padding: var(--s3) var(--s4); }
+  .pill-seg:focus-within { border-radius: 16px; }
+  .pill-where { grid-column: 1 / -1; }
+  .pill-go { grid-column: 1 / -1; width: 100%; height: 48px; border-radius: 16px; margin: var(--s2) 0 0; }
+  .rail-wrap { padding: var(--s7) var(--s4) 0; }
+  .rail-head { flex-direction: column; align-items: flex-start; }
+  .rail-nav { display: none; }   /* a thumb already scrolls it */
+  .rail { grid-auto-columns: 78%; }
+  .fee-pill { border-radius: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail { scroll-behavior: auto; }
+  .pill-go:active { transform: none; }
+}
+
+/* ---------- Save ----------
+   Airbnb's heart. Ours is a hairline until it is pressed, so it never
+   competes with the verified seal for attention. */
+
+.heart {
+  position: absolute; top: var(--s3); right: var(--s3); z-index: 2;
+  width: 34px; height: 34px; display: grid; place-items: center;
+  background: rgba(16,27,45,.3); border: 0; border-radius: 999px;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  transition: background var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
+}
+.heart svg { width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 1.6; }
+.heart:hover { background: rgba(16,27,45,.46); }
+.heart:active { transform: scale(.88); }
+.heart:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.heart[aria-pressed="true"] svg { fill: var(--accent, #c0392b); stroke: #fff; }
+
+@media (prefers-reduced-motion: reduce) { .heart:active { transform: none; } }
+
+
+/* ---------- Page heads ----------
+   Journal, contact and list-your-place all open the same way: a dark band,
+   a kicker, one line of display type. */
+
+.journal-head {
+  background: var(--ink);
+  color: var(--paper);
+  padding: var(--s8) 0 var(--s7);
+}
+.journal-head .label { color: var(--brass-light); }
+.journal-head h1 {
+  font-family: var(--display);
+  font-size: clamp(34px, 5.2vw, 62px);
+  font-weight: 300; letter-spacing: -.03em; line-height: 1.04;
+  margin: var(--s3) 0 0; max-width: 16ch;
+}
+.journal-head h1 em { font-style: italic; color: var(--brass-light); }
+.journal-head p {
+  margin: var(--s4) 0 0; max-width: 56ch;
+  color: rgba(255,255,255,.76); font-weight: 300; font-size: 15px;
+}
+
+/* ---------- The journal index ---------- */
+
+.journal { padding: var(--s8) 0 var(--s9); }
+.journal-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--s7) var(--s5);
+}
+
+.post-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+.post-card-media {
+  aspect-ratio: 3 / 2; overflow: hidden; background: var(--paper-deep);
+  position: relative;
+}
+.post-card-media img { width: 100%; height: 100%; object-fit: cover; }
+.post-card-blank {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--paper-deep), var(--rule));
+}
+.post-card-body { padding: var(--s4) 0 0; display: flex; flex-direction: column; gap: var(--s2); flex: 1; }
+.post-card-body .label { color: var(--ink-faint); }
+.post-card-body h3 {
+  font-family: var(--display); font-weight: 400; font-size: 22px;
+  line-height: 1.2; letter-spacing: -.02em; margin: 0;
+}
+.post-card-body p { margin: 0; font-size: 14px; color: var(--ink-soft); flex: 1; }
+.post-card:focus-visible { outline: 3px solid var(--brass); outline-offset: 5px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .post-card-media img { transition: transform 900ms var(--ease); }
+  .post-card:hover .post-card-media img { transform: scale(1.04); }
+  .post-card:hover h3 { color: var(--brass); }
+}
+
+.more { padding-bottom: var(--s9); }
+
+/* ---------- One article ---------- */
+
+.post-hero {
+  position: relative; min-height: clamp(280px, 42vh, 460px);
+  display: flex; align-items: flex-end;
+  background: var(--ink); overflow: hidden;
+}
+.post-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.post-hero::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(16,27,45,.3) 0%, rgba(16,27,45,.86) 100%);
+}
+.post-hero--plain::after { background: linear-gradient(135deg, #16243c, var(--ink)); }
+.post-hero-copy {
+  position: relative; z-index: 1;           /* the scrim is a later sibling */
+  max-width: var(--bound); margin: 0 auto; width: 100%;
+  padding: var(--s8) var(--s6) var(--s6);
+  color: var(--paper);
+}
+.post-hero-copy .label { color: var(--brass-light); }
+.post-hero-copy h1 {
+  font-family: var(--display); font-weight: 300;
+  font-size: clamp(28px, 4.4vw, 50px); line-height: 1.06; letter-spacing: -.03em;
+  margin: var(--s3) 0 0; max-width: 22ch;
+}
+
+.post-wrap { padding: var(--s6) 0 var(--s8); }
+
+/* The article column. Measure beats width: ~68 characters is the line length
+   people read fastest, whatever the screen is doing. */
+.post-body {
+  max-width: 68ch; margin: var(--s6) auto 0;
+  font-size: 17px; line-height: 1.72; font-weight: 300; color: var(--ink-2);
+}
+.post-body > *:first-child { margin-top: 0; }
+.post-body p { margin: 0 0 var(--s4); }
+.post-body h2 {
+  font-family: var(--display); font-weight: 400; font-size: 28px;
+  letter-spacing: -.02em; line-height: 1.2;
+  margin: var(--s7) 0 var(--s3); color: var(--ink);
+}
+.post-body h3 {
+  font-family: var(--display); font-weight: 400; font-size: 21px;
+  margin: var(--s6) 0 var(--s2); color: var(--ink);
+}
+.post-body ul, .post-body ol { margin: 0 0 var(--s4); padding-left: var(--s5); }
+.post-body li { margin-bottom: var(--s2); }
+.post-body strong, .post-body b { font-weight: 500; color: var(--ink); }
+.post-body a { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; }
+.post-body a:hover { color: var(--ink); }
+.post-body blockquote {
+  margin: var(--s6) 0; padding-left: var(--s5);
+  border-left: 2px solid var(--brass);
+  font-family: var(--display); font-size: 20px; font-style: italic; color: var(--ink);
+}
+.post-body figure { margin: var(--s6) 0; }
+.post-body img { width: 100%; height: auto; display: block; }
+.post-body figcaption {
+  margin-top: var(--s2); font-size: 12.5px; color: var(--ink-faint);
+}
+
+.post-cta {
+  max-width: 68ch; margin: var(--s8) auto 0;
+  padding: var(--s6); text-align: center;
+  background: var(--seal-wash); border: 1px solid rgba(31,93,76,.2);
+}
+.post-cta h2 {
+  font-family: var(--display); font-weight: 400; font-size: 26px;
+  letter-spacing: -.02em; margin: 0 0 var(--s2); color: var(--seal);
+}
+.post-cta p { margin: 0 auto var(--s5); max-width: 48ch; font-size: 14px; color: var(--ink-soft); }
+.post-cta .quote-cta { display: inline-block; width: auto; padding: var(--s3) var(--s7); text-decoration: none; }
+
+/* ---------- Forms ---------- */
+
+.contact-wrap { padding: var(--s8) 0 var(--s9); }
+.contact-wrap .cols { display: grid; grid-template-columns: 1fr 340px; gap: var(--s8); align-items: start; }
+
+.form { display: flex; flex-direction: column; gap: var(--s4); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.form-row--3 { grid-template-columns: repeat(3, 1fr); }
+.form-row--4 { grid-template-columns: repeat(4, 1fr); }
+
+.field-block { display: flex; flex-direction: column; gap: 6px; }
+.field-block--half { max-width: calc(50% - var(--s2)); }
+.field-block .label { color: var(--ink-2); }
+.field-block input, .field-block select, .field-block textarea {
+  font: inherit; font-size: 15px; font-weight: 300; color: var(--ink);
+  background: var(--paper-pure);
+  border: 1px solid var(--rule);
+  padding: var(--s3) var(--s4);
+  width: 100%;
+}
+.field-block textarea { resize: vertical; line-height: 1.6; }
+.field-block input:focus, .field-block select:focus, .field-block textarea:focus {
+  outline: 2px solid var(--brass); outline-offset: 2px; border-color: var(--brass);
+}
+.field-block input::placeholder, .field-block textarea::placeholder { color: var(--ink-faint); }
+
+.form .block-head { margin-top: var(--s5); }
+.form .block-head:first-child { margin-top: 0; }
+.form-help { font-size: 13.5px; color: var(--ink-soft); margin: calc(var(--s3) * -1) 0 0; max-width: 62ch; }
+
+/* The honeypot. Off-screen rather than display:none, because some bots skip
+   anything that is hidden outright. */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.form .quote-cta { align-self: flex-start; padding-left: var(--s8); padding-right: var(--s8); }
+.form .quote-cta[disabled] { opacity: .55; cursor: default; }
+
+.form-note { margin: 0; font-size: 14px; min-height: 1.4em; }
+.form-note--working { color: var(--ink-soft); }
+.form-note--good { color: var(--seal); }
+.form-note--bad { color: #9e2b1e; }
+
+/* ---------- Contact rail ---------- */
+
+.contact-rail { border: 1px solid var(--rule); background: var(--paper-pure); }
+.contact-rail h2 {
+  font-family: var(--display); font-weight: 400; font-size: 20px;
+  margin: 0; padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--rule);
+}
+.rail-line {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none; color: var(--ink);
+  transition: background var(--t-ui) var(--ease);
+}
+.rail-line:last-child { border-bottom: 0; }
+.rail-line strong { font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+                    font-weight: 500; color: var(--ink-faint); }
+.rail-line span { font-size: 15px; font-weight: 300; }
+.rail-line:hover { background: var(--paper-deep); }
+.rail-line--static { cursor: default; }
+.rail-line--static:hover { background: none; }
+.rail-line.wa strong { color: #128c3e; }
+
+.cost {
+  max-width: 68ch; margin: var(--s8) 0 0;
+  padding: var(--s6); background: var(--paper-deep); border: 1px solid var(--rule);
+}
+.cost h2 { font-family: var(--display); font-weight: 400; font-size: 24px; margin: 0 0 var(--s3); }
+.cost p { margin: 0 0 var(--s3); font-size: 15px; font-weight: 300; color: var(--ink-2); }
+.cost p:last-child { margin-bottom: 0; }
+.cost strong { font-weight: 500; color: var(--seal); }
+
+/* The page you are on should say so. */
+.masthead nav a[aria-current="page"] { color: var(--brass-light); }
+
+@media (max-width: 900px) {
+  .contact-wrap .cols { grid-template-columns: 1fr; gap: var(--s7); }
+  .form-row, .form-row--3, .form-row--4 { grid-template-columns: 1fr 1fr; }
+  .field-block--half { max-width: none; }
+}
+
+@media (max-width: 560px) {
+  .form-row, .form-row--3, .form-row--4 { grid-template-columns: 1fr; }
+  .journal-head { padding: var(--s7) 0 var(--s6); }
+  .post-hero-copy { padding: var(--s7) var(--s4) var(--s5); }
+  .post-body { font-size: 16px; }
+  .form .quote-cta { align-self: stretch; }
+}
+
+/* ---------- Masthead on a page with no hero ----------
+   The masthead is white type designed to float over a photograph. A page that
+   opens with text instead has to supply that dark ground itself. */
+
+.mast-band { background: var(--ink); }
+.mast-band + .journal-head { padding-top: var(--s7); }
+
+
+/* ---------- The score ----------
+   Booking.com's badge, counting evidence instead of opinions. The number is
+   "proven out of stated", so a modest honest listing is not beaten by a
+   boastful one. */
+
+/* A long province name wraps to two lines, which would push that card's
+   title below its neighbours'. Reserving both lines keeps the row of titles
+   on one baseline whatever the place is called. */
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.card-top .card-where { min-height: 2.4em; }
+
+.score { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: none; text-align: right; }
+.score-n {
+  font-family: var(--display); font-size: 17px; font-weight: 500; line-height: 1;
+  padding: 5px 9px; color: #fff; background: var(--ink);
+}
+.score-n small { font-size: 11px; font-weight: 400; opacity: .72; }
+.score-w { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+
+.score--high .score-n { background: var(--seal); }
+.score--mid  .score-n { background: #3d7a68; }
+.score--claimed .score-n { background: var(--stated); }
+.score--none .score-n { background: var(--rule-strong); color: var(--ink-2); }
+
+/* ---------- Tags ----------
+   Booking's green strip. Only facts go in it: both of these are true of every
+   listing, and the third only appears when evidence actually exists. */
+
+.tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 11px; font-weight: 400; letter-spacing: .01em;
+  padding: 4px 9px;
+  background: var(--paper-deep); color: var(--ink-soft);
+  border: 1px solid var(--rule);
+}
+.tag--good { background: var(--seal-wash); border-color: rgba(31,93,76,.22); color: var(--seal); }
+
+/* ---------- The total ----------
+   A nightly rate is a teaser. The number that decides a booking is what leaves
+   the account, so the card shows it as soon as it knows the dates. */
+
+.card-total {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 1px;
+  font-family: var(--display); font-size: 17px; font-weight: 500; color: var(--seal);
+  text-align: right;
+}
+.card-total small {
+  font-family: var(--sans); font-size: 10.5px; font-weight: 300;
+  letter-spacing: .02em; color: var(--ink-faint);
+}
+
+/* ---------- Sort bar ---------- */
+
+.sort-bar { display: flex; align-items: center; gap: var(--s4); }
+.sort-bar .chip { min-height: 34px; padding: 5px var(--s3); font-size: 12.5px; }
+.sort-bar .chip select { font-size: 12.5px; }
+
+@media (max-width: 620px) {
+  .section-head { flex-wrap: wrap; }
+  .sort-bar { width: 100%; justify-content: space-between; }
+}
+
+/* Evidence past the freshness window is not a reassurance. It gets the
+   stated-but-unproven colour, same as a bare claim, because that is what it
+   has become. */
+.tag--stale { background: var(--stated-wash); border-color: rgba(138,106,34,.3); color: var(--stated); }
+
+
+/* ---------- The reserve request ----------
+   The button could not take a payment, so it used to reveal a grey note and
+   nothing else, which read as broken. It now opens this: the request itself,
+   with the dates and the total already counted. */
+
+.reserve {
+  display: flex; flex-direction: column; gap: var(--s3);
+  padding: var(--s5);
+  border-top: 1px solid var(--rule);
+  background: var(--paper-deep);
+}
+.reserve[hidden] { display: none; }
+
+.reserve-head {
+  margin: 0; font-family: var(--display); font-size: 19px; font-weight: 400;
+  letter-spacing: -.01em;
+}
+.reserve-sub {
+  margin: 0 0 var(--s2); font-size: 12.5px; font-weight: 300; color: var(--ink-soft);
+  padding-bottom: var(--s3); border-bottom: 1px solid var(--rule);
+}
+.reserve .field-block input, .reserve .field-block textarea { font-size: 14px; padding: var(--s2) var(--s3); }
+.reserve .quote-small { margin: 0; }
+.reserve .form-note { font-size: 13px; }
+
+.quote-cta--send { width: 100%; }
+.quote-cta--send[disabled] { opacity: .55; cursor: default; }
+
+/* Once the form is open the button above it has done its job. */
+#q-book[aria-expanded="true"] { opacity: .5; }
+
+.quote-warn {
+  margin: 0; padding: var(--s4) 0;
+  font-size: 13.5px; font-weight: 300; color: var(--stated);
+}
+
+/* ---------- No photograph yet ----------
+   A listing carried over from the old site has a name, an address and a
+   price, but nobody has sent a picture. An empty <img> renders as a broken
+   icon, so the card states the position instead. */
+
+.no-photo {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; text-align: center;
+  background: linear-gradient(135deg, var(--paper-deep), var(--rule));
+  color: var(--ink-faint);
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+}
+.no-photo em {
+  font-family: var(--display); font-style: italic; font-size: 16px;
+  letter-spacing: 0; text-transform: none; color: var(--ink-soft);
+}
+
+.detail-hero--plain { background: linear-gradient(135deg, #16243c, var(--ink)); }
+.detail-hero--plain::after { background: none; }
+
+/* A price we do not have. Saying so is the only honest option, and it keeps
+   the card's shape so the grid does not go ragged. */
+.price--ask {
+  font-family: var(--sans); font-size: 13px; font-weight: 400;
+  letter-spacing: .02em; color: var(--ink-soft);
+}
+
+
+/* ---------- The verticals ----------
+   Rental, Hotel, Tours, Activity — the four businesses the old site ran,
+   back where Airbnb puts the same question: at the very top, before anything
+   else is asked. The load-shedding strip below is the second level. */
+
+.verticals {
+  background: var(--ink);
+  border-bottom: 1px solid rgba(255,255,255,.1);
+  position: relative; z-index: 3;
+}
+.verticals-inner {
+  max-width: var(--bound); margin: 0 auto;
+  padding: 0 var(--s6) var(--s2);
+  display: flex; gap: var(--s6);
+  justify-content: center;
+  overflow-x: auto; scrollbar-width: none;
+}
+.verticals-inner::-webkit-scrollbar { display: none; }
+
+.vtab {
+  flex: none; display: flex; align-items: center; gap: var(--s2);
+  padding: var(--s3) var(--s1) var(--s3);
+  background: none; border: 0; border-bottom: 2px solid transparent;
+  font: inherit; font-size: 13px; color: rgba(255,255,255,.62);
+  cursor: pointer; white-space: nowrap;
+  transition: color var(--t-ui) var(--ease), border-color var(--t-ui) var(--ease);
+}
+.vtab svg { width: 19px; height: 19px; }
+.vtab:hover { color: #fff; }
+.vtab:focus-visible { outline: 2px solid var(--brass-light); outline-offset: 2px; }
+.vtab[hidden] { display: none; }
+
+/* The count rides along, so an empty-looking tab is never a surprise. */
+.vtab-n {
+  font-style: normal; font-size: 10.5px; letter-spacing: .04em;
+  padding: 2px 6px; border-radius: 999px;
+  background: rgba(255,255,255,.12); color: rgba(255,255,255,.7);
+}
+.vtab[aria-pressed="true"] {
+  color: #fff; font-weight: 500;
+  border-bottom-color: var(--brass-light);
+}
+.vtab[aria-pressed="true"] .vtab-n { background: var(--brass); color: var(--ink); }
+
+@media (max-width: 760px) {
+  .verticals-inner { padding: 0 var(--s4) var(--s1); gap: var(--s4); justify-content: flex-start; }
+  .vtab { font-size: 12px; }
+  .vtab svg { width: 17px; height: 17px; }
+}
+
+/* The landing page's band holds the masthead and the verticals together.
+   With a solid band above it the hero has nothing to slide under, so the
+   photograph starts where the band ends. */
+.mast-band > .verticals { border-bottom: 0; }
+.mast-band + .hero { margin-top: 0; }

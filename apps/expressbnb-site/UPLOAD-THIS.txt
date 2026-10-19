@@ -1,0 +1,209 @@
+EXPRESSBNB — THE NEW MARKETPLACE FRONT END
+==========================================
+
+Upload this folder to your cPanel File Manager and open it in a browser. It
+works on your hosting exactly as it is. No database, no Node. The two forms
+need PHP, which your hosting already runs.
+
+
+WHAT IS IN HERE
+---------------
+  index.html      The landing page: search, categories, the proven rail,
+                  the collection, destinations, how vetting works.
+  listing.html    One property, with its evidence certificate and a quote.
+  blog.html       The journal - all nine posts from the old site.
+  post.html       One article.
+  contact.html    The contact form. Messages email through to you.
+  submit.html     Where a host puts a property forward.
+  api/            The PHP behind the two forms, plus the admin queue.
+  assets/         Styles, script, listing data, the journal, photographs.
+
+Every link on every page points at a page inside this folder. Nothing links
+back to the old site any more, because the old site is still broken.
+
+
+WHERE TO PUT IT  (read this bit, it matters)
+--------------------------------------------
+Put it in a SUBFOLDER, not in the top of public_html.
+
+  public_html/new/          <- here
+  NOT public_html/          <- this would fight with your WordPress site
+
+We have just finished repairing public_html from the last time something was
+uploaded on top of it. Keeping this in its own folder means your live site
+cannot be touched by it at all.
+
+THE EASY WAY - use the ZIP:
+
+  1. cPanel -> File Manager -> public_html for expressbnb.co.za
+  2. Click "+ Folder", call it:  new
+  3. Go into that folder
+  4. Click Upload, and upload  expressbnb-new.zip
+  5. Back in File Manager, right-click the zip -> Extract
+  6. Delete the zip once it has extracted
+
+Then open:  https://www.expressbnb.co.za/new/
+
+Extract is safe HERE because the folder is empty. Note that cPanel's Extract
+refuses to overwrite files that already exist - that is exactly why the OTHER
+folder, expressbnb-fix, must NOT be zipped: those two files have to replace
+files that are already on the server, so they are uploaded one by one.
+
+Do the expressbnb-fix repair first if you have not already. This will probably
+work either way, but that repair is what makes the rest of your site behave.
+
+
+WHAT YOU CAN TEST
+-----------------
+Everything here runs the real rules from the engine we built. Clicking around
+is a genuine test of the design, not a drawing of it.
+
+  - Search by suburb, guests and dates. Type "ballito" in lower case; it finds
+    it, because the matching ignores case and spaces.
+
+  - Set "Backup power covers: the whole place". You get three properties.
+
+  - Now also tick "Verified only". You get TWO. Granger Bay drops out, even
+    though it claims whole-place backup power. Its proof was approved in
+    February, which is more than 180 days ago, so the badge has lapsed and it
+    has to be re-proven. THAT is the whole product in one click.
+
+  - Open any property. The claims list shows three different kinds of line:
+      green   "We asked for evidence, and approved it."
+      amber   "The host states this. We have not seen proof of it."
+      grey    "The host has not told us either way."
+    A guest can always tell which is which. That is the point - on Airbnb and
+    Booking.com every amenity tick looks identical whether or not it is true.
+
+  - "Roughly how long it lasts" is always amber, on every property, on
+    purpose. A photograph shows an inverter; it cannot show how long the
+    inverter carries the house. We never badge it, and the page says so.
+
+  - Change the dates in the price box. The total recalculates: nightly rate x
+    nights, plus the cleaning fee. Rands, to the cent.
+
+  - Set arrive and leave dates on the landing page and search. Every card now
+    shows the TOTAL for those nights, all in, not just the nightly teaser.
+    That is Booking.com's habit, and it is the honest one.
+
+  - Use "Sort by". "Most proven" is the default, because sorting by evidence
+    is the argument this whole site makes. Price and guests work too.
+
+  - Look at the number on each card: 5/8, 4/8, 0/9. That is how many of the
+    claims a host makes have been proven, out of how many they make at all.
+    A place that claims little and proves it is not punished for modesty.
+    Booking.com's 8.9 averages opinions; this one counts evidence.
+
+  - Granger Bay carries an amber tag: "Evidence lapsed - last seen 8 months
+    ago". Old proof is not a reassurance, and the card says so plainly
+    rather than quietly dropping the badge and hoping nobody notices.
+
+
+THE ADMIN QUEUE, AND THE PASSWORD
+---------------------------------
+Host submissions arrive at:  expressbnb.co.za/new/api/admin.php
+That is where you approve a listing, decline it, or mark a claim verified
+against evidence.
+
+CHANGE THE PASSWORD BEFORE ANYONE ELSE SEES THE SITE. It is "changeme".
+You need a new hash in api/config.php as ADMIN_HASH - ask me and I will
+generate one. Do not leave it as it is.
+
+
+THE JOURNAL
+-----------
+All nine posts came across with their own words intact.
+
+Three of them are yours:
+  - The Hidden Gems of Cape Town: The Cederberg Wilderness Area
+  - 12 of the best countries to visit on a budget
+  - The Truth About Fake Facebook Holiday Bookings
+
+The other six are demo articles the Traveler theme installed - American
+property-management pieces ("10 Questions About Propertyware") sitting on
+travel-sounding web addresses. They were never written for Express BNB.
+They are in because you asked for the blog as it is. Say the word and I
+will take them out, and the journal becomes your three posts.
+
+
+THE TWO FORMS
+-------------
+contact.html emails info@ and support@, and keeps a copy in
+api/data/enquiries.json so a mail failure never loses an enquiry.
+
+submit.html drops a host's property into api/data/pending.json, where it
+waits for you in the admin queue. Nothing a host types can make a claim
+verified - that only happens in admin.php, against evidence.
+
+Both forms refuse to say "sent" unless the server actually said so, and
+when a send fails they give the person the WhatsApp number instead.
+
+
+THE RESERVE BUTTON
+------------------
+It cannot take a payment on this hosting, and pretending otherwise is the
+one thing this site is built not to do. So it does the next honest thing:
+it opens a request form with the property, the dates and the total already
+filled in, and sends that to you through the same handler as the contact
+form - your inbox, plus a copy in api/data/enquiries.json.
+
+You then confirm the dates are free and send a payment link. The page says
+exactly that, so nobody thinks they have booked something they have not.
+
+It also refuses to price a stay that cannot happen. Pick a departure on or
+before the arrival and you get "Choose a departure date after the arrival
+date" instead of a made-up one-night total. Past dates are not selectable,
+and moving the arrival past the departure drags the departure with it.
+
+
+WHAT IT DOES NOT DO YET
+-----------------------
+  - It does not take a real payment, and it does not hold the dates. See
+    "The reserve button" above for what happens instead.
+  - It does not hold dates, so two guests could in theory both reserve the
+    same nights. In the real engine a database constraint makes that
+    impossible - a browser has no equivalent, which is exactly why the
+    server piece is the next job.
+  - The five properties are samples with real photographs from your own
+    media library. They are not real listings.
+
+
+THE PHOTOGRAPHS
+---------------
+All five are your own, taken from your WordPress media library, then cropped to
+the shape they are actually displayed at and recompressed. 80% smaller than the
+originals - 6.0MB down to 1.2MB - with no visible difference.
+
+They ship inside this folder, in assets/img/. The page does not reach out to
+your media library at all, so nothing here can break if a file moves or gets
+renamed over there.
+
+The whole page is now about 1.2MB. Your own audit offer flags any site over
+1.5MB, so this passes the test you sell against. That matters if you are ever
+going to show a property owner this page and then offer to audit theirs.
+
+Each property is matched to what its photograph actually shows. The Cape Town
+aerial is on the Cape Town listing, the Drakensberg shot is on the Drakensberg
+cottage. A Ballito listing illustrated with Table Mountain is the sort of thing
+this whole product argues against, so none of them do that.
+
+There is no Johannesburg property, only because your media library has no
+Johannesburg photograph. Send me one and I will add the listing.
+
+
+IF IT LOOKS BROKEN
+------------------
+Blank page, or "Could not load the listings":
+  assets/data.json is missing or in the wrong place. It must be at
+  new/assets/data.json, not new/data.json.
+
+No styling, just black text on white:
+  assets/app.css did not upload, or went into the wrong folder.
+
+Photographs missing:
+  The assets/img folder did not upload. All six .jpg files must be at
+  new/assets/img/. If you used the ZIP and extracted it, they will be.
+
+Opening the files by double-clicking them on your PC will NOT work. Browsers
+block pages opened that way from reading data.json. It has to be on the
+server, which is where it is going anyway.
