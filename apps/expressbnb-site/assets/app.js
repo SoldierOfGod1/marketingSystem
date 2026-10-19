@@ -280,7 +280,8 @@ function cardFor(listing, freshnessDays, now, f) {
     <a class="card" href="listing.html?id=${encodeURIComponent(listing.id)}">
     <div class="card-media">
       ${listing.photo
-        ? `<img src="${listing.photo}" alt="${listing.name}, ${listing.suburb}" loading="lazy" decoding="async">`
+        ? `<img src="${listing.photo}" alt="${listing.name}${listing.suburb ? `, ${listing.suburb}` : ""}"
+             width="1100" height="825" loading="lazy" decoding="async">`
         : `<span class="no-photo"><em>No photograph yet</em>${listing.suburb}</span>`}
       ${anyVerified ? `<span class="seal">${SEAL_MARK} Verified</span>` : ""}
     </div>

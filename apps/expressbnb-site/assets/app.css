@@ -1407,3 +1407,8 @@ footer {
    photograph starts where the band ends. */
 .mast-band > .verticals { border-bottom: 0; }
 .mast-band + .hero { margin-top: 0; }
+
+/* Every listing photograph is 1100x825. The width/height attributes hold the
+   box open before the file arrives; these two lines stop those attributes
+   fighting the responsive layout once it has. */
+.card-media img { width: 100%; height: 100%; }
