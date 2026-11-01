@@ -97,6 +97,15 @@ describe("oauth state", () => {
     expect(a).not.toBe(b);
   });
 
+  it("carries a YouTube channel on its own", () => {
+    const token = signState(
+      { businessId: "biz_alpha", youtubeChannelId: "UCmVuy4vbQ8cVGUsWaPe3KFQ" },
+      SECRET,
+    );
+    const back = verifyState(token, SECRET);
+    expect(back).toEqual({ businessId: "biz_alpha", youtubeChannelId: "UCmVuy4vbQ8cVGUsWaPe3KFQ" });
+  });
+
   it("refuses to sign a state with no source at all", () => {
     expect(() => signState(state({ ga4PropertyId: undefined, gscSiteUrl: undefined }), SECRET)).toThrow(
       /at least one/i,

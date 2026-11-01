@@ -11,10 +11,13 @@ import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import {
   parseGa4Secret,
   parseGscSecret,
+  parseYoutubeSecret,
   ga4ContextFor,
   gscContextFor,
+  youtubeContextFor,
   serialiseGa4Secret,
   serialiseGscSecret,
+  serialiseYoutubeSecret,
 } from "../../providers/analytics/connection.js";
 import { credentials } from "../../data/repos/credentials.js";
 import { businesses } from "../../data/repos/businesses.js";
@@ -48,6 +51,17 @@ describe("parsing a stored Google secret", () => {
 
   it("rejects a GA4 connection with no refresh token", () => {
     expect(() => parseGa4Secret(JSON.stringify({ propertyId: "480123456" }))).toThrow(/refreshToken/);
+  });
+
+  it("reads a well-formed YouTube connection", () => {
+    const yt = { channelId: "UCmVuy4vbQ8cVGUsWaPe3KFQ", refreshToken: REFRESH };
+    expect(parseYoutubeSecret(serialiseYoutubeSecret(yt))).toEqual(yt);
+  });
+
+  /** Without the channel id the token could read whichever channel the
+   *  Google account happens to own, not the one this business is. */
+  it("rejects a YouTube connection with no channel id", () => {
+    expect(() => parseYoutubeSecret(JSON.stringify({ refreshToken: REFRESH }))).toThrow(/channelId/);
   });
 
   it("rejects a Search Console connection with no site url", () => {
@@ -124,6 +138,14 @@ describe("resolving a connection from the vault", () => {
    */
   it("treats an unparseable stored connection as not connected", async () => {
     await credentials.put(alpha.id, "ga4", "whatever-was-pasted-here");
+    expect(await ga4ContextFor(alpha.id)).toBeNull();
+  });
+
+  it("resolves a YouTube connection only for the business that made it", async () => {
+    const yt = { channelId: "UCmVuy4vbQ8cVGUsWaPe3KFQ", refreshToken: REFRESH };
+    await credentials.put(alpha.id, "youtube", serialiseYoutubeSecret(yt));
+    expect(await youtubeContextFor(alpha.id)).toEqual(yt);
+    expect(await youtubeContextFor(beta.id)).toBeNull();
     expect(await ga4ContextFor(alpha.id)).toBeNull();
   });
 });

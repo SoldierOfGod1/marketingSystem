@@ -301,8 +301,14 @@ export const GoogleConnectSchema = z
         message: 'Site URL must look like "sc-domain:example.co.za" or start with https://',
       })
       .optional(),
+    /** The channel id, "UC" plus 22 characters — not the @handle. */
+    youtubeChannelId: z
+      .string()
+      .trim()
+      .regex(/^UC[A-Za-z0-9_-]{22}$/, "YouTube channel id starts with UC and is 24 characters (YouTube Studio -> Settings -> Channel -> Advanced)")
+      .optional(),
   })
   .strict()
-  .refine((v) => Boolean(v.ga4PropertyId ?? v.gscSiteUrl), {
-    message: "Give a GA4 property id, a Search Console site URL, or both",
+  .refine((v) => Boolean(v.ga4PropertyId ?? v.gscSiteUrl ?? v.youtubeChannelId), {
+    message: "Give a GA4 property id, a Search Console site URL, or a YouTube channel id",
   });

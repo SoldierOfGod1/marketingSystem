@@ -17,10 +17,18 @@ ChartJS.register(
   CategoryScale, LinearScale, Filler, Tooltip, Legend,
 );
 
+// Charts move only to show a change: a short ease-out when data updates, nothing under reduced motion.
+// Set fields individually: replacing the defaults object drops Chart.js's internal animation functions.
+const reduceMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (ChartJS.defaults.animation) {
+  ChartJS.defaults.animation.duration = reduceMotion ? 0 : 320;
+  ChartJS.defaults.animation.easing = "easeOutCubic";
+}
+
 function useColors(themeVersion: number) {
   const [c, setC] = useState({
     p1: "#3b8bff", p2: "#2dd4bf", p3: "#a17cff", p4: "#ff7a90", p5: "#f5c451", p6: "#34d399",
-    line: "#3b8bff", line2: "#8b5cf6", muted: "#7c859a", border: "#272d3a", panel: "#1c212c",
+    line: "#3b8bff", line2: "#8a94a8", muted: "#949db1", border: "#272d3a", panel: "#1c212c",
     text: "#eef1f6", text2: "#b4bccb", dark: true,
   });
   useEffect(() => {

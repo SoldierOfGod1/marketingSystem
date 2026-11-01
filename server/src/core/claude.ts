@@ -27,6 +27,8 @@ export interface CompletionRequest {
    * does not expose one. Treat it as a hint, not a guarantee.
    */
   maxTokens?: number;
+  /** Overrides ANTHROPIC_MODEL for this call — Toni plans on Haiku. */
+  model?: string;
 }
 
 export interface CompletionResult {
@@ -125,7 +127,7 @@ async function runAgent(req: CompletionRequest): Promise<CompletionResult> {
     prompt: req.prompt,
     options: {
       systemPrompt: buildSystemPrompt(req),
-      model: config.anthropicModel,
+      model: req.model ?? config.anthropicModel,
       // Pure text generation: one turn, no tools, no agentic loop.
       maxTurns: 1,
       tools: [],
@@ -150,7 +152,7 @@ async function runAgent(req: CompletionRequest): Promise<CompletionResult> {
     return {
       text: message.result.trim(),
       mode: "live",
-      model: config.anthropicModel,
+      model: req.model ?? config.anthropicModel,
       usage: {
         inputTokens: message.usage.input_tokens,
         outputTokens: message.usage.output_tokens,

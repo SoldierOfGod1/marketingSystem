@@ -1,0 +1,115 @@
+{
+  "slug": "d2026-11-06-why-onions-cry",
+  "subject": "science",
+  "title": "Why Do Onions Make Us Cry? 🧅😢 | Science for Kids",
+  "description": "Onions aren't sad, so why do they make us cry? Zuri the chameleon explains the sneaky gas that floats up when an onion is chopped, and how our eyes wash it away with tears. Plus a fridge trick for fewer tears! A friendly science answer for curious children aged 4 to 9.\nLearn something new every day with Zuri the chameleon.",
+  "tags": [
+    "science for kids",
+    "why do onions make you cry",
+    "onions",
+    "kids science",
+    "kitchen science",
+    "fun facts for kids",
+    "curiosity",
+    "zuri"
+  ],
+  "madeForKids": true,
+  "segments": [
+    {
+      "say": "Hi friends, Zuri here! Onions aren't sad, so why do they make grown-ups cry when they chop them? Let's find out!",
+      "frames": [
+        {
+          "scene": "ask",
+          "question": "Why do onions make us cry?",
+          "emoji": "🧅"
+        }
+      ]
+    },
+    {
+      "say": "An onion is made of millions of tiny pockets called cells, all full of onion juice.",
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🧅",
+          "caption": "Onions are full of tiny cells",
+          "step": 1,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "When a grown-up chops an onion, the knife breaks the cells open, and their juices mix together.",
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🧑‍🍳🧅",
+          "caption": "Chopping breaks the cells",
+          "step": 2,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "That mixing makes a sneaky gas that floats up into the air, right up to your eyes.",
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "💨👀",
+          "caption": "A sneaky gas floats up",
+          "step": 3,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Your eyes don't like that gas one bit, so they make tears to wash it away. Splish, splash!",
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "😢💧",
+          "caption": "Tears wash it away",
+          "step": 4,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Putting an onion in the fridge before chopping makes less of the sneaky gas, so there are fewer tears!",
+      "frames": [
+        {
+          "scene": "wow",
+          "emoji": "🧊",
+          "caption": "Cold onions, fewer tears!"
+        }
+      ]
+    },
+    {
+      "say": "So... Chopping an onion lets out a gas that stings your eyes, so your eyes make tears to wash it away.",
+      "frames": [
+        {
+          "scene": "recap",
+          "question": "Why do onions make us cry?",
+          "answer": "Chopping an onion lets out a gas that stings your eyes, so your eyes make tears to wash it away."
+        }
+      ]
+    },
+    {
+      "say": "Now you can explain it to someone at home!",
+      "frames": [
+        {
+          "scene": "share",
+          "emoji": "🧅"
+        }
+      ]
+    },
+    {
+      "say": "Learn something new tomorrow!",
+      "frames": [
+        {
+          "scene": "end"
+        }
+      ],
+      "hold": 1.5
+    }
+  ]
+}

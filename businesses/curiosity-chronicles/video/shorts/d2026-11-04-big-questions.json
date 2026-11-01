@@ -1,0 +1,417 @@
+{
+  "slug": "d2026-11-04-big-questions",
+  "subject": "science",
+  "format": "wide",
+  "title": "4 Big Questions Kids Ask! Why Is the Sky Blue? Zebras, Belly Buttons & More | Science for Kids",
+  "description": "Why is the sky blue? Why do we have belly buttons? Why do zebras have stripes? Why do we get goosebumps? Zuri the chameleon answers four of the biggest questions curious kids ask, with simple steps, silly jokes and a WOW fact for each one. Perfect for children aged 4 to 9, at home or in the classroom.\nLearn something new every day with Zuri the chameleon.",
+  "tags": [
+    "science for kids",
+    "why is the sky blue",
+    "why do zebras have stripes",
+    "belly button",
+    "goosebumps",
+    "questions kids ask",
+    "kids science",
+    "fun facts for kids",
+    "learning video for kids",
+    "curiosity",
+    "zuri"
+  ],
+  "madeForKids": true,
+  "segments": [
+    {
+      "say": "Hi friends, it's Zuri! Today we're answering four big questions that curious kids ask. Ready? Let's go!",
+      "part": 1,
+      "frames": [
+        {
+          "scene": "title",
+          "heading": "4 Big Questions Kids Ask!",
+          "emojis": [
+            "🌤",
+            "👶",
+            "🦓",
+            "🥶"
+          ]
+        }
+      ]
+    },
+    {
+      "say": "Question number one! The sun looks white, so why is the sky blue and not sneezy green? Let's find out!",
+      "part": 1,
+      "chapter": "Why is the sky blue?",
+      "frames": [
+        {
+          "scene": "ask",
+          "question": "Why is the sky blue?",
+          "emoji": "🌤",
+          "number": 1,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Sunlight looks white, but it's really a box of crayons with every colour of the rainbow mixed inside.",
+      "part": 1,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "☀️🌈",
+          "caption": "Sunlight holds every colour",
+          "step": 1,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Sunlight zooms through the air, and the air is full of tiny bits, far too small for you to see.",
+      "part": 1,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "💨✨",
+          "caption": "Sunlight meets tiny air bits",
+          "step": 2,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Blue light is bouncy, so it bounces off those bits much more than red light does and gets tossed all over the sky.",
+      "part": 1,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🔵🏀",
+          "caption": "Blue gets tossed everywhere",
+          "step": 3,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "So blue light reaches your eyes from every part of the sky, and that's why the whole sky looks blue to you!",
+      "part": 1,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "👀💙",
+          "caption": "Blue reaches your eyes",
+          "step": 4,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Violet light bounces even more than blue, but your eyes see blue better, so the sky looks blue to us.",
+      "part": 1,
+      "frames": [
+        {
+          "scene": "wow",
+          "emoji": "💜",
+          "caption": "Violet is the sneaky one"
+        }
+      ]
+    },
+    {
+      "say": "So... Sunlight has all the colours, and blue light bounces around the air the most, so the sky looks blue.",
+      "part": 1,
+      "frames": [
+        {
+          "scene": "recap",
+          "question": "Why is the sky blue?",
+          "answer": "Sunlight has all the colours, and blue light bounces around the air the most, so the sky looks blue."
+        }
+      ]
+    },
+    {
+      "say": "Question number two! Everybody has one, right in the middle of their tummy. But what is a belly button for? Let's find out!",
+      "part": 2,
+      "chapter": "Why do we have belly buttons?",
+      "frames": [
+        {
+          "scene": "ask",
+          "question": "Why do we have belly buttons?",
+          "emoji": "👶",
+          "number": 2,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Before you were born, you were growing inside your mum's tummy, all cosy and warm.",
+      "part": 2,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🤰",
+          "caption": "You grew inside your mum",
+          "step": 1,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "A special tube called the umbilical cord joined you to your mum and brought you all your food.",
+      "part": 2,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🍼➰",
+          "caption": "A tube brought you food",
+          "step": 2,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "When you were born, you didn't need the tube any more, so the doctor clipped it. It didn't hurt one bit!",
+      "part": 2,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "👶✂️",
+          "caption": "The doctor clipped it",
+          "step": 3,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "The little bit left over dried up and fell off, and the spot left behind is your belly button!",
+      "part": 2,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "✨",
+          "caption": "That spot is your belly button",
+          "step": 4,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Dogs, cats and lots of other animals have belly buttons too. They're just hiding under all that fur!",
+      "part": 2,
+      "frames": [
+        {
+          "scene": "wow",
+          "emoji": "🐶🐱",
+          "caption": "Dogs have them too!"
+        }
+      ]
+    },
+    {
+      "say": "So... A tube gave you food before you were born, and your belly button is the spot where it was joined to you.",
+      "part": 2,
+      "frames": [
+        {
+          "scene": "recap",
+          "question": "Why do we have belly buttons?",
+          "answer": "A tube gave you food before you were born, and your belly button is the spot where it was joined to you."
+        }
+      ]
+    },
+    {
+      "say": "Question number three! Black and white, like stripy pyjamas! Why do zebras wear stripes all day long? Let's find out!",
+      "part": 3,
+      "chapter": "Why do zebras have stripes?",
+      "frames": [
+        {
+          "scene": "ask",
+          "question": "Why do zebras have stripes?",
+          "emoji": "🦓",
+          "number": 3,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Scientists wondered about this for a very long time, so they tested lots of clever ideas.",
+      "part": 3,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🔬🤔",
+          "caption": "Scientists tested ideas",
+          "step": 1,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Zebras live where there are lots of biting flies, and fly bites are very, very annoying!",
+      "part": 3,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🪰",
+          "caption": "Biting flies everywhere",
+          "step": 2,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "The stripes muddle the flies, so they can't land properly. They zoom past or bump right off!",
+      "part": 3,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🦓🪰",
+          "caption": "Stripes muddle the flies",
+          "step": 3,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "So the stripes help keep zebras safe from bites, like a stripy bug shield!",
+      "part": 3,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🛡️",
+          "caption": "A stripy bug shield!",
+          "step": 4,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Every zebra has its very own stripe pattern, just like your fingerprints. No two zebras are the same!",
+      "part": 3,
+      "frames": [
+        {
+          "scene": "wow",
+          "emoji": "🦓🦓",
+          "caption": "No two zebras match!"
+        }
+      ]
+    },
+    {
+      "say": "So... Stripes muddle biting flies so they can't land, and that helps keep zebras safe from bites.",
+      "part": 3,
+      "frames": [
+        {
+          "scene": "recap",
+          "question": "Why do zebras have stripes?",
+          "answer": "Stripes muddle biting flies so they can't land, and that helps keep zebras safe from bites."
+        }
+      ]
+    },
+    {
+      "say": "And the last question! Brrr! Sometimes your arms go all bumpy, like a goose's skin. Why does that happen? Let's find out!",
+      "part": 4,
+      "chapter": "Why do we get goosebumps?",
+      "frames": [
+        {
+          "scene": "ask",
+          "question": "Why do we get goosebumps?",
+          "emoji": "🥶",
+          "number": 4,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Your skin is covered in tiny hairs, and each hair has a teeny tiny muscle at the bottom.",
+      "part": 4,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "💪",
+          "caption": "Each hair has a tiny muscle",
+          "step": 1,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "When you feel cold, or get a big surprise, those tiny muscles squeeze and pull the hairs up straight.",
+      "part": 4,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🥶😲",
+          "caption": "Muscles pull hairs up",
+          "step": 2,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Each squeeze pushes the skin into a little bump, and that's a goosebump!",
+      "part": 4,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🐔",
+          "caption": "Bumps pop up!",
+          "step": 3,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Furry animals fluff up their fur to trap warm air, but our hairs are tiny, so we just get bumps.",
+      "part": 4,
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🐻🧥",
+          "caption": "Fur traps warm air",
+          "step": 4,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "When a cat gets a fright, its fur puffs right up to make it look bigger. That's goosebumps too!",
+      "part": 4,
+      "frames": [
+        {
+          "scene": "wow",
+          "emoji": "🐱",
+          "caption": "Cats get them too!"
+        }
+      ]
+    },
+    {
+      "say": "So... Tiny muscles pull our hairs up when we're cold or surprised, and that makes little bumps on our skin.",
+      "part": 4,
+      "frames": [
+        {
+          "scene": "recap",
+          "question": "Why do we get goosebumps?",
+          "answer": "Tiny muscles pull our hairs up when we're cold or surprised, and that makes little bumps on our skin."
+        }
+      ]
+    },
+    {
+      "say": "Wow, four big questions! Which one was your favourite? Now you can explain them to someone at home!",
+      "part": 4,
+      "chapter": "Your turn!",
+      "frames": [
+        {
+          "scene": "share",
+          "emojis": [
+            "🌤",
+            "👶",
+            "🦓",
+            "🥶"
+          ]
+        }
+      ]
+    },
+    {
+      "say": "Learn something new tomorrow!",
+      "part": 4,
+      "frames": [
+        {
+          "scene": "end"
+        }
+      ],
+      "hold": 2
+    }
+  ]
+}

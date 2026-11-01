@@ -212,6 +212,44 @@ describe("google oauth callback", () => {
     expect(res.status).toBe(400);
   });
 
+  it("stores a YouTube connection with the channel it was started for", async () => {
+    googleReturns({ refresh_token: REFRESH });
+    const state = signState({ businessId: alphaId, youtubeChannelId: "UCmVuy4vbQ8cVGUsWaPe3KFQ" }, WEBHOOK_SECRET);
+
+    const res = await callback({ code: "auth-code", state });
+
+    expect(res.headers.location).toContain("connected=youtube");
+    expect(await credentials.reveal(alphaId, "youtube")).toContain("UCmVuy4vbQ8cVGUsWaPe3KFQ");
+    expect(await credentials.reveal(alphaId, "ga4")).toBeNull();
+  });
+
+  /** Upload is a write scope. It is asked for only when YouTube is being
+   *  connected, never tacked onto a website's read-only analytics consent. */
+  it("asks for the YouTube scopes only when connecting YouTube", async () => {
+    const yt = await request(app)
+      .post("/api/oauth/google/start")
+      .set("x-api-key", API_KEY)
+      .set("x-business-slug", "alpha")
+      .send({ youtubeChannelId: "UCmVuy4vbQ8cVGUsWaPe3KFQ" });
+
+    expect(yt.status).toBe(200);
+    expect(new URL(yt.body.url as string).searchParams.get("scope")!.split(" ").sort()).toEqual([
+      "https://www.googleapis.com/auth/youtube.readonly",
+      "https://www.googleapis.com/auth/youtube.upload",
+      "https://www.googleapis.com/auth/yt-analytics.readonly",
+    ]);
+  });
+
+  it("refuses a channel id that is not one", async () => {
+    const res = await request(app)
+      .post("/api/oauth/google/start")
+      .set("x-api-key", API_KEY)
+      .set("x-business-slug", "alpha")
+      .send({ youtubeChannelId: "@CuriosityChronicles_1" });
+
+    expect(res.status).toBe(400);
+  });
+
   it("returns a consent url naming only the scopes it needs", async () => {
     const res = await request(app)
       .post("/api/oauth/google/start")

@@ -18,6 +18,7 @@ import { credentials } from "../../data/repos/credentials.js";
 import {
   serialiseGa4Secret,
   serialiseGscSecret,
+  serialiseYoutubeSecret,
 } from "../../providers/analytics/connection.js";
 import type { OAuthState } from "./state.js";
 
@@ -26,9 +27,17 @@ const log = createLogger("api:oauth:google");
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
-/** Read-only, and only what each source needs. */
+/** Only what each source needs. The websites are read-only. */
 const SCOPE_GA4 = "https://www.googleapis.com/auth/analytics.readonly";
 const SCOPE_GSC = "https://www.googleapis.com/auth/webmasters.readonly";
+/** YouTube reads the channel and its analytics, and uploads — the one write
+ *  scope here, asked for only when a channel is being connected. Every post
+ *  still goes through the owner's approval before anything is uploaded. */
+const SCOPES_YOUTUBE = [
+  "https://www.googleapis.com/auth/youtube.readonly",
+  "https://www.googleapis.com/auth/yt-analytics.readonly",
+  "https://www.googleapis.com/auth/youtube.upload",
+];
 
 /**
  * Where Google sends the browser back.
@@ -46,6 +55,7 @@ function scopesFor(state: OAuthState): string[] {
   const scopes: string[] = [];
   if (state.ga4PropertyId) scopes.push(SCOPE_GA4);
   if (state.gscSiteUrl) scopes.push(SCOPE_GSC);
+  if (state.youtubeChannelId) scopes.push(...SCOPES_YOUTUBE);
   return scopes;
 }
 
@@ -143,6 +153,15 @@ export async function storeConnection(state: OAuthState, refreshToken: string): 
       serialiseGscSecret({ siteUrl: state.gscSiteUrl, refreshToken }),
     );
     connected.push("searchConsole");
+  }
+
+  if (state.youtubeChannelId) {
+    await credentials.put(
+      state.businessId,
+      "youtube",
+      serialiseYoutubeSecret({ channelId: state.youtubeChannelId, refreshToken }),
+    );
+    connected.push("youtube");
   }
 
   log.info("google account connected", { businessId: state.businessId, sources: connected });

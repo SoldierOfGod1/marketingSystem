@@ -1,0 +1,162 @@
+{
+  "slug": "d2026-11-03-orange-3x5",
+  "subject": "maths",
+  "title": "3 Baskets of 5 Oranges: How Many? 🍊 Count in Fives! | Maths for Kids",
+  "description": "Thandi has three baskets with five oranges in each. Can you count them before Zuri does? Count in fives with Zuri the chameleon: five, ten, fifteen! Then try the challenge at the end. Times tables made fun for children aged 5 to 9.\nLearn something new every day with Zuri the chameleon.",
+  "tags": [
+    "maths for kids",
+    "count in fives",
+    "skip counting",
+    "times tables",
+    "multiplication for kids",
+    "5 times table",
+    "kids maths",
+    "zuri"
+  ],
+  "madeForKids": true,
+  "segments": [
+    {
+      "say": "Hello, friends! Thandi has three baskets at the market, with five oranges on each.",
+      "frames": [
+        {
+          "scene": "hook",
+          "question": "3 baskets of 5.<br>How many oranges?",
+          "item": "orange",
+          "container": "basket",
+          "per": 5,
+          "groups": 3
+        }
+      ]
+    },
+    {
+      "say": "Each one has five oranges. How many oranges altogether?",
+      "frames": [
+        {
+          "scene": "count",
+          "title": "5 oranges on each",
+          "item": "orange",
+          "container": "basket",
+          "per": 5,
+          "groups": 3,
+          "lit": 0,
+          "badges": [],
+          "total": "?"
+        }
+      ]
+    },
+    {
+      "say": "Think... three... two... one!",
+      "frames": [
+        {
+          "scene": "countdown",
+          "n": 3,
+          "share": 1.6
+        },
+        {
+          "scene": "countdown",
+          "n": 2
+        },
+        {
+          "scene": "countdown",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "say": "Let's count in fives: five... ten... fifteen!",
+      "frames": [
+        {
+          "scene": "count",
+          "title": "Count in fives!",
+          "item": "orange",
+          "container": "basket",
+          "per": 5,
+          "groups": 3,
+          "lit": 0,
+          "badges": [],
+          "total": "",
+          "share": 1.6
+        },
+        {
+          "scene": "count",
+          "title": "Count in fives!",
+          "item": "orange",
+          "container": "basket",
+          "per": 5,
+          "groups": 3,
+          "lit": 1,
+          "badges": [
+            "5"
+          ],
+          "total": "5"
+        },
+        {
+          "scene": "count",
+          "title": "Count in fives!",
+          "item": "orange",
+          "container": "basket",
+          "per": 5,
+          "groups": 3,
+          "lit": 2,
+          "badges": [
+            "5",
+            "10"
+          ],
+          "total": "5 … 10"
+        },
+        {
+          "scene": "count",
+          "title": "Count in fives!",
+          "item": "orange",
+          "container": "basket",
+          "per": 5,
+          "groups": 3,
+          "lit": 3,
+          "badges": [
+            "5",
+            "10",
+            "15"
+          ],
+          "total": "5 … 10 … 15",
+          "share": 1.3
+        }
+      ]
+    },
+    {
+      "say": "Fifteen oranges! Three groups of five is fifteen. So, three times five equals fifteen.",
+      "frames": [
+        {
+          "scene": "answer",
+          "line": "15 oranges!",
+          "equation": "3 × 5 = 15",
+          "item": "orange",
+          "container": "basket",
+          "per": 5,
+          "groups": 3
+        }
+      ]
+    },
+    {
+      "say": "Can you count the oranges on two baskets?",
+      "frames": [
+        {
+          "scene": "challenge",
+          "question": "How many oranges<br>on 2 baskets?",
+          "item": "orange",
+          "container": "basket",
+          "per": 5,
+          "groups": 2
+        }
+      ]
+    },
+    {
+      "say": "Learn something new tomorrow!",
+      "frames": [
+        {
+          "scene": "end"
+        }
+      ],
+      "hold": 1.5
+    }
+  ]
+}

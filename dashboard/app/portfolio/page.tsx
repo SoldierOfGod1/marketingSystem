@@ -14,6 +14,8 @@ import { ApprovalQueue } from "../components/portfolio/ApprovalQueue";
 import { BusinessGrid, SetupChecklist } from "../components/portfolio/BusinessGrid";
 import { ConnectAccounts } from "../components/portfolio/ConnectAccounts";
 import { BizMark, BusinessTab, HealthDot } from "../components/portfolio/bits";
+import { ToniChat } from "../components/portfolio/ToniChat";
+import { YoutubeLive } from "../components/portfolio/YoutubeLive";
 import { IconBell, IconCheck, IconBolt, IconGlobe } from "../components/icons";
 import { api } from "../lib/api";
 import {
@@ -25,6 +27,8 @@ type Scope = BusinessSlug | "all";
 
 export default function PortfolioPage() {
   const [scope, setScope] = useState<Scope>("all");
+  /** Bumped after Toni posts, so the channel panel re-reads YouTube at once. */
+  const [channelRefresh, setChannelRefresh] = useState(0);
   const [approvals, setApprovals] = useState<readonly Approval[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -223,10 +227,14 @@ export default function PortfolioPage() {
           </div>
         )}
 
-        <RollupRow scope={scope} published={publishedScoped} pending={pendingScoped} />
+        {/* Keyed on scope so switching business crossfades the numbers instead of snapping. */}
+        <div key={scope} className="swap-in">
+          <RollupRow scope={scope} published={publishedScoped} pending={pendingScoped} />
+        </div>
 
         <div className="cols-portfolio">
-          <div id="queue" style={{ scrollMarginTop: 90, minWidth: 0 }}>
+          <div id="queue" style={{ scrollMarginTop: 90, minWidth: 0, display: "grid", gap: 18 }}>
+            {scope === "curiosity-chronicles" && <ToniChat onPosted={() => setChannelRefresh((n) => n + 1)} />}
             <ApprovalQueue
               approvals={approvals}
               scope={scope}
@@ -238,11 +246,14 @@ export default function PortfolioPage() {
             />
           </div>
 
-          <div className="grid" style={{ gap: 18, minWidth: 0 }}>
+          <div key={`side-${scope}`} className="grid swap-in" style={{ gap: 18, minWidth: 0 }}>
             {scope === "all" ? (
               <BusinessGrid onSelect={setScope} pendingByBusiness={pendingByBusiness} />
             ) : (
-              <ScopedDetail slug={scope} published={publishedScoped} pending={pendingScoped} />
+              <>
+                {scope === "curiosity-chronicles" && <YoutubeLive slug={scope} refreshKey={channelRefresh} />}
+                <ScopedDetail slug={scope} published={publishedScoped} pending={pendingScoped} />
+              </>
             )}
             {/* Credentials are per business, so connecting them only makes
                 sense once one is selected. The all-businesses view keeps the

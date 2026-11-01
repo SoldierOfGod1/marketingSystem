@@ -26,6 +26,8 @@ export interface OAuthState {
   ga4PropertyId?: string;
   /** Present when the flow should connect Search Console. */
   gscSiteUrl?: string;
+  /** Present when the flow should connect a YouTube channel ("UC…" id). */
+  youtubeChannelId?: string;
 }
 
 /** The payload as it travels: the caller's fields plus replay defences. */
@@ -56,16 +58,17 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 export function signState(state: OAuthState, secret: string): string {
-  if (!state.ga4PropertyId && !state.gscSiteUrl) {
+  if (!state.ga4PropertyId && !state.gscSiteUrl && !state.youtubeChannelId) {
     // A flow that would connect nothing still costs the owner a consent screen
     // and still mints a refresh token. Refuse it at the source.
-    throw new Error("oauth state needs at least one of ga4PropertyId or gscSiteUrl");
+    throw new Error("oauth state needs at least one of ga4PropertyId, gscSiteUrl or youtubeChannelId");
   }
 
   const payload: SignedPayload = {
     businessId: state.businessId,
     ...(state.ga4PropertyId ? { ga4PropertyId: state.ga4PropertyId } : {}),
     ...(state.gscSiteUrl ? { gscSiteUrl: state.gscSiteUrl } : {}),
+    ...(state.youtubeChannelId ? { youtubeChannelId: state.youtubeChannelId } : {}),
     exp: Date.now() + TTL_MS,
     nonce: crypto.randomBytes(12).toString("base64url"),
   };
@@ -106,5 +109,6 @@ export function verifyState(token: string, secret: string): OAuthState | null {
     businessId: payload.businessId,
     ...(payload.ga4PropertyId ? { ga4PropertyId: payload.ga4PropertyId } : {}),
     ...(payload.gscSiteUrl ? { gscSiteUrl: payload.gscSiteUrl } : {}),
+    ...(payload.youtubeChannelId ? { youtubeChannelId: payload.youtubeChannelId } : {}),
   };
 }

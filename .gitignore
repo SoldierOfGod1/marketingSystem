@@ -41,3 +41,13 @@ apps/expressbnb-site/api/data/*.json
 
 # Built on demand from apps/expressbnb-site; no need to version the archive.
 expressbnb-new.zip
+apps/expressbnb-site/api/data/*.sqlite*
+apps/expressbnb-site/api/data/evidence/
+apps/expressbnb-site/assets/img/uploads/*
+!apps/expressbnb-site/assets/img/uploads/.htaccess
+apps/expressbnb-site/api/data/sessions/
+apps/expressbnb-site/api/data/publish.lock
+
+# Curiosity Chronicles video maker: renders and paid API results, rebuilt on demand
+businesses/curiosity-chronicles/video/out/
+businesses/curiosity-chronicles/video/cache/

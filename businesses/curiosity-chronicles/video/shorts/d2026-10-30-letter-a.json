@@ -1,0 +1,131 @@
+{
+  "slug": "d2026-10-30-letter-a",
+  "subject": "english",
+  "title": "Letter A: Learn the Sound of A with Zuri! 🦎 | Phonics for Kids",
+  "description": "Zuri the chameleon shows children how to say the letter A and its short and long sounds, as in apple and ape. Each word is said slowly so young learners can copy the sound and link it to letters they see every day. Learn something new every day with Zuri the chameleon.",
+  "tags": [
+    "phonics",
+    "letter a",
+    "letter sounds",
+    "learn to read",
+    "kids english",
+    "early reading",
+    "south african kids",
+    "alphabet"
+  ],
+  "madeForKids": true,
+  "voiceStyle": " When a letter's sound is written like buh, sss or mmm, say only that short phonics sound, the way a teacher does, never the letter's name.",
+  "segments": [
+    {
+      "say": "Hello, friends! Today's letter is A!",
+      "frames": [
+        {
+          "scene": "letter",
+          "letter": "a",
+          "caption": "Today's letter"
+        }
+      ]
+    },
+    {
+      "say": "This is big A... and this is little A.",
+      "frames": [
+        {
+          "scene": "letter",
+          "letter": "a",
+          "caption": "Big A, little a",
+          "labels": true
+        }
+      ]
+    },
+    {
+      "say": "A says ah. Ah... ah... ah!",
+      "frames": [
+        {
+          "scene": "sound",
+          "letter": "a",
+          "shown": "/a/"
+        }
+      ]
+    },
+    {
+      "say": "Ah... ah... ant!",
+      "frames": [
+        {
+          "scene": "word",
+          "letter": "a",
+          "word": "ant",
+          "emoji": "🐜",
+          "ends": false
+        }
+      ]
+    },
+    {
+      "say": "Ah... ah... apple!",
+      "frames": [
+        {
+          "scene": "word",
+          "letter": "a",
+          "word": "apple",
+          "emoji": "🍎",
+          "ends": false
+        }
+      ]
+    },
+    {
+      "say": "Ah... ah... alligator!",
+      "frames": [
+        {
+          "scene": "word",
+          "letter": "a",
+          "word": "alligator",
+          "emoji": "🐊",
+          "ends": false
+        }
+      ]
+    },
+    {
+      "say": "Now you say it! ant... apple... alligator!",
+      "frames": [
+        {
+          "scene": "review",
+          "letter": "a",
+          "words": [
+            {
+              "word": "ant",
+              "emoji": "🐜"
+            },
+            {
+              "word": "apple",
+              "emoji": "🍎"
+            },
+            {
+              "word": "alligator",
+              "emoji": "🐊"
+            }
+          ],
+          "ends": false
+        }
+      ]
+    },
+    {
+      "say": "Can you find something that starts with ah?",
+      "frames": [
+        {
+          "scene": "find",
+          "letter": "a",
+          "shown": "/a/",
+          "ends": false
+        }
+      ]
+    },
+    {
+      "say": "Learn something new tomorrow!",
+      "frames": [
+        {
+          "scene": "end"
+        }
+      ],
+      "hold": 1.5
+    }
+  ]
+}

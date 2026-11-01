@@ -254,6 +254,102 @@ function GoogleRow({
   );
 }
 
+/**
+ * YouTube, as its own consent rather than a third box on the Google row.
+ *
+ * It asks for upload — the one write permission in this file — and folding it
+ * into the websites' read-only analytics consent would hand every business a
+ * grant to post videos it never needed. Uploads still wait for approval.
+ */
+function YoutubeRow({
+  connected, slug, defaultChannelId, onChanged,
+}: {
+  connected: CredentialSummary | undefined;
+  slug: BusinessSlug;
+  defaultChannelId: string;
+  onChanged: () => Promise<void>;
+}) {
+  const [channelId, setChannelId] = useState(defaultChannelId);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const valid = /^UC[A-Za-z0-9_-]{22}$/.test(channelId.trim());
+
+  const start = async () => {
+    if (!valid) return;
+    setBusy(true);
+    setError(null);
+    try {
+      window.location.href = await api.startGoogleConnect(slug, { youtubeChannelId: channelId.trim() });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "could not start the connection");
+      setBusy(false);
+    }
+  };
+
+  const disconnect = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.disconnect(slug, "youtube");
+      await onChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "could not disconnect");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div style={{ padding: "12px 0", borderBottom: "1px solid var(--border)" }}>
+      <div className="between" style={{ gap: 10, marginBottom: 6, flexWrap: "wrap" }}>
+        <span className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>YouTube</span>
+          {connected
+            ? <span className="badge b-green">Channel connected</span>
+            : <span className="badge b-grey">Not connected</span>}
+        </span>
+        {connected && (
+          <button className="btn" style={{ height: 28, paddingInline: 10, fontSize: 12 }}
+            disabled={busy} onClick={disconnect}>
+            Disconnect YouTube
+          </button>
+        )}
+      </div>
+
+      <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.45, marginBottom: 8 }}>
+        Sign in with the Google account that owns the channel. This reads the channel and its analytics,
+        and allows uploads — every video still waits for your approval before it is posted.
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <input
+          type="text"
+          value={channelId}
+          disabled={busy}
+          onChange={(e) => setChannelId(e.target.value)}
+          placeholder="Channel id — starts with UC, e.g. UCmVuy4vbQ8cVGUsWaPe3KFQ"
+          aria-label="YouTube channel id"
+          autoComplete="off"
+          spellCheck={false}
+          style={{ width: "100%", minWidth: 0, height: 32, fontSize: 12.5 }}
+        />
+        <button
+          className="btn btn-primary"
+          style={{ height: 32, paddingInline: 13, fontSize: 12, alignSelf: "flex-start" }}
+          disabled={busy || !valid}
+          onClick={start}
+        >
+          {busy ? "…" : connected ? "Reconnect YouTube" : "Connect YouTube"}
+        </button>
+      </div>
+
+      {error && (
+        <div style={{ fontSize: 11.5, marginTop: 6, color: "var(--neg)" }} role="alert">{error}</div>
+      )}
+    </div>
+  );
+}
+
 function Row({
   spec, connected, slug, onChanged,
 }: {
@@ -465,6 +561,14 @@ export function ConnectAccounts({ slug }: { slug: BusinessSlug }) {
             slug={slug}
             onChanged={load}
           />
+          {(BUSINESS_BY_SLUG[slug].youtubeChannelId || byProvider.get("youtube")) && (
+            <YoutubeRow
+              connected={byProvider.get("youtube")}
+              slug={slug}
+              defaultChannelId={BUSINESS_BY_SLUG[slug].youtubeChannelId ?? ""}
+              onChanged={load}
+            />
+          )}
 
           <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".07em", color: "var(--text-2)", marginTop: 16 }}>
             Works today

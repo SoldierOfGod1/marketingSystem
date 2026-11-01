@@ -20,6 +20,9 @@ import { credentials, vaultAvailable } from "../data/repos/credentials.js";
 import { snapshot } from "../data/analytics.js";
 import { generateOwnerReport } from "../data/reports.js";
 import { claudeConfigured, claudeStatus } from "../core/claude.js";
+import { youtubeSnapshot } from "../core/youtubeLive.js";
+import { createToniRouter } from "./toni.js";
+import { VendorError } from "../providers/base.js";
 import {
   ActionSchema, ApprovalQuerySchema, CredentialSchema, DecisionSchema, GoogleConnectSchema,
 } from "./schemas.js";
@@ -452,6 +455,7 @@ export function createApp() {
       businessId: getBusinessId(req),
       ...(parsed.data.ga4PropertyId ? { ga4PropertyId: parsed.data.ga4PropertyId } : {}),
       ...(parsed.data.gscSiteUrl ? { gscSiteUrl: parsed.data.gscSiteUrl } : {}),
+      ...(parsed.data.youtubeChannelId ? { youtubeChannelId: parsed.data.youtubeChannelId } : {}),
     };
 
     res.json({ ok: true, url: consentUrl(signState(state, config.webhookSecret), state) });
@@ -503,6 +507,21 @@ export function createApp() {
     log.info("credential disconnected", { businessId, provider: pathParam(req, "provider") });
     res.json({ ok: true });
   }));
+
+  /** The connected channel, live. `?fresh=1` skips the five-minute cache. */
+  app.get("/api/youtube", route(async (req, res) => {
+    try {
+      res.json(await youtubeSnapshot(getBusinessId(req), req.query.fresh === "1"));
+    } catch (err) {
+      // Google's refusal is the owner's to act on (reconnect, re-approve), so
+      // its message is shown; the raw detail stays in the log.
+      if (!(err instanceof VendorError)) throw err;
+      log.error("youtube snapshot failed", { error: err.message, detail: err.detail });
+      res.status(502).json({ ok: false, error: err.message });
+    }
+  }));
+
+  app.use("/api/toni", createToniRouter());
 
   // Inbound webhooks
   app.use("/webhooks", createWebhookRouter());

@@ -15,10 +15,16 @@ const NO_LIVE_META = Object.fromEntries(
     .map((k) => [k, ""]),
 );
 
+// The same for the Google OAuth client: with it present, GA4 and Search Console
+// report live and a test could exchange tokens with the real Google account.
+// Suites that need it (oauthCallback) set their own fake values.
+const NO_LIVE_GOOGLE = { GOOGLE_OAUTH_CLIENT_ID: "", GOOGLE_OAUTH_CLIENT_SECRET: "" };
+
 export default defineConfig({
   test: {
     env: {
       ...NO_LIVE_META,
+      ...NO_LIVE_GOOGLE,
       DATABASE_URL: process.env.DATABASE_URL_TEST ?? "",
       // The security suite needs these present; assertSecurityConfig fails closed.
       API_KEY: process.env.API_KEY ?? "test-api-key-at-least-32-characters-long",

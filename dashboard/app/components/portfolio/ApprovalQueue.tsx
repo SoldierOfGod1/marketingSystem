@@ -97,7 +97,8 @@ function Row({
     <article
       className="q-item"
       // A settled row fades, but a failed one must not — it still needs you.
-      style={{ opacity: settled && status !== "failed" ? 0.5 : 1 }}
+      // 0.8 keeps settled text above 4.5:1; the status badge already says it's done.
+      style={{ opacity: settled && status !== "failed" ? 0.8 : 1 }}
     >
       <div className="q-meta">
         <span className="q-biz" style={{ color: `var(${business.accent})` }}>
@@ -307,6 +308,15 @@ export function ApprovalQueue({
     });
 
   const pending = visible.filter((a) => (a.status ?? "pending") === "pending");
+  // The queue is for what still needs you: pending, failed, or approved but not yet out.
+  // Everything already decided goes to a collapsed history so it can't bury the work.
+  const needsAttention = (a: Approval) => {
+    const s = a.status ?? "pending";
+    if (s === "pending" || s === "failed") return true;
+    return s === "approved" && !!a.scheduledFor && Date.parse(a.scheduledFor) > Date.now();
+  };
+  const active = visible.filter(needsAttention);
+  const history = visible.filter((a) => !needsAttention(a));
   // Social posts publish the moment they are approved, each on its own date,
   // so they are never swept up in a bulk approval.
   const bulkApprovable = pending.filter((a) => a.kind !== "social_post");
@@ -353,22 +363,29 @@ export function ApprovalQueue({
         />
       );
     }
+    const renderRow = (item: Approval) => (
+      <Row
+        key={item.id}
+        item={item}
+        state={states[item.id] ?? { kind: "idle" }}
+        onDecide={decide}
+        onRetry={retryRow}
+        onUnschedule={unscheduleRow}
+      />
+    );
     return (
       <div>
-        {visible.map((item) => (
-          <Row
-            key={item.id}
-            item={item}
-            state={states[item.id] ?? { kind: "idle" }}
-            onDecide={decide}
-            onRetry={retryRow}
-            onUnschedule={unscheduleRow}
-          />
-        ))}
-        {pending.length === 0 && (
-          <div className="muted" style={{ fontSize: 12.5, padding: "14px 4px 2px", textAlign: "center" }}>
+        {active.map(renderRow)}
+        {active.length === 0 && (
+          <div className="muted" style={{ fontSize: 13, padding: "8px 4px 14px" }}>
             Queue clear. Approved social posts were published when you approved them.
           </div>
+        )}
+        {history.length > 0 && (
+          <details className="q-history">
+            <summary>Recent decisions <span className="tnum">({history.length})</span></summary>
+            {history.map(renderRow)}
+          </details>
         )}
       </div>
     );
@@ -387,7 +404,9 @@ export function ApprovalQueue({
       }
       right={
         <div className="row" style={{ gap: 10 }}>
-          <span className="muted tnum" style={{ fontSize: 12.5 }}>{pending.length} pending</span>
+          <span className="muted tnum" style={{ fontSize: 12.5 }}>
+            {loading && visible.length === 0 ? "Loading…" : `${pending.length} pending`}
+          </span>
           {bulkApprovable.length > 1 && (
             <button className="btn" style={{ height: 32, paddingInline: 12, fontSize: 12.5 }} onClick={approveAll}>
               <IconCheck width={14} height={14} /> Approve all {scope !== "all" ? "" : "visible"}

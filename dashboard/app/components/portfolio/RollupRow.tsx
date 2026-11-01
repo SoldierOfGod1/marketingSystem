@@ -38,7 +38,7 @@ function buildTiles(scoped: { primaryMetricLabel: string } | null, published: nu
     { key: "visitors", label: "Visitors", accent: "var(--p1)", icon: <IconEye {...ic} />, awaiting: "Connect GA4" },
     {
       key: "primary",
-      label: scoped ? scoped.primaryMetricLabel : "Bookings · leads · orders",
+      label: scoped ? scoped.primaryMetricLabel : "Bookings · leads · orders · subscribers",
       accent: "var(--p2)",
       icon: <IconChart {...ic} />,
       awaiting: "Connect GA4 + WooCommerce",
@@ -65,8 +65,9 @@ function TileCard({ tile, index }: { tile: Tile; index: number }) {
 
   return (
     <div
-      className={`kpi card-hover fade-in-up ${live ? "" : "dormant"}`}
-      style={{ ["--kpi-accent" as string]: tile.accent, animationDelay: `${index * 50}ms` }}
+      className={`kpi card-hover ${live ? "" : "dormant"}`}
+      style={{ ["--kpi-accent" as string]: tile.accent }}
+      data-index={index}
     >
       <div className="kpi-head">
         <span className="kpi-icon" aria-hidden>{tile.icon}</span>
@@ -81,7 +82,7 @@ function TileCard({ tile, index }: { tile: Tile; index: number }) {
       </div>
 
       <div className={`kpi-value ${live ? "" : "empty"}`}>
-        {live ? (tile.format ? tile.format(counted) : counted.toLocaleString()) : "—"}
+        {live ? (tile.format ? tile.format(counted) : counted.toLocaleString()) : "Not connected"}
       </div>
 
       <div className="kpi-foot">

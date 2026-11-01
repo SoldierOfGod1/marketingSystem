@@ -128,6 +128,38 @@ export interface CredentialsResponse {
   reason?: string;
 }
 
+export interface YoutubeVideo {
+  id: string; title: string; publishedAt: string; seconds: number; isShort: boolean;
+  views: number; likes: number; comments: number;
+}
+export type YoutubeSnapshot =
+  | { connected: false }
+  | {
+      connected: true;
+      channel: { channelId: string; title: string; subscribers: number; views: number; videos: number };
+      videos: YoutubeVideo[];
+      fetchedAt: string;
+    };
+
+/** Toni's plan for one Short — the server turns it into the script. */
+/** A maths "groups of" lesson, an English phonics one, or a science explainer. */
+export type LessonPlan =
+  | {
+    kind: "groups"; name: string; place: string; item: string; container: string;
+    groups: number; per: number; title: string; description: string; tags: string[];
+  }
+  | { kind: "phonics"; letter: string; title: string; description: string; tags: string[] }
+  | {
+    kind: "explainer"; question: string; emoji: string; hook: string;
+    steps: Array<{ say: string; emoji: string; caption: string }>; wow: { say: string; emoji: string; caption: string };
+    recap: string; title: string; description: string; tags: string[];
+  };
+export interface ToniScript { title: string; segments: Array<{ say: string }> }
+export interface ToniBuild {
+  slug: string; state: "building" | "done" | "failed"; log: string[]; error?: string;
+  video: boolean; posted: { videoId: string; url: string } | null;
+}
+
 /** Names the business a request is answered for. Omit for the default. */
 function scopeHeaders(slug?: string): HeadersInit | undefined {
   return slug ? { "x-business-slug": slug } : undefined;
@@ -137,6 +169,18 @@ async function get<T>(path: string, slug?: string): Promise<T> {
   const res = await fetch(path, { cache: "no-store", headers: scopeHeaders(slug) });
   if (!res.ok) throw new Error(`${path} → ${res.status}`);
   return res.json() as Promise<T>;
+}
+
+/** POST for Curiosity Chronicles; the server's own message on a failure, so it can be shown as-is. */
+async function send<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-business-slug": "curiosity-chronicles" },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({})) as { error?: unknown };
+  if (!res.ok) throw new Error(typeof json.error === "string" ? json.error : `${path} → ${res.status}`);
+  return json as T;
 }
 
 export const api = {
@@ -226,6 +270,27 @@ export const api = {
 
   credentials: (slug: string) => get<CredentialsResponse>("/api/credentials", slug),
 
+  // ── Toni, the Curiosity Chronicles studio ─────────────────
+
+  toni: {
+    plan: (idea: string, previous?: LessonPlan) =>
+      send<{ plan: LessonPlan; script: ToniScript }>("/api/toni/plan", { idea, previous }),
+    build: (plan: LessonPlan) => send<{ slug: string }>("/api/toni/build", { plan }),
+    status: (slug: string) => get<ToniBuild>(`/api/toni/build/${encodeURIComponent(slug)}`, "curiosity-chronicles"),
+    /** "slot" uploads it private and YouTube publishes it at the next slot (weekdays 15:30, weekends 09:00 SAST). */
+    post: (slug: string, when: "now" | "slot") =>
+      send<{ videoId: string; url: string; publishAt?: string }>(`/api/toni/post/${encodeURIComponent(slug)}`, { privacy: "public", when }),
+    videoUrl: (slug: string) => `/api/toni/video/${encodeURIComponent(slug)}`,
+  },
+
+  /** The connected channel, read live. Throws with Google's reason on a refusal. */
+  async youtube(slug: string, fresh = false): Promise<YoutubeSnapshot> {
+    const res = await fetch(`/api/youtube${fresh ? "?fresh=1" : ""}`, { cache: "no-store", headers: scopeHeaders(slug) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((body as { error?: string }).error ?? `YouTube → ${res.status}`);
+    return body as YoutubeSnapshot;
+  },
+
   /**
    * Store or rotate one vendor secret for a business.
    *
@@ -259,7 +324,7 @@ export const api = {
    */
   async startGoogleConnect(
     slug: string,
-    input: { ga4PropertyId?: string; gscSiteUrl?: string },
+    input: { ga4PropertyId?: string; gscSiteUrl?: string; youtubeChannelId?: string },
   ): Promise<string> {
     const res = await fetch("/api/oauth/google/start", {
       method: "POST",

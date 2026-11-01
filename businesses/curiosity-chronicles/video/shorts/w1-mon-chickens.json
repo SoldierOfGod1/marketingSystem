@@ -1,0 +1,142 @@
+{
+  "slug": "w1-mon-chickens",
+  "subject": "maths",
+  "title": "How many legs do 3 chickens have? 🐔 | Maths for Kids",
+  "description": "Thabo has three chickens. How many legs altogether? Count in twos with Zuri and learn that 3 × 2 = 6!\n\nLearn something new every day with Zuri the chameleon. Made to watch together with a parent or teacher.",
+  "tags": [
+    "kids learning",
+    "Grade 2",
+    "Grade 3",
+    "maths for kids",
+    "counting in twos",
+    "multiplication",
+    "South Africa"
+  ],
+  "madeForKids": true,
+  "pictures": {
+    "chickens": {
+      "aspect": "1:1",
+      "prompt": "Children's picture-book illustration in flat colours with bold dark navy (#1D2B53) outlines and a warm cream sky. Three cheerful plump hens, white with red combs, standing side by side on the ground in a sunny South African backyard: a corrugated-iron fence, a small vegetable patch and a washing line. Every hen has exactly two legs, both clearly visible. Simple, friendly, bright. No text, no letters, no people."
+    }
+  },
+  "segments": [
+    {
+      "say": "Hello, friends! Thabo has three chickens in his yard.",
+      "frames": [
+        {
+          "scene": "hook",
+          "question": "3 chickens.<br>How many legs?",
+          "picture": "chickens"
+        }
+      ]
+    },
+    {
+      "say": "Each chicken has two legs. How many legs altogether?",
+      "frames": [
+        {
+          "scene": "count",
+          "title": "Each chicken has 2 legs",
+          "hens": 3,
+          "lit": 0,
+          "badges": [],
+          "total": "?"
+        }
+      ]
+    },
+    {
+      "say": "Think... three... two... one!",
+      "frames": [
+        {
+          "scene": "countdown",
+          "n": 3,
+          "share": 1.6
+        },
+        {
+          "scene": "countdown",
+          "n": 2
+        },
+        {
+          "scene": "countdown",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "say": "Let's count in twos: two... four... six!",
+      "frames": [
+        {
+          "scene": "count",
+          "title": "Count in twos!",
+          "hens": 3,
+          "lit": 0,
+          "badges": [],
+          "total": "",
+          "share": 1.6
+        },
+        {
+          "scene": "count",
+          "title": "Count in twos!",
+          "hens": 3,
+          "lit": 1,
+          "badges": [
+            "2"
+          ],
+          "total": "2"
+        },
+        {
+          "scene": "count",
+          "title": "Count in twos!",
+          "hens": 3,
+          "lit": 2,
+          "badges": [
+            "2",
+            "4"
+          ],
+          "total": "2 … 4"
+        },
+        {
+          "scene": "count",
+          "title": "Count in twos!",
+          "hens": 3,
+          "lit": 3,
+          "badges": [
+            "2",
+            "4",
+            "6"
+          ],
+          "total": "2 … 4 … 6",
+          "share": 1.3
+        }
+      ]
+    },
+    {
+      "say": "Six legs! Three groups of two is six. So, three times two equals six.",
+      "frames": [
+        {
+          "scene": "answer",
+          "line": "6 legs!",
+          "equation": "3 × 2 = 6"
+        }
+      ]
+    },
+    {
+      "say": "Can you count the legs on two chickens?",
+      "frames": [
+        {
+          "scene": "challenge",
+          "question": "How many legs<br>on 2 chickens?",
+          "hens": 2
+        }
+      ]
+    },
+    {
+      "say": "Learn something new tomorrow!",
+      "frames": [
+        {
+          "scene": "end"
+        }
+      ],
+      "hold": 1.5
+    }
+  ]
+}

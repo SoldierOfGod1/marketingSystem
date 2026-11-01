@@ -1,5 +1,5 @@
 /**
- * The three businesses this platform runs.
+ * The businesses this platform runs.
  *
  * Identity and shape only — names, models, accent colours, which metric each
  * business is actually judged on. There are deliberately no numbers in this
@@ -8,12 +8,12 @@
  * Every field here has a real counterpart in `businesses/{slug}/business.json`.
  */
 
-export type BusinessSlug = "expressbnb" | "novavida" | "dripfontein";
+export type BusinessSlug = "expressbnb" | "novavida" | "dripfontein" | "curiosity-chronicles";
 export type Health = "ok" | "warn" | "down";
 export type SourceMode = "live" | "mock" | "missing";
 
-/** What a business is measured on. A booking is not a lead is not an order. */
-export type PrimaryMetric = "bookings" | "leads" | "orders";
+/** What a business is measured on. A booking is not a lead is not an order is not a subscriber. */
+export type PrimaryMetric = "bookings" | "leads" | "orders" | "subscribers";
 
 export interface Business {
   slug: BusinessSlug;
@@ -30,6 +30,8 @@ export interface Business {
   health: Health;
   /** One-line reason the health dot is not green. */
   healthNote?: string;
+  /** The "UC…" id, for businesses that run a YouTube channel. */
+  youtubeChannelId?: string;
 }
 
 export interface PostMedia {
@@ -175,6 +177,21 @@ export const BUSINESSES: readonly Business[] = [
     health: "warn",
     healthNote: "Thin product copy and almost no blog — little for search to index",
   },
+  {
+    slug: "curiosity-chronicles",
+    name: "Curiosity Chronicles",
+    short: "Curiosity Chronicles",
+    tagline: "YouTube channel · @CuriosityChronicles_1",
+    model: "YouTube channel",
+    url: "https://www.youtube.com/@CuriosityChronicles_1",
+    accent: "--p5",
+    currency: "ZAR",
+    primaryMetric: "subscribers",
+    primaryMetricLabel: "Subscribers",
+    health: "ok",
+    healthNote: "Posting again from 28 Oct 2026 — one kids' Short a day, made by Toni",
+    youtubeChannelId: "UCmVuy4vbQ8cVGUsWaPe3KFQ",
+  },
 ] as const;
 
 export const BUSINESS_BY_SLUG: Record<BusinessSlug, Business> = Object.fromEntries(
@@ -187,55 +204,61 @@ export const SOURCES: readonly SourceStatus[] = [
     id: "ga4",
     label: "Google Analytics 4",
     detail: "Visitors, sources, behaviour",
-    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock" },
+    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock", "curiosity-chronicles": "missing" },
   },
   {
     id: "gsc",
     label: "Search Console",
     detail: "What people search to find you",
-    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock" },
+    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock", "curiosity-chronicles": "missing" },
   },
   {
     id: "cloudflare",
     label: "Cloudflare Analytics",
     detail: "Ad-block-proof visitor count",
-    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock" },
+    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock", "curiosity-chronicles": "missing" },
   },
   {
     id: "wordpress",
     label: "WordPress REST",
     detail: "Publish blog + SEO pages",
-    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock" },
+    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing" },
   },
   {
     id: "woo",
     label: "WooCommerce",
     detail: "Orders and revenue (read-only)",
-    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock" },
+    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing" },
   },
   {
     id: "meta",
     label: "Meta Graph",
     detail: "Instagram + Facebook — needs app review",
-    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock" },
+    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing" },
   },
   {
     id: "gbp",
     label: "Google Business Profile",
     detail: "Local SEO + review capture",
-    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock" },
+    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing" },
   },
   {
     id: "tiktok",
     label: "TikTok Posting",
     detail: "Own approval track — drafts queue meanwhile",
-    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "mock" },
+    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing" },
+  },
+  {
+    id: "youtube",
+    label: "YouTube Data API",
+    detail: "Subscribers, views, uploads",
+    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "missing", "curiosity-chronicles": "missing" },
   },
   {
     id: "whatsapp",
     label: "WhatsApp Business",
     detail: "Lead capture into CRM",
-    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "missing" },
+    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "missing", "curiosity-chronicles": "missing" },
     cost: "paid per conversation",
   },
 ] as const;

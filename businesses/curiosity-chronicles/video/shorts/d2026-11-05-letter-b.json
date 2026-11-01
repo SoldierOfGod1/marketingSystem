@@ -1,0 +1,132 @@
+{
+  "slug": "d2026-11-05-letter-b",
+  "subject": "english",
+  "title": "Letter B Sound: Buh, Buh, Ball! ⚽ | Phonics for Kids",
+  "description": "What sound does B make? Zuri the chameleon says the B sound slowly so your child can copy it: buh, buh, ball! Then banana and bus, and a challenge to find something else that starts with B. Phonics made fun for children aged 3 to 6.\nLearn something new every day with Zuri the chameleon.",
+  "tags": [
+    "phonics",
+    "letter b",
+    "letter b sound",
+    "phonics for kids",
+    "alphabet sounds",
+    "learn to read",
+    "abc",
+    "kids english",
+    "zuri"
+  ],
+  "madeForKids": true,
+  "voiceStyle": " When a letter's sound is written like buh, sss or mmm, say only that short phonics sound, the way a teacher does, never the letter's name.",
+  "segments": [
+    {
+      "say": "Hello, friends! Today's letter is B!",
+      "frames": [
+        {
+          "scene": "letter",
+          "letter": "b",
+          "caption": "Today's letter"
+        }
+      ]
+    },
+    {
+      "say": "This is big B... and this is little B.",
+      "frames": [
+        {
+          "scene": "letter",
+          "letter": "b",
+          "caption": "Big B, little b",
+          "labels": true
+        }
+      ]
+    },
+    {
+      "say": "B says buh. Buh... buh... buh!",
+      "frames": [
+        {
+          "scene": "sound",
+          "letter": "b",
+          "shown": "/b/"
+        }
+      ]
+    },
+    {
+      "say": "Buh... buh... ball!",
+      "frames": [
+        {
+          "scene": "word",
+          "letter": "b",
+          "word": "ball",
+          "emoji": "⚽",
+          "ends": false
+        }
+      ]
+    },
+    {
+      "say": "Buh... buh... banana!",
+      "frames": [
+        {
+          "scene": "word",
+          "letter": "b",
+          "word": "banana",
+          "emoji": "🍌",
+          "ends": false
+        }
+      ]
+    },
+    {
+      "say": "Buh... buh... bus!",
+      "frames": [
+        {
+          "scene": "word",
+          "letter": "b",
+          "word": "bus",
+          "emoji": "🚌",
+          "ends": false
+        }
+      ]
+    },
+    {
+      "say": "Now you say it! ball... banana... bus!",
+      "frames": [
+        {
+          "scene": "review",
+          "letter": "b",
+          "words": [
+            {
+              "word": "ball",
+              "emoji": "⚽"
+            },
+            {
+              "word": "banana",
+              "emoji": "🍌"
+            },
+            {
+              "word": "bus",
+              "emoji": "🚌"
+            }
+          ],
+          "ends": false
+        }
+      ]
+    },
+    {
+      "say": "Can you find something that starts with buh?",
+      "frames": [
+        {
+          "scene": "find",
+          "letter": "b",
+          "shown": "/b/",
+          "ends": false
+        }
+      ]
+    },
+    {
+      "say": "Learn something new tomorrow!",
+      "frames": [
+        {
+          "scene": "end"
+        }
+      ],
+      "hold": 1.5
+    }
+  ]
+}

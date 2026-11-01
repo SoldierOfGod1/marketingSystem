@@ -1,7 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
 import type { Kpi } from "../lib/api";
-import { useCountUp } from "../lib/useCountUp";
+import { useCountUp, useChanged } from "../lib/useCountUp";
 import { Delta } from "./primitives";
 import { IconUsers, IconCash, IconStar, IconChart, IconEye } from "./icons";
 import { KpiMenu } from "./KpiMenu";
@@ -23,7 +23,8 @@ function Tile({ kpi, index }: { kpi: Kpi; index: number }) {
   const decimals = kpi.unit === "percent" ? 1 : kpi.label.toLowerCase().includes("rating") ? 2 : 0;
   // Hooks cannot run conditionally, so the count-up always runs and is simply
   // not rendered when there is nothing measured to count up to.
-  const num = useCountUp(kpi.value ?? 0, 850, decimals);
+  const num = useCountUp(kpi.value ?? 0, 600, decimals);
+  const changed = useChanged(kpi.value);
   const measured = kpi.value !== null;
   // Every business here is ZAR.
   const prefix = kpi.unit === "currency" ? "R" : "";
@@ -32,12 +33,12 @@ function Tile({ kpi, index }: { kpi: Kpi; index: number }) {
 
   return (
     <div
-      className={`kpi card-hover fade-in-up ${measured ? "" : "dormant"}`}
-      style={{ ["--kpi-accent" as string]: accent, animationDelay: `${index * 50}ms` }}
+      className={`kpi card-hover ${measured ? "" : "dormant"}`}
+      style={{ ["--kpi-accent" as string]: accent }}
     >
       <div className="kpi-head">
         <span className="kpi-icon" aria-hidden>{iconFor(kpi.label)}</span>
-        <span className="kpi-label">{kpi.label}</span>
+        <span className="kpi-label" title={kpi.label}>{kpi.label}</span>
         <span style={{ marginLeft: "auto" }}>
           <KpiMenu label={kpi.label}>
             {measured
@@ -46,8 +47,11 @@ function Tile({ kpi, index }: { kpi: Kpi; index: number }) {
           </KpiMenu>
         </span>
       </div>
-      <div className={`kpi-value ${measured ? "" : "empty"}`}>
-        {measured ? `${prefix}${num}${suffix}` : "—"}
+      <div
+        className={`kpi-value ${measured ? "" : "empty"} ${changed ? "value-changed" : ""}`}
+        aria-label={measured ? `${kpi.label}: ${prefix}${kpi.value}${suffix}` : `${kpi.label}: not measured`}
+      >
+        {measured ? `${prefix}${num}${suffix}` : "Not measured"}
       </div>
       <div className="kpi-foot">
         {measured ? <Delta delta={kpi.delta} /> : null}

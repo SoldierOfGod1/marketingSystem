@@ -1,0 +1,115 @@
+{
+  "slug": "d2026-11-02-why-burp",
+  "subject": "science",
+  "title": "Why Do We Burp? 🤭 | Science for Kids",
+  "description": "BURRRP! Zuri the chameleon explains where burps come from: the air we swallow and the bubbles in fizzy drinks, squashed in our tummies until they zoom back out. Plus a funny fact about cows! A friendly science answer for curious children aged 4 to 9.\nLearn something new every day with Zuri the chameleon.",
+  "tags": [
+    "science for kids",
+    "why do we burp",
+    "burp",
+    "kids science",
+    "human body for kids",
+    "fun facts for kids",
+    "curiosity",
+    "zuri"
+  ],
+  "madeForKids": true,
+  "segments": [
+    {
+      "say": "Hi friends, Zuri here! BURRRP! Oops, excuse me! Why do our tummies make that funny noise? Let's find out!",
+      "frames": [
+        {
+          "scene": "ask",
+          "question": "Why do we burp?",
+          "emoji": "🤭"
+        }
+      ]
+    },
+    {
+      "say": "When you eat and drink, you swallow tiny bits of air too, especially when you gulp really fast!",
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🍔🥤",
+          "caption": "We swallow air",
+          "step": 1,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Fizzy drinks are full of little gas bubbles, so they add even more gas to your tummy.",
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🫧",
+          "caption": "Fizzy drinks add bubbles",
+          "step": 2,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "All that air and gas gets squashed up in your tummy, and it needs a way out.",
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "🎈",
+          "caption": "The gas needs a way out",
+          "step": 3,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "So it zooms back up and out of your mouth... BURP! That's your tummy letting go of extra air.",
+      "frames": [
+        {
+          "scene": "explain",
+          "emoji": "💨😮",
+          "caption": "Up and out: BURP!",
+          "step": 4,
+          "of": 4
+        }
+      ]
+    },
+    {
+      "say": "Cows have a tummy with four parts, and they burp all day long while they munch grass. Moo... burp!",
+      "frames": [
+        {
+          "scene": "wow",
+          "emoji": "🐄",
+          "caption": "Cows burp all day!"
+        }
+      ]
+    },
+    {
+      "say": "So... When we swallow air or fizzy bubbles, the gas pushes back up and out, and that's a burp. Say excuse me!",
+      "frames": [
+        {
+          "scene": "recap",
+          "question": "Why do we burp?",
+          "answer": "When we swallow air or fizzy bubbles, the gas pushes back up and out, and that's a burp. Say excuse me!"
+        }
+      ]
+    },
+    {
+      "say": "Now you can explain it to someone at home!",
+      "frames": [
+        {
+          "scene": "share",
+          "emoji": "🤭"
+        }
+      ]
+    },
+    {
+      "say": "Learn something new tomorrow!",
+      "frames": [
+        {
+          "scene": "end"
+        }
+      ],
+      "hold": 1.5
+    }
+  ]
+}

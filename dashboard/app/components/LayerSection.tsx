@@ -91,8 +91,9 @@ function ChannelReach({ channels }: { channels: Analytics["channels"] }) {
               style={{
                 height: "100%",
                 width: c.metric === null ? 0 : `${Math.max((c.metric / max) * 100, 2)}%`,
-                background: "linear-gradient(90deg, var(--accent), var(--violet))",
+                background: "var(--accent)",
                 borderRadius: 999,
+                transition: "width var(--dur-medium) var(--ease-out)",
               }}
             />
           </div>

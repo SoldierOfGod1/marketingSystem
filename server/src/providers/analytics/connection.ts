@@ -62,6 +62,20 @@ export function parseGa4Secret(secret: string): Ga4Context {
   };
 }
 
+/** A YouTube channel and the grant that can read it and post to it. */
+export interface YoutubeContext {
+  channelId: string;
+  refreshToken: string;
+}
+
+export function parseYoutubeSecret(secret: string): YoutubeContext {
+  const parsed = parseObject(secret, "YouTube");
+  return {
+    channelId: requiredField(parsed, "channelId", "YouTube"),
+    refreshToken: requiredField(parsed, "refreshToken", "YouTube"),
+  };
+}
+
 export function parseGscSecret(secret: string): GscContext {
   const parsed = parseObject(secret, "Search Console");
   return {
@@ -73,6 +87,7 @@ export function parseGscSecret(secret: string): GscContext {
 /** The shape the dashboard posts, and the only shape the parsers accept. */
 export const serialiseGa4Secret = (ctx: Ga4Context): string => JSON.stringify(ctx);
 export const serialiseGscSecret = (ctx: GscContext): string => JSON.stringify(ctx);
+export const serialiseYoutubeSecret = (ctx: YoutubeContext): string => JSON.stringify(ctx);
 
 /**
  * Resolve a stored connection, or null when there is nothing usable.
@@ -84,7 +99,7 @@ export const serialiseGscSecret = (ctx: GscContext): string => JSON.stringify(ct
  */
 async function contextFor<T>(
   businessId: string,
-  provider: "ga4" | "searchConsole",
+  provider: "ga4" | "searchConsole" | "youtube",
   parse: (secret: string) => T,
 ): Promise<T | null> {
   let secret: string | null;
@@ -121,3 +136,6 @@ export const ga4ContextFor = (businessId: string): Promise<Ga4Context | null> =>
 
 export const gscContextFor = (businessId: string): Promise<GscContext | null> =>
   contextFor(businessId, "searchConsole", parseGscSecret);
+
+export const youtubeContextFor = (businessId: string): Promise<YoutubeContext | null> =>
+  contextFor(businessId, "youtube", parseYoutubeSecret);

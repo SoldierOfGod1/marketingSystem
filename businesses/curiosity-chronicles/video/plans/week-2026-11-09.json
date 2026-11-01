@@ -1,0 +1,549 @@
+{
+ "about": "Week of 2026-11-09: Shorts Mon, Tue, Thu, Fri; a long video Wed. Live at 15:30 SAST. Planned by Toni; explainers fact-checked.",
+ "items": [
+  {
+   "slug": "d2026-11-09-why-leaves-green",
+   "publishAt": "2026-11-09T13:30:00.000Z",
+   "plan": {
+    "kind": "explainer",
+    "question": "Why are leaves green?",
+    "emoji": "🍃",
+    "hook": "Hey friends, it's Zuri! Look at all the leaves on the trees. Why are they always so green?",
+    "steps": [
+     {
+      "emoji": "🍃",
+      "caption": "Leaves hold a green helper",
+      "say": "Leaves are full of a special green helper called chlorophyll.",
+      "more": [
+       {
+        "emoji": "🔬",
+        "caption": "Tiny green chlorophyll packets"
+       }
+      ]
+     },
+     {
+      "emoji": "☀️",
+      "caption": "Catches sunlight for food",
+      "say": "Chlorophyll catches sunlight, and the plant uses that light to make its own food.",
+      "more": [
+       {
+        "emoji": "🌤️",
+        "caption": "Sunshine lands on leaves"
+       }
+      ]
+     },
+     {
+      "emoji": "🍬",
+      "caption": "Mixes light, water and air",
+      "say": "The plant mixes that light energy with water and air to make sugar.",
+      "more": [
+       {
+        "emoji": "💧",
+        "caption": "Water climbs up from roots"
+       },
+       {
+        "emoji": "🌬️",
+        "caption": "Air brings carbon dioxide"
+       }
+      ]
+     },
+     {
+      "emoji": "👀",
+      "caption": "Green light bounces back",
+      "say": "Chlorophyll soaks up red and blue light, but bounces green light back to our eyes.",
+      "more": [
+       {
+        "emoji": "🌈",
+        "caption": "Red and blue soak up"
+       }
+      ]
+     }
+    ],
+    "wow": {
+     "emoji": "🟣",
+     "caption": "Some leaves are purple or red",
+     "say": "Some leaves are purple or red, because other colours hide the green.",
+     "more": [
+      {
+       "emoji": "🍁",
+       "caption": "Red maple leaves"
+      }
+     ]
+    },
+    "recap": "Leaves are green because chlorophyll catches sunlight to make food and bounces green light back to us.",
+    "title": "Why are leaves green? 🍃 | Science for Kids",
+    "description": "Chlorophyll helps plants catch sunlight and make their own food, and it reflects green light so leaves look green. This short explainer uses simple comparisons and pictures for children aged 6 to 9. Learn something new every day with Zuri the chameleon.",
+    "tags": [
+     "plants",
+     "leaves",
+     "chlorophyll",
+     "photosynthesis",
+     "science for kids",
+     "why questions",
+     "nature",
+     "learn with zuri"
+    ]
+   }
+  },
+  {
+   "slug": "d2026-11-10-egg-4x3",
+   "publishAt": "2026-11-10T13:30:00.000Z",
+   "plan": {
+    "kind": "groups",
+    "name": "Thandi",
+    "place": "in the hen house",
+    "item": "egg",
+    "container": "nest",
+    "groups": 4,
+    "per": 3,
+    "title": "How many eggs are in 4 nests? 🥚 | Maths for Kids",
+    "description": "Thandi counts the eggs in four nests by skip counting in threes, which builds the idea of equal groups. Children practise multiplication as repeated addition, using 4 groups of 3.",
+    "tags": [
+     "maths",
+     "groups of",
+     "multiplication",
+     "counting",
+     "times tables",
+     "skip counting",
+     "south africa",
+     "kids maths"
+    ]
+   }
+  },
+  {
+   "slug": "d2026-11-11-big-questions",
+   "publishAt": "2026-11-11T13:30:00.000Z",
+   "plan": {
+    "kind": "long",
+    "heading": "4 Big Questions About Insects!",
+    "questions": [
+     {
+      "kind": "explainer",
+      "question": "How do insects breathe without lungs?",
+      "emoji": "🐜",
+      "hook": "Hi friends, it's Zuri! Have you ever wondered how a busy little ant takes a breath when it has no lungs at all?",
+      "steps": [
+       {
+        "emoji": "🫁",
+        "caption": "Lungs fill with air",
+        "say": "Hi, it's Zuri! Your lungs fill up with air like two bouncy balloons inside your chest.",
+        "more": [
+         {
+          "emoji": "🎈",
+          "caption": "Lungs fill up like balloons"
+         }
+        ]
+       },
+       {
+        "emoji": "🐛",
+        "caption": "No lungs, but tiny holes",
+        "say": "Insects don't have lungs. Instead, they have tiny holes along their sides.",
+        "more": [
+         {
+          "emoji": "🕳️",
+          "caption": "Tiny holes called spiracles"
+         }
+        ]
+       },
+       {
+        "emoji": "🌬️",
+        "caption": "Air travels through tubes",
+        "say": "Air slips in through these holes and travels along very thin tubes, a bit like the pipes in a shower.",
+        "more": [
+         {
+          "emoji": "🚿",
+          "caption": "Tiny tubes carry the air"
+         }
+        ]
+       },
+       {
+        "emoji": "🐞",
+        "caption": "Air reaches every body part",
+        "say": "The tubes branch out all over the insect's body, so air reaches every part right where it is needed.",
+        "more": [
+         {
+          "emoji": "🔬",
+          "caption": "Tubes reach every body part"
+         }
+        ]
+       }
+      ],
+      "wow": {
+       "emoji": "🪲",
+       "caption": "Breathing from an air bubble",
+       "say": "Some water insects carry a bubble of air with them, and they breathe from it while they swim!",
+       "more": [
+        {
+         "emoji": "🫧",
+         "caption": "Bubble of air underwater"
+        },
+        {
+         "emoji": "🌊",
+         "caption": "Swimming and breathing below"
+        }
+       ]
+      },
+      "recap": "Insects breathe through tiny holes in their sides, and air travels through thin tubes to every part of their body.",
+      "title": "🐜 How do insects breathe without lungs? | Science for Kids",
+      "description": "This short explains how insects get air through tiny holes called spiracles and a network of thin tubes. It is a simple, friendly answer for children aged 6 to 9 and the grown-ups who share in their learning. Learn something new every day with Zuri the chameleon.",
+      "tags": [
+       "insects",
+       "science",
+       "breathing",
+       "bugs",
+       "spiracles",
+       "animals",
+       "kids science",
+       "zuri"
+      ]
+     },
+     {
+      "kind": "explainer",
+      "question": "How does a caterpillar become a butterfly?",
+      "emoji": "🦋",
+      "hook": "Hey friends, it's Zuri! Have you ever wondered how a wiggly caterpillar turns into a fluttering butterfly? Let's find out together!",
+      "steps": [
+       {
+        "emoji": "🥚",
+        "caption": "Hatch and munch!",
+        "say": "A caterpillar hatches from a tiny egg. Then it munches leaves all day long.",
+        "more": [
+         {
+          "emoji": "🍃",
+          "caption": "Leaves all day"
+         },
+         {
+          "emoji": "🐛",
+          "caption": "Hungry caterpillar"
+         }
+        ]
+       },
+       {
+        "emoji": "🐛",
+        "caption": "Ready to hang",
+        "say": "When it is big enough, it hangs from a twig and forms a hard case called a chrysalis.",
+        "more": [
+         {
+          "emoji": "🌿",
+          "caption": "Hangs from a twig"
+         }
+        ]
+       },
+       {
+        "emoji": "🧪",
+        "caption": "Body breaks down",
+        "say": "Inside, its old body breaks down and rebuilds itself into wings, legs and eyes.",
+        "more": [
+         {
+          "emoji": "🪽",
+          "caption": "Wings begin to form"
+         }
+        ]
+       },
+       {
+        "emoji": "🦋",
+        "caption": "Ready to fly!",
+        "say": "At last, a butterfly pushes out, dries its wings in the sun and flies away.",
+        "more": [
+         {
+          "emoji": "☀️",
+          "caption": "Wings dry in sun"
+         }
+        ]
+       }
+      ],
+      "wow": {
+       "emoji": "🦋",
+       "caption": "Tastes with its feet",
+       "say": "Butterflies taste with their feet! Special sensors on their feet help them find the right leaves and flowers.",
+       "more": [
+        {
+         "emoji": "🌸",
+         "caption": "Lands on a flower"
+        },
+        {
+         "emoji": "🦶",
+         "caption": "Tastes with its feet"
+        }
+       ]
+      },
+      "recap": "A caterpillar eats, hangs in a chrysalis, rebuilds its body, then flies out as a butterfly.",
+      "title": "How does a caterpillar become a butterfly? 🦋 | Science for Kids",
+      "description": "Zuri follows a caterpillar from a tiny egg to a fluttering butterfly. Children learn how insects change in stages, step by step. Learn something new every day with Zuri the chameleon.",
+      "tags": [
+       "insects",
+       "butterfly",
+       "caterpillar",
+       "life cycle",
+       "metamorphosis",
+       "science for kids",
+       "curiosity chronicles",
+       "zuri the chameleon"
+      ]
+     },
+     {
+      "kind": "explainer",
+      "question": "Why can flies walk on ceilings?",
+      "emoji": "🪰",
+      "hook": "Zuri asks: Have you ever seen a fly strolling upside down on the ceiling? How does it not fall off?",
+      "steps": [
+       {
+        "emoji": "🪰",
+        "caption": "Soft pads on each foot",
+        "say": "Look closely at a fly's feet under a microscope. Each foot has tiny soft pads.",
+        "more": [
+         {
+          "emoji": "🔬",
+          "caption": "Looking closer at feet"
+         }
+        ]
+       },
+       {
+        "emoji": "🔍",
+        "caption": "Tiny hairs squish close",
+        "say": "Each pad is covered in super-tiny hairs. They squish close to the surface, like a wet sponge on a window.",
+        "more": [
+         {
+          "emoji": "🧽",
+          "caption": "Like a wet sponge"
+         }
+        ]
+       },
+       {
+        "emoji": "💧",
+        "caption": "A sticky drop helps",
+        "say": "The pads also leave a tiny sticky drop. That helps the fly hold on, even upside down.",
+        "more": [
+         {
+          "emoji": "🙃",
+          "caption": "Holding on upside down"
+         }
+        ]
+       }
+      ],
+      "wow": {
+       "emoji": "🦶",
+       "caption": "Feet that can taste",
+       "say": "Flies taste with their feet! Tiny taste sensors on their legs check if food is sweet.",
+       "more": [
+        {
+         "emoji": "🍯",
+         "caption": "Sweet food tastes yummy"
+        }
+       ]
+      },
+      "recap": "Flies stick to ceilings because hairy foot pads press close to surfaces and a sticky drop helps them hold on.",
+      "title": "Why can flies walk on ceilings? 🪰 | Science for Kids",
+      "description": "Flies can walk upside down thanks to hairy foot pads and a tiny sticky drop. A fun, simple answer for curious children and their grown-ups.\n\nLearn something new every day with Zuri the chameleon.",
+      "tags": [
+       "insects",
+       "flies",
+       "science for kids",
+       "bugs",
+       "animals",
+       "why questions",
+       "curiosity",
+       "kids science"
+      ]
+     },
+     {
+      "kind": "explainer",
+      "question": "How do fireflies make their light?",
+      "emoji": "✨",
+      "hook": "Have you ever watched a firefly blink in the dark garden? How does a tiny bug make its own light, with no torch at all?",
+      "steps": [
+       {
+        "emoji": "🪲",
+        "caption": "A lantern in the tail",
+        "say": "Deep in a firefly's tail is a tiny lantern, like a night light tucked inside a bug.",
+        "more": [
+         {
+          "emoji": "🔦",
+          "caption": "A tiny lantern"
+         }
+        ]
+       },
+       {
+        "emoji": "🧪",
+        "caption": "Chemicals meet oxygen",
+        "say": "Inside the lantern, two special chemicals meet oxygen from the air around us.",
+        "more": [
+         {
+          "emoji": "💨",
+          "caption": "Oxygen from the air"
+         },
+         {
+          "emoji": "🌬️",
+          "caption": "Air flows in"
+         }
+        ]
+       },
+       {
+        "emoji": "💡",
+        "caption": "Glow with no heat",
+        "say": "When they mix, they give off a glow, and almost no heat, so the firefly does not get hot.",
+        "more": [
+         {
+          "emoji": "🖐️",
+          "caption": "Cool to the touch"
+         }
+        ]
+       }
+      ],
+      "wow": {
+       "emoji": "💡",
+       "caption": "Mostly light, not heat",
+       "say": "In the light-making reaction, most of the energy becomes light rather than heat, so it is a very efficient, cool light.",
+       "more": [
+        {
+         "emoji": "🔋",
+         "caption": "Energy becomes light"
+        },
+        {
+         "emoji": "🌡️",
+         "caption": "Hardly any heat"
+        }
+       ]
+      },
+      "recap": "Fireflies mix two chemicals with oxygen in their tail, making cool light with hardly any heat.",
+      "title": "How do fireflies make their light? ✨ | Science for Kids",
+      "description": "This explainer shows how a firefly's tail makes light through a gentle chemical reaction that gives off very little heat. It is a simple way to introduce chemistry and insects to young learners. Learn something new every day with Zuri the chameleon.",
+      "tags": [
+       "fireflies",
+       "insects",
+       "science",
+       "light",
+       "nature",
+       "bugs",
+       "curiosity",
+       "kids science"
+      ]
+     }
+    ],
+    "title": "4 Big Questions About Insects! How do insects breathe without lungs? | Science for Kids",
+    "description": "How do insects breathe without lungs? How does a caterpillar become a butterfly? Why can flies walk on ceilings? How do fireflies make their light? Zuri the chameleon answers 4 big questions curious kids ask about insects, with simple steps, silly jokes and a WOW fact for each one. Perfect for children aged 4 to 9, at home or in the classroom.\nLearn something new every day with Zuri the chameleon.",
+    "tags": [
+     "science for kids",
+     "questions kids ask",
+     "insects",
+     "science",
+     "breathing",
+     "bugs",
+     "spiracles",
+     "animals",
+     "kids science",
+     "zuri",
+     "butterfly",
+     "caterpillar",
+     "life cycle",
+     "metamorphosis",
+     "curiosity chronicles"
+    ]
+   }
+  },
+  {
+   "slug": "d2026-11-12-letter-c",
+   "publishAt": "2026-11-12T13:30:00.000Z",
+   "plan": {
+    "kind": "phonics",
+    "letter": "c",
+    "title": "The Letter C Says /k/ as in Cat! 🐱 | Phonics for Kids",
+    "description": "Zuri the chameleon shows how the letter C makes a hard /k/ sound, as in cat, cup and cap. Children hear the sound in simple words they already know and practise saying it with Zuri. Learn something new every day with Zuri the chameleon.",
+    "tags": [
+     "phonics",
+     "letter c",
+     "letter sounds",
+     "phonics for kids",
+     "learn to read",
+     "reading for kids",
+     "south africa",
+     "zuri the chameleon"
+    ]
+   }
+  },
+  {
+   "slug": "d2026-11-13-why-my-heart-beat-faster",
+   "publishAt": "2026-11-13T13:30:00.000Z",
+   "plan": {
+    "kind": "explainer",
+    "question": "Why does my heart beat faster when I run?",
+    "emoji": "🏃",
+    "hook": "Zuri zooms across the garden, then goes thump-thump-thump! Why does a heart race when we run?",
+    "steps": [
+     {
+      "emoji": "🏃",
+      "caption": "Muscles need energy",
+      "say": "When you run, your leg muscles work very hard. They need lots of energy to move.",
+      "more": [
+       {
+        "emoji": "🔥",
+        "caption": "Burning energy"
+       }
+      ]
+     },
+     {
+      "emoji": "🩸",
+      "caption": "Blood carries oxygen",
+      "say": "That energy needs oxygen, which we breathe in. Blood carries the oxygen to your muscles.",
+      "more": [
+       {
+        "emoji": "🫁",
+        "caption": "Lungs add oxygen"
+       }
+      ]
+     },
+     {
+      "emoji": "❤️",
+      "caption": "Heart pumps faster",
+      "say": "Your heart pumps faster to send more blood, so your muscles get oxygen quickly.",
+      "more": [
+       {
+        "emoji": "💨",
+        "caption": "More blood, quickly"
+       }
+      ]
+     },
+     {
+      "emoji": "🧘",
+      "caption": "Heart slows down",
+      "say": "When you rest, your heart slows down again.",
+      "more": [
+       {
+        "emoji": "😴",
+        "caption": "Resting, slow and calm"
+       }
+      ]
+     }
+    ],
+    "wow": {
+     "emoji": "✊",
+     "caption": "Fist-sized heart",
+     "say": "Your heart is about the size of your fist, and it beats all day and night without a break.",
+     "more": [
+      {
+       "emoji": "🌙",
+       "caption": "Beats day and night"
+      },
+      {
+       "emoji": "🫀",
+       "caption": "Never takes a break"
+      }
+     ]
+    },
+    "recap": "When you run, your muscles need more oxygen, so your heart pumps faster to carry it.",
+    "title": "Why does my heart beat faster when I run? 💓 | Science for Kids",
+    "description": "This short explains how running sends extra oxygen to our muscles through the blood, with the heart working harder to keep up. It is a simple way to show children how their body responds to exercise. Learn something new every day with Zuri the chameleon.",
+    "tags": [
+     "heart",
+     "body",
+     "exercise",
+     "running",
+     "blood",
+     "oxygen",
+     "science for kids",
+     "zuri the chameleon"
+    ]
+   }
+  }
+ ]
+}

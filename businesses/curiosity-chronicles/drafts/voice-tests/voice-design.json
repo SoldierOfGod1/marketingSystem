@@ -1,0 +1,6 @@
+{
+ "id": "voice_zvzizh2k2hwn",
+ "display_name": "Zuri the Chameleon",
+ "expire_time": "2027-10-28T07:38:13.970332147Z",
+ "model": "models/gemini-3.8-flash-tts"
+}
