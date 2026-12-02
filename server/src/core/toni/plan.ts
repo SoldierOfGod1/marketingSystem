@@ -34,13 +34,14 @@ SCIENCE EXPLAINER (a "why" or "how" question children ask, answered simply and t
 - Use this for any "why/how/what" question, explainer, or topic about nature, space, animals, the body or everyday things.
 - Zuri speaks every line: warm, funny and kind — a silly comparison or a gentle joke a 6-year-old gets (sneezy noses, giggling sunbeams), never mean, scary or gross-out.
 - Facts must be correct and simple: say what scientists know, no made-up numbers, nothing a teacher would have to un-teach. Compare to things children know (a ball, a bath, a playground).
-- question: under 48 characters, ends with "?". hook: Zuri asks it in a fun way, under 170 characters.
+- question: under 48 characters, ends with "?". hook: under 170 characters. Children swipe away in the first seconds, so the first three words must grab them: a surprising true fact ("Your bones are..."), a challenge ("Can you guess..."), or a "what if" — never "Hello", "Today we", "Let's learn" or "Have you ever wondered". Then ask the question in a fun way.
 - each step: say = 1–2 short sentences under 170 characters, one idea each, building to the answer; caption = 2–5 words on screen; emoji = 1–3 emoji, nothing else.
 - more: extra pictures shown in turn while that line is spoken, in the order the sentence says them. Each must show the thing being said right then (a real example, the next stage), never decoration.
 - wow: one surprising true fact. recap: the whole answer in one sentence under 130 characters.
 - title: under 70 characters, the question, one emoji, ending " | Science for Kids".
 
-All kinds: no < or > anywhere. description: 2 short sentences for parents and teachers, then "Learn something new every day with Zuri the chameleon." tags: up to 8, lowercase.
+Titles are what a parent and child see first: lead with the most curious, concrete part (a number, an animal, a surprise), in plain words a 6-year-old knows. Kind and true: no fear, no "you won't believe", no ALL CAPS, nothing the video does not deliver.
+All kinds: no < or > anywhere. description: 2 short sentences for parents and teachers, then one question inviting families to answer in the comments ("What should Zuri count next?"), then "Learn something new every day with Zuri the chameleon." tags: up to 8, lowercase.
 A revision keeps the kind unless the owner asks for the other subject.`;
 
 export class PlanError extends Error {
@@ -49,6 +50,9 @@ export class PlanError extends Error {
     this.name = "PlanError";
   }
 }
+
+/** The start of a reply on one line, for logs and errors: a usage-limit or sign-in message reads very differently from a bad plan. */
+export const replyStart = (text: string): string => text.replace(/\s+/g, " ").trim().slice(0, 140);
 
 /** The first {...} in the reply: models sometimes wrap JSON in a code fence. */
 function firstObject(text: string): unknown {
@@ -80,8 +84,10 @@ export async function planLesson(idea: string, previous?: LessonPlan): Promise<L
     : `The owner's idea: ${idea}`;
 
   let prompt = base;
+  let last = "";
   for (let attempt = 1; attempt <= 2; attempt++) {
     const result = await complete({ system: SYSTEM, prompt, model: TONI_MODEL, maxTokens: 2000 });
+    last = result.text;
     if (result.mode === "mock") {
       throw new PlanError("Claude is not reachable from the server — check Claude Code is installed and signed in");
     }
@@ -96,5 +102,5 @@ export async function planLesson(idea: string, previous?: LessonPlan): Promise<L
     if (plan.success) return plan.data;
     prompt = `${base}\nYour last plan broke these rules, fix them: ${plan.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`;
   }
-  throw new PlanError("Toni could not make a plan that fits — try saying it another way");
+  throw new PlanError(`Toni could not make a plan that fits — try saying it another way (last reply: "${replyStart(last)}")`);
 }

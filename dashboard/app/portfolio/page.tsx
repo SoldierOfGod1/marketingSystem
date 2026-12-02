@@ -16,6 +16,8 @@ import { ConnectAccounts } from "../components/portfolio/ConnectAccounts";
 import { BizMark, BusinessTab, HealthDot } from "../components/portfolio/bits";
 import { ToniChat } from "../components/portfolio/ToniChat";
 import { YoutubeLive } from "../components/portfolio/YoutubeLive";
+import { ToniRunWarning } from "../components/portfolio/ToniRunWarning";
+import { VideoScoreboard } from "../components/portfolio/VideoScoreboard";
 import { IconBell, IconCheck, IconBolt, IconGlobe } from "../components/icons";
 import { api } from "../lib/api";
 import {
@@ -251,7 +253,9 @@ export default function PortfolioPage() {
               <BusinessGrid onSelect={setScope} pendingByBusiness={pendingByBusiness} />
             ) : (
               <>
+                {scope === "curiosity-chronicles" && <ToniRunWarning />}
                 {scope === "curiosity-chronicles" && <YoutubeLive slug={scope} refreshKey={channelRefresh} />}
+                {scope === "curiosity-chronicles" && <VideoScoreboard />}
                 <ScopedDetail slug={scope} published={publishedScoped} pending={pendingScoped} />
               </>
             )}

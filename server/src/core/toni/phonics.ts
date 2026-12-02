@@ -87,7 +87,7 @@ export function buildPhonics(plan: PhonicsPlan, slug: string): ShortScript {
     madeForKids: true,
     voiceStyle: PHONICS_STYLE,
     segments: [
-      { say: `Hello, friends! Today's letter is ${L}!`, frames: [{ scene: "letter", letter: l, caption: "Today's letter" }] },
+      { say: `Can you guess the sound ${L} makes? Today's letter is ${L}!`, frames: [{ scene: "letter", letter: l, caption: "Today's letter" }] },
       { say: `This is big ${L}... and this is little ${L}.`, frames: [{ scene: "letter", letter: l, caption: `Big ${L}, little ${l}`, labels: true }] },
       {
         say: `${L} says ${sound}. ${cap(sound)}... ${sound}... ${sound}!`,

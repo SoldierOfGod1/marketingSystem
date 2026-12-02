@@ -27,7 +27,7 @@ describe("toni lesson builder", () => {
   it("builds a Short whose skip count and answer are computed, not written", () => {
     const s = buildShort(PLAN, "d2026-10-29-apple-4x3");
     const says = s.segments.map((x) => x.say);
-    expect(says[0]).toBe("Hello, friends! Lerato has four plates at the market, with three apples on each.");
+    expect(says[0]).toBe("Can you count faster than Zuri? Lerato has four plates at the market, with three apples on each.");
     expect(says[3]).toBe("Let's count in threes: three... six... nine... twelve!");
     expect(says[4]).toBe("Twelve apples! Four groups of three is twelve. So, four times three equals twelve.");
 
@@ -40,7 +40,7 @@ describe("toni lesson builder", () => {
   it("keeps hens at two legs whatever the plan says", () => {
     const s = buildShort({ ...PLAN, item: "legs", container: "hen", per: 5, groups: 3 }, "x");
     expect(s.segments[4]!.frames[0]).toMatchObject({ equation: "3 × 2 = 6" });
-    expect(s.segments[0]!.say).toBe("Hello, friends! Lerato has three chickens at the market.");
+    expect(s.segments[0]!.say).toBe("Can you count faster than Zuri? Lerato has three chickens at the market.");
   });
 
   it("asks a different question in the challenge than the one answered", () => {

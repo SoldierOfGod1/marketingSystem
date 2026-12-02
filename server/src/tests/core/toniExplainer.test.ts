@@ -4,6 +4,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { buildShort, LessonPlanSchema } from "../../core/toni/lesson.js";
+import { spokenSeconds } from "../../core/toni/explainer.js";
 
 const step = (say: string, emoji: string, caption: string) => ({ say, emoji, caption });
 const PLAN = {
@@ -30,6 +31,18 @@ describe("toni explainer lesson", () => {
     expect(s.segments.map((x) => x.frames[0]!.scene)).toEqual(["ask", "explain", "explain", "explain", "wow", "recap", "share", "end"]);
     expect(s.segments[2]!.frames[0]).toMatchObject({ step: 2, of: 3, caption: "Air has tiny bits" });
     expect(s.segments[5]!.say).toBe(`So... ${PLAN.recap}`);
+  });
+
+  it("drops the 'explain it at home' line from a brief explainer, so it stays under 30 seconds", () => {
+    const s = buildShort({ ...PLAN, brief: true }, "d2026-10-31-why-sky-blue");
+    expect(s.segments.map((x) => x.frames[0]!.scene)).toEqual(["ask", "explain", "explain", "explain", "wow", "recap", "end"]);
+  });
+
+  it("estimates how long a plan takes to say, at the channel's slow pace", () => {
+    const long = spokenSeconds(PLAN);
+    expect(spokenSeconds({ ...PLAN, brief: true })).toBeLessThan(long);
+    expect(long).toBeGreaterThan(20);
+    expect(long).toBeLessThan(90);
   });
 
   it("holds the model to what the scenes can show", () => {

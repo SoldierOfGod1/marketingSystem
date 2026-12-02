@@ -3,6 +3,7 @@
  *
  * Shorts cover the bottom ~320px and the right edge with buttons and the
  * title, so everything that teaches sits between 120px and 1560px.
+ * Words with class "cap" pop in when they change (lib/captions.mjs).
  */
 import { ASSETS, C, SUBJECTS, doodles, page, zuri } from '../brand/build.mjs';
 import { groupRow } from './items.mjs';
@@ -22,7 +23,7 @@ const frame = (subject, inner) => {
 };
 
 const heading = (text, top, size = 112, color = C.white) => `
-  <div class="baloo" style="position:absolute;top:${top}px;left:70px;right:70px;text-align:center;color:${color};
+  <div class="baloo cap" style="position:absolute;top:${top}px;left:70px;right:70px;text-align:center;color:${color};
        font-weight:800;font-size:${size}px;line-height:1.02;text-shadow:0 8px 0 rgba(29,43,83,.3)">${text}</div>`;
 
 /**
@@ -52,13 +53,13 @@ export const SCENES = {
 
   countdown: ({ subject, n }) => frame(subject, `
     ${heading('Think!', 260, 150)}
-    ${disc(240, 560, 600, `<div class="baloo" style="font-weight:800;font-size:420px;line-height:1;color:${C.night};margin-top:40px">${n}</div>`)}
+    ${disc(240, 560, 600, `<div class="baloo cap" style="font-weight:800;font-size:420px;line-height:1;color:${C.night};margin-top:40px">${n}</div>`)}
     ${zuriAt(60, 1230, 380)}`),
 
   count: ({ subject, title, hens, groups, lit, badges, total, ...f }) => frame(subject, `
     ${heading(title, 260)}
     ${groupRow({ ...lesson(f), count: groups ?? hens, lit, badges })}
-    <div class="baloo" style="position:absolute;top:1130px;left:0;right:0;text-align:center;font-weight:800;font-size:150px;
+    <div class="baloo cap" style="position:absolute;top:1130px;left:0;right:0;text-align:center;font-weight:800;font-size:150px;
          color:${C.night}">${total}</div>`),
 
   answer: ({ subject, line, equation, groups = 3, ...f }) => frame(subject, `
@@ -98,7 +99,7 @@ export const SCENES = {
   /** One word: its picture, and the word with the letter picked out. */
   word: ({ subject, letter, word, emoji, ends }) => frame(subject, `
     ${card(140, 300, 800, 700, `<div style="${EMOJI}font-size:440px;line-height:1">${emoji}</div>`)}
-    <div class="baloo" style="position:absolute;top:1060px;left:40px;right:40px;text-align:center;font-weight:800;
+    <div class="baloo cap" style="position:absolute;top:1060px;left:40px;right:40px;text-align:center;font-weight:800;
          font-size:${word.length > 8 ? 150 : 190}px;line-height:1;color:${C.white};text-shadow:0 8px 0 rgba(29,43,83,.3)">${mark(word, letter, ends)}</div>
     ${zuriAt(-10, 1330, 300)}`),
 
@@ -121,24 +122,24 @@ export const SCENES = {
   // ── Science: explainers ───────────────────────────────────────────────
 
   /** The question, big, with its picture. */
-  ask: ({ subject, question, emoji }) => frame(subject, `
+  ask: ({ subject, question, emoji, picture }) => frame(subject, `
     ${heading(question, 240, question.length > 28 ? 100 : 118)}
-    ${disc(190, 640, 700, `<div style="${EMOJI}font-size:380px;line-height:1">${emoji}</div>`)}
+    ${disc(190, 640, 700, art(picture, '50%', `<div style="${EMOJI}font-size:380px;line-height:1">${emoji}</div>`))}
     ${zuriAt(-10, 1330, 340)}`),
 
   /** One step of the answer: a picture and a few words, with how far along we are. */
-  explain: ({ subject, emoji, caption, step, of }) => frame(subject, `
+  explain: ({ subject, emoji, caption, step, of, picture }) => frame(subject, `
     <div style="position:absolute;top:250px;left:0;right:0;display:flex;justify-content:center;gap:22px">
       ${Array.from({ length: of }, (_, i) => `<div style="width:46px;height:46px;border-radius:50%;
         background:${i < step ? C.savanna : 'rgba(255,255,255,.35)'};box-shadow:0 6px 0 rgba(29,43,83,.2)"></div>`).join('')}</div>
-    ${card(110, 380, 860, 720, `<div style="${EMOJI}font-size:${[400, 400, 300, 220][pictures(emoji)] ?? 220}px;line-height:1;white-space:nowrap">${emoji}</div>`)}
+    ${card(110, 380, 860, 720, art(picture, '56px', `<div style="${EMOJI}font-size:${[400, 400, 300, 220][pictures(emoji)] ?? 220}px;line-height:1;white-space:nowrap">${emoji}</div>`))}
     ${heading(caption, 1160, caption.length > 18 ? 96 : 116)}
     ${zuriAt(-10, 1390, 280)}`),
 
   /** The surprising fact. */
-  wow: ({ subject, emoji, caption }) => frame(subject, `
+  wow: ({ subject, emoji, caption, picture }) => frame(subject, `
     ${heading('Wow!', 230, 190, C.savanna)}
-    ${disc(240, 480, 600, `<div style="${EMOJI}font-size:330px;line-height:1">${emoji}</div>`)}
+    ${disc(240, 480, 600, art(picture, '50%', `<div style="${EMOJI}font-size:330px;line-height:1">${emoji}</div>`))}
     ${heading(caption, 1130, caption.length > 18 ? 96 : 112)}
     ${zuriAt(720, 1420, 270, true)}`),
 
@@ -165,6 +166,11 @@ export const pictures = (emoji) => [...new Intl.Segmenter('en', { granularity: '
 
 /** Windows renders these in colour; the others are fallbacks. */
 export const EMOJI = `font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;`;
+
+/** A hand-drawn picture when there is one, otherwise the emoji. */
+export const art = (picture, radius, emoji) => (picture
+  ? `<img src="${picture}" style="width:100%;height:100%;object-fit:cover;border-radius:${radius}">`
+  : emoji);
 
 export function card(left, top, width, height, inner) {
   return `<div style="position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;border-radius:56px;

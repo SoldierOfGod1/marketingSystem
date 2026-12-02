@@ -20,7 +20,7 @@ describe("toni phonics lesson", () => {
     const says = s.segments.map((x) => x.say);
     expect(s).toMatchObject({ subject: "english", madeForKids: true, title: PLAN.title });
     expect(s.voiceStyle).toMatch(/phonics sound/);
-    expect(says[0]).toBe("Hello, friends! Today's letter is B!");
+    expect(says[0]).toBe("Can you guess the sound B makes? Today's letter is B!");
     expect(says[2]).toBe("B says buh. Buh... buh... buh!");
     expect(says.slice(3, 6)).toEqual(["Buh... buh... ball!", "Buh... buh... banana!", "Buh... buh... bus!"]);
     expect(s.segments[2]!.frames[0]).toMatchObject({ scene: "sound", shown: "/b/" });

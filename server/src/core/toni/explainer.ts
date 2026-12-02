@@ -51,8 +51,25 @@ export const ExplainerPlanSchema = z.object({
   title: z.string().min(10).max(100).refine(NO_ANGLES),
   description: z.string().min(10).max(1500).refine(NO_ANGLES),
   tags: z.array(z.string().min(2).max(30)).max(10),
+  /** Set by code, never by the model: a weekday Short kept under 30 seconds, so it skips the "explain it at home" line. */
+  brief: z.boolean().optional(),
 });
 export type ExplainerPlan = z.infer<typeof ExplainerPlanSchema>;
+
+const SHARE_LINE = "Now you can explain it to someone at home!";
+const END_LINE = "Learn something new tomorrow!";
+/** Words a second at the channel's slowed pace (about 115 a minute; see make.mjs PACE). */
+const WORDS_PER_SECOND = 115 / 60;
+/** The pause between lines and the held end card, roughly. */
+const GAP_S = 0.3, END_HOLD_S = 1.5;
+
+const words = (text: string): number => text.split(/\s+/).filter(Boolean).length;
+
+/** About how long the Short runs, from its words: used to keep weekday explainers under 30 seconds. */
+export function spokenSeconds(plan: ExplainerPlan): number {
+  const said = [plan.hook, ...plan.steps.map((s) => s.say), plan.wow.say, `So... ${plan.recap}`, ...(plan.brief ? [] : [SHARE_LINE]), END_LINE];
+  return said.reduce((n, line) => n + words(line), 0) / WORDS_PER_SECOND + said.length * GAP_S + END_HOLD_S;
+}
 
 export function buildExplainer(plan: ExplainerPlan, slug: string): ShortScript {
   const total = plan.steps.length;
@@ -71,8 +88,8 @@ export function buildExplainer(plan: ExplainerPlan, slug: string): ShortScript {
       })),
       { say: plan.wow.say, frames: beats(plan.wow, { scene: "wow" }) },
       { say: `So... ${plan.recap}`, frames: [{ scene: "recap", question: plan.question, answer: plan.recap }] },
-      { say: "Now you can explain it to someone at home!", frames: [{ scene: "share", emoji: plan.emoji }] },
-      { say: "Learn something new tomorrow!", frames: [{ scene: "end" }], hold: 1.5 },
+      ...(plan.brief ? [] : [{ say: SHARE_LINE, frames: [{ scene: "share", emoji: plan.emoji }] }]),
+      { say: END_LINE, frames: [{ scene: "end" }], hold: END_HOLD_S },
     ],
   };
 }

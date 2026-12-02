@@ -39,20 +39,22 @@ describe("which week to fill", () => {
 });
 
 describe("the weekly slots", () => {
-  it("is Shorts Monday, Tuesday, Thursday, Friday and the long video Wednesday, at 15:30 SAST", () => {
+  it("leans on what children rewatch: three counting or phonics Shorts, one explainer, the long video Wednesday, two clips at the weekend", () => {
     expect(slotsFor("2026-11-09").map((s) => [s.date, s.kind, s.publishAt])).toEqual([
-      ["2026-11-09", "explainer", "2026-11-09T13:30:00.000Z"],
+      ["2026-11-09", "phonics", "2026-11-09T13:30:00.000Z"],
       ["2026-11-10", "groups", "2026-11-10T13:30:00.000Z"],
       ["2026-11-11", "long", "2026-11-11T13:30:00.000Z"],
-      ["2026-11-12", "phonics", "2026-11-12T13:30:00.000Z"],
-      ["2026-11-13", "explainer", "2026-11-13T13:30:00.000Z"],
+      ["2026-11-12", "explainer", "2026-11-12T13:30:00.000Z"],
+      ["2026-11-13", "groups", "2026-11-13T13:30:00.000Z"],
+      ["2026-11-14", "clip", "2026-11-14T07:00:00.000Z"],
+      ["2026-11-15", "clip", "2026-11-15T07:00:00.000Z"],
     ]);
   });
 
   it("leaves out days already planned and days too close to schedule", () => {
     const week: WeekPlan = { about: "", items: [{ slug: "d2026-11-10-apple-3x4", publishAt: "2026-11-10T13:30:00.000Z", plan: GROUPS }] };
     const left = missingSlots("2026-11-09", week, new Date("2026-11-09T13:20:00Z"));
-    expect(left.map((s) => s.date)).toEqual(["2026-11-11", "2026-11-12", "2026-11-13"]);
+    expect(left.map((s) => s.date)).toEqual(["2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15"]);
   });
 });
 
@@ -81,6 +83,11 @@ describe("what has been done before", () => {
     expect(ideaFor("phonics", history, "Space")).toContain('letter "c"');
     expect(ideaFor("groups", history, "Space")).toContain("3x4");
   });
+
+  it("asks for something new to count, not the things counted lately", () => {
+    expect(history.counted).toEqual(["apple"]);
+    expect(ideaFor("groups", history, "Space")).toMatch(/not: apple/);
+  });
 });
 
 describe("the long video", () => {
@@ -100,22 +107,114 @@ describe("planning a week", () => {
   const SLOTS = slotsFor("2026-11-09");
   const answer = (idea: string) => (idea.startsWith("Phonics") ? PHONICS : idea.startsWith("Maths") ? GROUPS : EXPLAINER);
 
+  const at = (date: string) => SLOTS.filter((s) => s.date === date);
+  const EXPLAINER_DAY = "2026-11-12";
+  const WORDY = { ...EXPLAINER, steps: [1, 2, 3, 4].map((k) => ({ ...step(k), say: "This line goes on and on with many many words so a child would lose interest fast." })) };
+
   it("plans every slot, four questions for the long video, each with its own slug", async () => {
     const { items, failed } = await planWeek(SLOTS, historyFrom([]), {
       plan: async (idea) => answer(idea), check: async () => [],
     });
     expect(failed).toEqual([]);
-    expect(items.map((i) => i.plan.kind)).toEqual(["explainer", "groups", "long", "phonics", "explainer"]);
+    expect(items.map((i) => i.plan.kind)).toEqual(["phonics", "groups", "long", "explainer", "groups", "explainer", "explainer"]);
     const long = items[2]!.plan;
     expect(long.kind === "long" && long.questions.length).toBe(4);
     expect(items[2]!.slug).toBe("d2026-11-11-big-questions");
     expect(items[1]!.slug).toBe("d2026-11-10-apple-3x4");
+    expect(new Set(items.map((i) => i.slug)).size).toBe(items.length);
+  });
+
+  it("cuts the weekend Shorts from the long video, reusing its first two questions at no planning cost", async () => {
+    const asked: string[] = [];
+    const questions = [1, 2, 3, 4, 5].map((n) => ({ ...EXPLAINER, question: `Why do cats purr number ${n}?` }));
+    let n = 0;
+    const { items } = await planWeek(SLOTS, historyFrom([]), {
+      plan: async (idea) => { asked.push(idea); return idea.startsWith("A science") ? questions[n++]! : answer(idea); },
+      check: async () => [],
+    });
+    const long = items.find((i) => i.plan.kind === "long")!.plan;
+    if (long.kind !== "long") throw new Error("no long plan");
+    expect(items.slice(5).map((i) => i.plan)).toEqual([long.questions[0], long.questions[1]]);
+    expect(asked).toHaveLength(1 + 2 + 4 + 1); // phonics, two counting, four long questions, one explainer
+  });
+
+  it("cuts the weekend Shorts from a long video planned in an earlier run", async () => {
+    const long = composeLong([1, 2, 3, 4].map((n) => ({ ...EXPLAINER, question: `Old question ${n}?` })), "Space");
+    const { items, failed } = await planWeek(at("2026-11-14"), historyFrom([]), {
+      plan: async () => { throw new Error("should not plan"); }, check: async () => [],
+    }, [{ slug: "d2026-11-11-big-questions", publishAt: "2026-11-11T13:30:00.000Z", plan: long }]);
+    expect(failed).toEqual([]);
+    expect(items[0]!.plan).toEqual(long.questions[0]);
+    expect(items[0]!.slug).toBe("d2026-11-14-why-old-question");
+  });
+
+  it("reports a weekend clip with no long video to cut from", async () => {
+    const { items, failed } = await planWeek(at("2026-11-15"), historyFrom([]), { plan: async (idea) => answer(idea), check: async () => [] });
+    expect(items).toEqual([]);
+    expect(failed).toEqual([expect.objectContaining({ date: "2026-11-15", reason: expect.stringContaining("no long video") })]);
+  });
+
+  it("keeps the weekday explainer brief: asked for under 30 seconds, sent back once when longer, and marked brief", async () => {
+    const asks: string[] = [];
+    const { items, failed } = await planWeek(at(EXPLAINER_DAY), historyFrom([]), {
+      plan: async (idea, previous) => { asks.push(idea); return previous ? EXPLAINER : WORDY; }, check: async () => [],
+    });
+    expect(failed).toEqual([]);
+    expect(asks[0]).toMatch(/under 30 seconds/);
+    expect(asks[1]).toMatch(/30 seconds/);
+    expect(items[0]!.plan).toMatchObject({ kind: "explainer", brief: true });
+  });
+
+  it("gives a long explainer two tries to get under 30 seconds", async () => {
+    let calls = 0;
+    const { items, failed } = await planWeek(at(EXPLAINER_DAY), historyFrom([]), {
+      plan: async () => (++calls <= 2 ? WORDY : EXPLAINER), check: async () => [],
+    });
+    expect(failed).toEqual([]);
+    expect(items[0]!.plan).toMatchObject({ brief: true });
+    expect(calls).toBe(3);
+  });
+
+  it("keeps the long video when one question fails its fact check, by asking for another", async () => {
+    let n = 0;
+    const { items, failed } = await planWeek(at("2026-11-11"), historyFrom([]), {
+      plan: async (idea, previous) => (previous ? previous : { ...EXPLAINER, question: `Question number ${++n}?` }),
+      check: async (plan) => (plan.question === "Question number 2?" ? ["Not true."] : []),
+    });
+    expect(failed).toEqual([]);
+    const long = items[0]!.plan;
+    expect(long.kind === "long" && long.questions.map((q) => q.question)).toEqual(["Question number 1?", "Question number 3?", "Question number 4?", "Question number 5?"]);
+  });
+
+  it("drops a weekday explainer that is still too long", async () => {
+    const { items, failed } = await planWeek(at(EXPLAINER_DAY), historyFrom([]), { plan: async () => WORDY, check: async () => [] });
+    expect(items).toEqual([]);
+    expect(failed[0]!.reason).toMatch(/too long/);
+  });
+
+  it("swaps in a stronger title when the grader offers one, and keeps the title when it does not", async () => {
+    const graded: string[] = [];
+    const { items } = await planWeek(at("2026-11-09").concat(at("2026-11-10")), historyFrom([]), {
+      plan: async (idea) => answer(idea), check: async () => [],
+      grade: async (plan) => { graded.push(plan.title); return plan.kind === "groups" ? "Can You Count 12 Apples? 🍎 | Maths for Kids" : null; },
+    });
+    expect(graded).toHaveLength(2);
+    expect(items[0]!.plan.title).toBe(PHONICS.title);
+    expect(items[1]!.plan.title).toBe("Can You Count 12 Apples? 🍎 | Maths for Kids");
+  });
+
+  it("keeps the plan when the grader fails", async () => {
+    const { items, failed } = await planWeek(at("2026-11-10"), historyFrom([]), {
+      plan: async (idea) => answer(idea), check: async () => [], grade: async () => { throw new Error("grader down"); },
+    });
+    expect(failed).toEqual([]);
+    expect(items[0]!.plan.title).toBe(GROUPS.title);
   });
 
   it("sends a failed fact check back once, and accepts the correction", async () => {
     let checks = 0;
     const revised: string[] = [];
-    const { items, failed } = await planWeek(SLOTS.slice(0, 1), historyFrom([]), {
+    const { items, failed } = await planWeek(at(EXPLAINER_DAY), historyFrom([]), {
       plan: async (idea, previous) => { if (previous) revised.push(idea); return EXPLAINER; },
       check: async () => (++checks === 1 ? ["Cats do not purr only when happy."] : []),
     });
@@ -125,15 +224,15 @@ describe("planning a week", () => {
   });
 
   it("never schedules a video whose facts still fail, and carries on with the rest", async () => {
-    const { items, failed } = await planWeek(SLOTS.slice(0, 2), historyFrom([]), {
+    const { items, failed } = await planWeek(at("2026-11-10").concat(at(EXPLAINER_DAY)), historyFrom([]), {
       plan: async (idea) => answer(idea), check: async () => ["The sky is not green."],
     });
     expect(items.map((i) => i.plan.kind)).toEqual(["groups"]);
-    expect(failed).toEqual([expect.objectContaining({ date: "2026-11-09", reason: expect.stringContaining("The sky is not green.") })]);
+    expect(failed).toEqual([expect.objectContaining({ date: EXPLAINER_DAY, reason: expect.stringContaining("The sky is not green.") })]);
   });
 
   it("rejects a plan of the wrong kind rather than scheduling it", async () => {
-    const { items, failed } = await planWeek(SLOTS.slice(3, 4), historyFrom([]), {
+    const { items, failed } = await planWeek(at("2026-11-09"), historyFrom([]), {
       plan: async () => EXPLAINER, check: async () => [],
     });
     expect(items).toEqual([]);

@@ -6,7 +6,7 @@
  * scenes.mjs, so Zuri moves the same way (lib/motion.mjs).
  */
 import { C, SUBJECTS, doodles, page, zuri } from '../brand/build.mjs';
-import { EMOJI, card, disc, pictures, zuriAt } from './scenes.mjs';
+import { EMOJI, art, card, disc, pictures, zuriAt } from './scenes.mjs';
 
 const W = 1920, H = 1080;
 
@@ -22,7 +22,7 @@ const frame = (subject, inner) => {
 
 /** Words in a box: { left, top, width }, centred in it. */
 const text = (inner, { left, top, width, size = 96, color = C.white, align = 'center' }) => `
-  <div class="baloo" style="position:absolute;left:${left}px;top:${top}px;width:${width}px;text-align:${align};color:${color};
+  <div class="baloo cap" style="position:absolute;left:${left}px;top:${top}px;width:${width}px;text-align:${align};color:${color};
        font-weight:800;font-size:${size}px;line-height:1.04;text-shadow:0 7px 0 rgba(29,43,83,.3)">${inner}</div>`;
 
 const pill = (inner, left, top, width) => `
@@ -46,22 +46,22 @@ export const SCENES_WIDE = {
     ${zuriAt(70, 790, 300)}`),
 
   /** One question: its picture, its number, and the question. */
-  ask: ({ subject, question, emoji, number, of }) => frame(subject, `
-    ${disc(170, 210, 660, `<div style="${EMOJI}font-size:360px;line-height:1">${emoji}</div>`)}
+  ask: ({ subject, question, emoji, number, of, picture }) => frame(subject, `
+    ${disc(170, 210, 660, art(picture, '50%', `<div style="${EMOJI}font-size:360px;line-height:1">${emoji}</div>`))}
     ${number ? pill(`Question ${number} of ${of}`, RIGHT.left, 250, RIGHT.width) : ''}
     ${text(question, { ...RIGHT, top: 380, size: question.length > 30 ? 104 : 124 })}
     ${zuriAt(1560, 800, 290, true)}`),
 
-  explain: ({ subject, emoji, caption, step, of }) => frame(subject, `
+  explain: ({ subject, emoji, caption, step, of, picture }) => frame(subject, `
     <div style="position:absolute;top:58px;left:0;right:0;display:flex;justify-content:center;gap:20px">
       ${Array.from({ length: of }, (_, i) => `<div style="width:40px;height:40px;border-radius:50%;
         background:${i < step ? C.savanna : 'rgba(255,255,255,.35)'};box-shadow:0 5px 0 rgba(29,43,83,.2)"></div>`).join('')}</div>
-    ${card(130, 170, 780, 760, `<div style="${EMOJI}font-size:${[380, 380, 290, 210][pictures(emoji)] ?? 210}px;line-height:1;white-space:nowrap">${emoji}</div>`)}
+    ${card(130, 170, 780, 760, art(picture, '56px', `<div style="${EMOJI}font-size:${[380, 380, 290, 210][pictures(emoji)] ?? 210}px;line-height:1;white-space:nowrap">${emoji}</div>`))}
     ${text(caption, { ...RIGHT, top: 360, size: caption.length > 18 ? 110 : 130 })}
     ${zuriAt(1560, 800, 290, true)}`),
 
-  wow: ({ subject, emoji, caption }) => frame(subject, `
-    ${disc(200, 220, 640, `<div style="${EMOJI}font-size:${[340, 340, 220][pictures(emoji)] ?? 160}px;line-height:1;white-space:nowrap">${emoji}</div>`)}
+  wow: ({ subject, emoji, caption, picture }) => frame(subject, `
+    ${disc(200, 220, 640, art(picture, '50%', `<div style="${EMOJI}font-size:${[340, 340, 220][pictures(emoji)] ?? 160}px;line-height:1;white-space:nowrap">${emoji}</div>`))}
     ${text('Wow!', { ...RIGHT, top: 180, size: 200, color: C.savanna })}
     ${text(caption, { ...RIGHT, top: 450, size: caption.length > 18 ? 104 : 120 })}
     ${zuriAt(1560, 800, 290, true)}`),

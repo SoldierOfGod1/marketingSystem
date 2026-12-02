@@ -53,6 +53,11 @@ export interface ShortScript {
   format?: "wide";
   /** Added to Zuri's voice style for this Short only. */
   voiceStyle?: string;
+  /** A translation: the slug whose pictures it shares. */
+  basedOn?: string;
+  language?: string;
+  /** English words drawn on screen, and what replaces them. */
+  words?: Record<string, string>;
   segments: Segment[];
 }
 
@@ -93,8 +98,8 @@ function buildGroups(input: GroupsPlan, slug: string): ShortScript {
   const isHen = plan.container === "hen";
 
   const hook = isHen
-    ? `Hello, friends! ${name} has ${numberWord(g)} chickens ${place}.`
-    : `Hello, friends! ${name} has ${numberWord(g)} ${boxes} ${place}, with ${numberWord(p)} ${items} on each.`;
+    ? `Can you count faster than Zuri? ${name} has ${numberWord(g)} chickens ${place}.`
+    : `Can you count faster than Zuri? ${name} has ${numberWord(g)} ${boxes} ${place}, with ${numberWord(p)} ${items} on each.`;
   const each = isHen
     ? "Each chicken has two legs. How many legs altogether?"
     : `Each one has ${numberWord(p)} ${items}. How many ${items} altogether?`;

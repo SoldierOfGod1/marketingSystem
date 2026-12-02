@@ -24,12 +24,14 @@
       "priority": 1
     },
     "tiktok": {
-      "handle": null,
+      "handle": "@curiositychronicles_1",
+      "url": "https://www.tiktok.com/@curiositychronicles_1",
       "status": "active",
       "priority": 2
     },
     "instagram": {
-      "handle": null,
+      "handle": "curiositychronicles_1",
+      "url": "https://www.instagram.com/curiositychronicles_1",
       "status": "active",
       "priority": 3
     }
@@ -63,8 +65,7 @@
     }
   ],
   "knownGaps": [
-    "YouTube connected to the wrong channel - reconnect choosing Curiosity Chronicles",
-    "TikTok and Instagram handles not recorded yet"
+    "YouTube connected to the wrong channel - reconnect choosing Curiosity Chronicles"
   ],
   "expansions": [],
   "envPrefix": "CURIOSITY_CHRONICLES",

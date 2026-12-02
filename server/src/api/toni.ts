@@ -11,14 +11,17 @@
  * browser, so every number in it is one this server computed.
  */
 import { existsSync } from "node:fs";
+import path from "node:path";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { createLogger } from "../logger.js";
 import { VendorError } from "../providers/base.js";
 import { youtubeSnapshot } from "../core/youtubeLive.js";
 import { buildShort, LessonPlanSchema, type LessonPlan } from "../core/toni/lesson.js";
+import { collectPerformance, latestPerformance } from "../core/toni/performance.js";
 import { planLesson, PlanError } from "../core/toni/plan.js";
 import { buildStatus, postShort, saveScript, startBuild, StudioError, videoFile, VIDEO_DIR } from "../core/toni/studio.js";
+import { readRunStatus } from "../core/toni/runStatus.js";
 import { nextSlot } from "../core/toni/slot.js";
 import { baseSlug } from "../core/toni/slug.js";
 import { getBusinessId } from "./middleware/business.js";
@@ -87,6 +90,23 @@ export function createToniRouter(): express.Router {
     const status = buildStatus(param(req, "slug"));
     if (!status) { res.status(404).json({ ok: false, error: "no such build" }); return; }
     res.json({ ok: true, ...status });
+  }));
+
+  /** How the last weekly run went (see runStatus.ts), or null before the first one. */
+  router.get("/status", handle(async (_req, res) => {
+    res.json({ ok: true, status: readRunStatus(path.join(VIDEO_DIR, "plans")) });
+  }));
+
+  /** The last saved report; the weekly run refreshes it before Toni plans. */
+  router.get("/performance", handle(async (_req, res) => {
+    res.json({ ok: true, report: latestPerformance() });
+  }));
+
+  /** Reads YouTube now. Costs a few API units, so the dashboard asks only on a click. */
+  router.post("/performance", handle(async (req, res) => {
+    const report = await collectPerformance(getBusinessId(req));
+    if (!report) { res.status(409).json({ ok: false, error: "YouTube is not connected for Curiosity Chronicles" }); return; }
+    res.json({ ok: true, report });
   }));
 
   router.get("/video/:slug", handle(async (req, res) => {

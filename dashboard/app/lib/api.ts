@@ -155,6 +155,25 @@ export type LessonPlan =
     recap: string; title: string; description: string; tags: string[];
   };
 export interface ToniScript { title: string; segments: Array<{ say: string }> }
+export interface VideoResult {
+  videoId: string; slug: string; kind: string; language: string; title: string; publishedAt: string;
+  views: number; averageViewPercentage: number; averageViewSeconds: number; subscribersGained: number;
+}
+export interface ResultGroup { name: string; videos: number; averageViewPercentage: number; views: number }
+/** server/src/core/toni/runStatus.ts */
+export interface ToniRunStatus {
+  at: string;
+  ok: boolean;
+  week?: string;
+  planned: number;
+  of: number;
+  reconnect: boolean;
+  problems: string[];
+}
+
+export interface PerformanceReport {
+  at: string; videos: VideoResult[]; judged: number; byKind: ResultGroup[]; byLanguage: ResultGroup[]; subscribers: number;
+}
 export interface ToniBuild {
   slug: string; state: "building" | "done" | "failed"; log: string[]; error?: string;
   video: boolean; posted: { videoId: string; url: string } | null;
@@ -281,6 +300,12 @@ export const api = {
     post: (slug: string, when: "now" | "slot") =>
       send<{ videoId: string; url: string; publishAt?: string }>(`/api/toni/post/${encodeURIComponent(slug)}`, { privacy: "public", when }),
     videoUrl: (slug: string) => `/api/toni/video/${encodeURIComponent(slug)}`,
+    /** The last weekly report, or null before the first one. */
+    performance: () => get<{ report: PerformanceReport | null }>("/api/toni/performance", "curiosity-chronicles"),
+    /** How the last weekly run went, or null before the first one. */
+    runStatus: () => get<{ status: ToniRunStatus | null }>("/api/toni/status", "curiosity-chronicles"),
+    /** Reads YouTube now instead of waiting for Saturday. */
+    refreshPerformance: () => send<{ report: PerformanceReport }>("/api/toni/performance", {}),
   },
 
   /** The connected channel, read live. Throws with Google's reason on a refusal. */

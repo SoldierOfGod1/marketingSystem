@@ -17,9 +17,12 @@ import { businesses } from "../data/repos/businesses.js";
 import { LessonPlanSchema } from "../core/toni/lesson.js";
 import { buildLong, LongPlanSchema } from "../core/toni/longform.js";
 import { buildShort } from "../core/toni/lesson.js";
+import { collectPerformance, latestPerformance, lessonsFor } from "../core/toni/performance.js";
 import { factCheck, planLesson } from "../core/toni/plan.js";
+import { runStatus, writeRunStatus } from "../core/toni/runStatus.js";
+import { gradeTitle } from "../core/toni/titles.js";
 import { buildStatus, postShort, saveScript, startBuild, VIDEO_DIR } from "../core/toni/studio.js";
-import { historyFrom, missingSlots, planWeek, targetMonday, weekFor, type WeekItem, type WeekPlan } from "../core/toni/week.js";
+import { historyFrom, missingSlots, planWeek, slotsFor, targetMonday, weekFor, type WeekItem, type WeekPlan } from "../core/toni/week.js";
 
 const BUSINESS = "curiosity-chronicles";
 const PLANS = path.join(VIDEO_DIR, "plans");
@@ -64,6 +67,30 @@ async function produce(businessId: string, item: WeekItem): Promise<void> {
   say(`${slug}: scheduled for ${publishAt} ${result.url}`);
 }
 
+/** What went wrong this run, for status.json: the dashboard and the Windows task read it. */
+const problems: string[] = [];
+const progress = { week: undefined as string | undefined, planned: 0, of: 0 };
+
+/**
+ * The channel's numbers, read fresh before planning. A YouTube hiccup costs
+ * Toni the note, never the week: the last saved report stands in. It is
+ * still a problem worth telling the owner about, because the same refusal
+ * stops every upload.
+ */
+async function lessons(now: Date): Promise<string> {
+  let report = latestPerformance();
+  try {
+    const business = await businesses.getBySlug(BUSINESS);
+    if (business) report = (await collectPerformance(business.id, now)) ?? report;
+    say(`performance: ${report ? `${report.judged} of ${report.videos.length} videos judged` : "no YouTube connection"}`);
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    say(`performance not read: ${reason}`);
+    problems.push(`YouTube: ${reason}`);
+  }
+  return lessonsFor(report, now);
+}
+
 async function main(): Promise<void> {
   mkdirSync(PLANS, { recursive: true });
   const now = new Date();
@@ -74,33 +101,51 @@ async function main(): Promise<void> {
 
   const existing = existsSync(weekPath(monday)) ? readWeek(weekPath(monday)) : null;
   const slots = missingSlots(monday, existing, now);
-  const history = historyFrom(allWeeks());
+  const history = { ...historyFrom(allWeeks()), lessons: slots.length ? await lessons(now) : "" };
   const { items, failed } = await planWeek(slots, history, {
     plan: planLesson,
     check: factCheck,
-  });
+    grade: gradeTitle,
+  }, existing?.items ?? []);
   failed.forEach((f) => say(`PLAN FAILED ${f.date}: ${f.reason}`));
+  problems.push(...failed.map((f) => `${f.date}: ${f.reason}`));
   const week = weekFor(monday, existing, items);
   writeFileSync(weekPath(monday), JSON.stringify(week, null, 1));
-  say(`week of ${monday}: ${week.items.length} of 5 planned`);
+  Object.assign(progress, { week: monday, planned: week.items.length, of: slotsFor(monday).length });
+  say(`week of ${monday}: ${week.items.length} of ${progress.of} planned`);
   if (process.argv.includes("--plan")) return;
 
   const business = await businesses.getBySlug(BUSINESS);
   if (!business) throw new Error(`no business "${BUSINESS}" in the database`);
-  const errors: string[] = failed.map((f) => `${f.date}: ${f.reason}`);
+  let failures = failed.length;
   for (const item of week.items) {
     try {
       await produce(business.id, item);
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
       say(`FAILED ${item.slug}: ${reason}`);
-      errors.push(`${item.slug}: ${reason}`);
+      problems.push(`${item.slug}: ${reason}`);
+      failures++;
     }
   }
-  if (errors.length) throw new Error(`${errors.length} problem(s) this run; run again to retry`);
+  if (failures) throw new Error(`${failures} problem(s) this run; run again to retry`);
 }
 
-main().then(() => process.exit(0), (err: unknown) => {
-  process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+/** status.json is written however the run ends, so a silent failure cannot hide in the log again. */
+function leaveStatus(): void {
+  try {
+    const status = runStatus({ ...progress, problems });
+    writeRunStatus(PLANS, status);
+    say(`status: ${status.ok ? "ok" : `${status.problems.length} problem(s)${status.reconnect ? ", YouTube needs reconnecting" : ""}`}`);
+  } catch (err) {
+    say(`status not written: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+main().then(() => { leaveStatus(); process.exit(0); }, (err: unknown) => {
+  const message = err instanceof Error ? err.message : String(err);
+  if (!problems.length) problems.push(message);
+  leaveStatus();
+  process.stderr.write(`${message}\n`);
   process.exit(1);
 });

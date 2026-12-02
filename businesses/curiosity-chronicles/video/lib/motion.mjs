@@ -1,16 +1,20 @@
 /**
  * Zuri, moving. Each still is drawn with only her branch; she is drawn once
- * as a cut-out (eye open, and eye closed for blinks), and ffmpeg places her
- * over the video frame by frame:
+ * as cut-outs (eye open, eye closed for blinks, mouth open for speech), and
+ * ffmpeg places her over the video frame by frame:
  *
  *   - a hop off the branch whenever the picture changes,
  *   - bouncing on the spot in the happy scenes (answer, your turn, review),
- *   - a slow sway, and a blink every few seconds.
+ *   - a slow sway, and a blink every few seconds,
+ *   - her mouth flapping while the voice is speaking (lib/speech.mjs says when).
+ *
+ * New captions pop in under her first (lib/captions.mjs).
  *
  * Moving one cut-out in ffmpeg costs seconds; drawing every 4K frame in
  * Chrome would cost the better part of an hour.
  */
 import { page, zuri } from '../../brand/build.mjs';
+import { captionChain } from './captions.mjs';
 
 /** Zuri's cut-out, in CSS px: drawn 440 wide with room around her to tilt. */
 const DRAWN = 440, PAD = 70;
@@ -21,11 +25,12 @@ const BOUNCY = new Set(['answer', 'challenge', 'find', 'review', 'letter', 'wow'
 const HOP = 0.5;      // seconds in the air for the hop on arrival
 const BOUNCE = 0.62;  // seconds per bounce in the happy scenes
 const BLINK_EVERY = 3.3, BLINK = 0.13;
+const FLAP = 0.24;    // seconds per open-shut mouth cycle while speaking
 
 /** The cut-out page and the crop to take of it. */
-export function spritePage(blink) {
+export function spritePage(look = {}) {
   return {
-    html: page(SPRITE_W, SPRITE_H, `<div style="position:absolute;left:${PAD}px;top:${PAD}px;width:${DRAWN}px">${zuri({ branch: false, blink })}</div>`),
+    html: page(SPRITE_W, SPRITE_H, `<div style="position:absolute;left:${PAD}px;top:${PAD}px;width:${DRAWN}px">${zuri({ branch: false, ...look })}</div>`),
     clip: { x: 0, y: 0, width: SPRITE_W, height: SPRITE_H },
   };
 }
@@ -39,19 +44,26 @@ export function zuriSlot(html) {
 const even = (n) => 2 * Math.round(n / 2);
 
 /**
- * The filter graph: input 0 is the stills, 2 and 3 the open- and closed-eye
- * cut-outs. Returns the graph text; its output is [vout].
+ * The filter graph: input 0 is the stills; 2, 3 and 4 the open-eye,
+ * closed-eye and open-mouth cut-outs. `speech` holds the [start, end]
+ * seconds the voice is speaking, on the same clock as the timeline.
+ * Returns the graph text; its output is [vout].
  */
-export function motionGraph(timeline, { scale, fps, width, height }) {
+export function motionGraph(timeline, { scale, fps, width, height, speech = [] }) {
   const slots = timeline.filter((f) => f.zuri);
   const base = `[0:v]scale=${width * scale}:${height * scale}:flags=lanczos,fps=${fps}`;
-  if (!slots.length) return `${base},format=yuv420p[vout]`;
+  // Captions pop in over the stills (inputs 5…, lib/captions.mjs), under Zuri.
+  const words = captionChain(timeline, { first: 5, from: 'b0', scale });
+  if (!slots.length) return [`${base}[b0]`, ...words.chain, `[${words.last}]format=yuv420p[vout]`].join(';\n');
 
   const n = slots.length;
   const chain = [
-    `${base}[v0]`,
+    `${base}[b0]`,
+    ...words.chain,
+    `[${words.last}]null[v0]`,
     `[2:v]format=rgba,split=${n}${slots.map((_, i) => `[o${i}]`).join('')}`,
     `[3:v]format=rgba,split=${n}${slots.map((_, i) => `[c${i}]`).join('')}`,
+    `[4:v]format=rgba,split=${n}${slots.map((_, i) => `[m${i}]`).join('')}`,
   ];
   let last = 'v0';
   slots.forEach((f, i) => {
@@ -69,11 +81,18 @@ export function motionGraph(timeline, { scale, fps, width, height }) {
     const sway = `0.05*sin(2*PI*0.7*t+${i})`;
     const angle = `${sway}+${flip ? -0.14 : 0.14}*${air}`;
     const blink = `lt(mod(t+${(i * 0.9).toFixed(1)},${BLINK_EVERY}),${BLINK})`;
+    // The mouth is open on the fast half-beat of FLAP, but only while the
+    // voice is speaking inside this scene; a blink on top wins for its 0.13s.
+    const saying = speech
+      .filter(([a, b]) => b > f.start && a < f.start + f.duration)
+      .map(([a, b]) => `between(t,${a.toFixed(3)},${b.toFixed(3)})`);
+    const flap = saying.length ? `(${saying.join('+')})*lt(mod(t,${FLAP}),${FLAP / 2})` : '0';
     // Each cut-out is cut to its scene, so it is scaled and turned only while
-    // on screen; the blink is laid on the small cut-out, not on the 4K frame.
+    // on screen; mouth and blink are laid on the small cut-out, not on the 4K frame.
     const window = `trim=start=${S}:end=${E}`;
-    chain.push(`[o${i}]${window}[ot${i}]`, `[c${i}]${window}[ct${i}]`);
-    chain.push(`[ot${i}][ct${i}]overlay=enable='${blink}':eof_action=pass,` +
+    chain.push(`[o${i}]${window}[ot${i}]`, `[c${i}]${window}[ct${i}]`, `[m${i}]${window}[mt${i}]`);
+    chain.push(`[ot${i}][mt${i}]overlay=enable='${flap}':eof_action=pass[sp${i}]`);
+    chain.push(`[sp${i}][ct${i}]overlay=enable='${blink}':eof_action=pass,` +
       `scale=${sw}:${sh}${flip ? ',hflip' : ''},rotate=a='${angle}':c=none[z${i}]`);
     chain.push(`[${last}][z${i}]overlay=x=${x}:y='${y}-${lift}*${air}':eval=frame:eof_action=pass:repeatlast=0[v${i + 1}]`);
     last = `v${i + 1}`;

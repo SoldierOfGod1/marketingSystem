@@ -44,10 +44,10 @@ const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
  * Three stripes across the body carry the subject colours.
  *
  * The video draws the branch and Zuri apart so she can hop off it:
- * `figure: false` is the branch alone, `branch: false` is Zuri alone, and
- * `blink` closes her eye.
+ * `figure: false` is the branch alone, `branch: false` is Zuri alone,
+ * `blink` closes her eye, and `talk` opens her mouth mid-word.
  */
-export function zuri({ body = C.sunrise, outline = C.night, stripes = true, branch = true, figure = true, blink = false } = {}) {
+export function zuri({ body = C.sunrise, outline = C.night, stripes = true, branch = true, figure = true, blink = false, talk = false } = {}) {
   const BODY = 'M44 118 C42 82 78 58 120 60 C152 62 176 82 178 108 C180 130 164 142 142 142 L76 142 C56 142 45 134 44 118 Z';
   return `<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
   <defs><clipPath id="zb"><path d="${BODY}"/></clipPath></defs>
@@ -76,8 +76,11 @@ export function zuri({ body = C.sunrise, outline = C.night, stripes = true, bran
     : `<circle cx="150" cy="96" r="14" fill="${C.white}" stroke="${outline}" stroke-width="4"/>
   <circle cx="155" cy="91" r="7" fill="${outline}"/>
   <circle cx="158" cy="88" r="2.4" fill="${C.white}"/>`}
-  <!-- smile and cheek -->
-  <path d="M158 124 C166 128 172 124 175 118" fill="none" stroke="${outline}" stroke-width="5" stroke-linecap="round"/>
+  <!-- smile and cheek; talking opens the smile into a mouth with a tongue -->
+  ${talk ? `<path d="M156 117 C163 121 171 119 176 113 C178 124 171 134 161 133 C154 132 153 122 156 117 Z"
+        fill="${outline}"/>
+  <path d="M160 129 C164 131 169 129 172 125 C171 131 165 133 160 129 Z" fill="${C.english}"/>`
+    : `<path d="M158 124 C166 128 172 124 175 118" fill="none" stroke="${outline}" stroke-width="5" stroke-linecap="round"/>`}
   <circle cx="140" cy="122" r="5" fill="${C.english}" opacity=".55"/>` : ''}
 </svg>`;
 }
