@@ -66,11 +66,13 @@ const short = withDrawn(script, PICTURES, (file) => existsSync(join(HERE, 'pictu
 // Scenes are written in English; a translation swaps the words they draw.
 const localise = (html) => Object.entries(short.words ?? {}).reduce((page, [en, word]) => page.replaceAll(en, word), html);
 const ZURI = JSON.parse(readFileSync(join(HERE, 'zuri-voice.json'), 'utf8'));
-// A Short can add to Zuri's style: a phonics Short tells her "buh" is a sound.
-// Her style ends "…a little slow:", so the extra note goes before the colon.
-const VOICE = short.voiceStyle
-  ? { ...ZURI, style: `${ZURI.style.replace(/:\s*$/, '.')}${short.voiceStyle} Read this aloud:` }
-  : ZURI;
+// From December 2026 the voice model read any style text aloud before the line
+// ("Cheerful, playful and bubbly…" opened every Short), so it gets the words alone;
+// her character lives in the designed voice. ZURI_STYLE=1 puts the style back, to test.
+const VOICE = process.env.ZURI_STYLE !== '1' ? { ...ZURI, style: '' }
+  : short.voiceStyle
+    ? { ...ZURI, style: `${ZURI.style.replace(/:\s*$/, '.')}${short.voiceStyle} Read this aloud:` }
+    : ZURI;
 const WIDE = short.format === 'wide';
 const [W, H] = WIDE ? [1920, 1080] : [1080, 1920];
 const LAYOUTS = WIDE ? SCENES_WIDE : SCENES;

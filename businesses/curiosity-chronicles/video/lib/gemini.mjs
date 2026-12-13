@@ -77,21 +77,41 @@ function toPcm(buf, mime) {
   throw new Error('voice audio has no data chunk');
 }
 
+/**
+ * The longest a reading of `text` can honestly take. In December the voice
+ * model began returning ~20 s for a four-word line (it seems to read the style
+ * aloud too); a check here stops that audio reaching a video.
+ */
+export function longestReading(text) {
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return 3 + words;
+}
+
+function checkedLength(text, pcm, rate) {
+  const seconds = pcm.length / 2 / rate;
+  const limit = longestReading(text);
+  if (seconds > limit) {
+    throw new Error(`the voice came back ${seconds.toFixed(1)}s for ${limit - 3} words (at most ${limit}s): it read more than the line ("${text.slice(0, 40)}…")`);
+  }
+  return seconds;
+}
+
 /** One spoken line in Zuri's voice: { pcm, rate, seconds }. */
 export async function speak(text, { voice, style }) {
   const key = JSON.stringify([TTS_MODEL, voice, style, text]);
   const audio = await cached('voice', key, 'wav', async () => {
     const json = await generate(TTS_MODEL, {
-      contents: [{ parts: [{ text: `${style}\n${text}` }] }],
+      contents: [{ parts: [{ text: style ? `${style}\n${text}` : text }] }],
       generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice } } },
     });
     const part = firstInline(json);
     if (!part) throw new Error(`no audio returned for: ${text}`);
     const { pcm, rate } = toPcm(Buffer.from(part.data, 'base64'), part.mimeType);
+    checkedLength(text, pcm, rate); // before caching, so a bad reading is not kept
     return wav(pcm, rate);
   });
   const { pcm, rate } = toPcm(audio);
-  return { pcm, rate, seconds: pcm.length / 2 / rate };
+  return { pcm, rate, seconds: checkedLength(text, pcm, rate) };
 }
 
 /**

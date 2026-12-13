@@ -84,6 +84,9 @@ if ($LASTEXITCODE -ne 0) { Fail 'the database would not start' }
 Start-Sleep -Seconds 5
 
 Set-Location $Server
+# Google's token server takes over a second to answer a connect from this network;
+# Node gives up on each address after 250 ms, so every upload failed with "fetch failed".
+$env:NODE_OPTIONS = '--network-family-autoselection-attempt-timeout=2000'
 Say 'running'
 $run = if ($Languages) { "src/cli/toniLanguage.ts $LanguageWeek" } else { 'src/cli/toniWeek.ts' }
 & cmd /c "npx tsx --env-file=../.env $run >> `"$log`" 2>&1"
