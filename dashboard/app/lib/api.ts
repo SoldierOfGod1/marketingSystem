@@ -202,6 +202,36 @@ async function send<T>(path: string, body: unknown): Promise<T> {
   return json as T;
 }
 
+/** server/src/data/repos/agentRuns.ts */
+export type KairoRunStatus = "running" | "succeeded" | "failed" | "cancelled";
+export interface KairoRun {
+  id: string; businessSlug: string; agent: string; goal: string;
+  trigger: "owner" | "schedule"; status: KairoRunStatus; model: string;
+  summary: string | null; error: string | null;
+  inputTokens: number; outputTokens: number; costUsd: number;
+  approvalIds: string[]; createdAt: string; finishedAt: string | null;
+}
+export interface KairoStep {
+  seq: number; kind: "tool_call" | "tool_result" | "text" | "error";
+  name: string | null; input: unknown; output: unknown; at: string;
+}
+export interface KairoStatus {
+  name: string; enabled: boolean; configured: boolean; model: string;
+  scheduleHours: number; maxRunUsd: number; maxDayUsd: number;
+}
+
+/** POST for Kairo, scoped to one business; the server's message on a failure. */
+async function sendFor<T>(path: string, slug: string, body: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-business-slug": slug },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({})) as { error?: unknown };
+  if (!res.ok) throw new Error(typeof json.error === "string" ? json.error : `${path} → ${res.status}`);
+  return json as T;
+}
+
 export const api = {
   status: () => get<SystemStatus>("/api/status"),
   analytics: () => get<Analytics>("/api/analytics"),
@@ -306,6 +336,17 @@ export const api = {
     runStatus: () => get<{ status: ToniRunStatus | null }>("/api/toni/status", "curiosity-chronicles"),
     /** Reads YouTube now instead of waiting for Saturday. */
     refreshPerformance: () => send<{ report: PerformanceReport }>("/api/toni/performance", {}),
+  },
+
+  kairo: {
+    status: () => get<{ kairo: KairoStatus }>("/api/kairo/status"),
+    runsAll: (limit = 20) => get<{ runs: KairoRun[] }>(`/api/kairo/runs/all?limit=${limit}`),
+    runs: (slug: string, limit = 20) => get<{ runs: KairoRun[] }>(`/api/kairo/runs?limit=${limit}`, slug),
+    run: (slug: string, id: string) =>
+      get<{ run: KairoRun; steps: KairoStep[] }>(`/api/kairo/runs/${encodeURIComponent(id)}`, slug),
+    start: (slug: string, goal: string) => sendFor<{ run: KairoRun }>("/api/kairo/runs", slug, { goal }),
+    cancel: (slug: string, id: string) =>
+      sendFor<{ run: KairoRun }>(`/api/kairo/runs/${encodeURIComponent(id)}/cancel`, slug, {}),
   },
 
   /** The connected channel, read live. Throws with Google's reason on a refusal. */

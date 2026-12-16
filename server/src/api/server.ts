@@ -22,6 +22,8 @@ import { generateOwnerReport } from "../data/reports.js";
 import { claudeConfigured, claudeStatus } from "../core/claude.js";
 import { youtubeSnapshot } from "../core/youtubeLive.js";
 import { createToniRouter } from "./toni.js";
+import { createKairoRouter } from "./kairo.js";
+import { kairoStatus } from "../core/kairo/kairo.js";
 import { VendorError } from "../providers/base.js";
 import {
   ActionSchema, ApprovalQuerySchema, CredentialSchema, DecisionSchema, GoogleConnectSchema,
@@ -176,6 +178,7 @@ export function createApp() {
       env: config.env,
       core: {
         claude: { configured: claudeConfigured(), ...claudeStatus() },
+        kairo: kairoStatus(),
         queue: { backend: queueBackend(), stats: queue.stats() },
         memory: { records: memory.size() },
         database: { backend: dbBackend() },
@@ -522,6 +525,7 @@ export function createApp() {
   }));
 
   app.use("/api/toni", createToniRouter());
+  app.use("/api/kairo", createKairoRouter());
 
   // Inbound webhooks
   app.use("/webhooks", createWebhookRouter());

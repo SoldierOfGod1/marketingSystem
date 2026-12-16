@@ -1,0 +1,69 @@
+{
+  "slug": "maison-aurelle",
+  "name": "Maison Aurelle",
+  "tagline": "The art of leaving an impression.",
+  "model": "dtc-ecommerce",
+  "timezone": "Africa/Johannesburg",
+  "currency": "ZAR",
+  "accent": "--p7",
+  "site": {
+    "url": "https://ateliernoir.co.za",
+    "platform": "nextjs-static-export",
+    "commerce": "custom",
+    "editable": "source",
+    "sourcePath": "../../../../ATELIER NOIR",
+    "stack": "Next.js App Router static export, Tailwind v4, HostKing (Apache) hosting",
+    "fonts": ["Cormorant Garamond", "Manrope"],
+    "themeColor": "#100d0c"
+  },
+  "contact": {
+    "owner": "Baptista Manuel",
+    "email": []
+  },
+  "catalogue": {
+    "source": "ATELIER NOIR/src/data/fragrances.ts",
+    "count": 43,
+    "collections": ["Feminine", "Masculine", "Unisex"],
+    "families": ["floral", "woody", "oriental", "fresh", "gourmand", "aromatic", "citrus", "aquatic"],
+    "concentration": "Eau de Parfum",
+    "purchasableSizesMl": [5, 30],
+    "comingSoonSizesMl": [50, 100],
+    "pricing": "Price on confirmation; no list prices published yet"
+  },
+  "social": {
+    "instagram": { "handle": null, "status": "not-created", "priority": 1 },
+    "tiktok": { "handle": null, "status": "not-created", "priority": 2 },
+    "facebook": { "handle": null, "status": "not-created", "priority": 3 }
+  },
+  "primaryMetrics": ["orders", "revenue", "aov", "reservations"],
+  "secondaryMetrics": [
+    "visitors",
+    "fragrance_finder_completions",
+    "discovery_set_orders",
+    "add_to_bag",
+    "enquiries",
+    "post_reach"
+  ],
+  "audiences": [
+    { "id": "cape-town-fragrance-lovers", "label": "Cape Town fragrance lovers, 25-45, who want a signature scent without designer prices", "priority": 1 },
+    { "id": "gift-buyers", "label": "Gift buyers: birthdays, anniversaries, Valentine's, Mother's and Father's Day, December", "priority": 2 },
+    { "id": "explorers", "label": "Scent explorers who want to try before committing (5 ml and discovery sets)", "priority": 3 }
+  ],
+  "rules": [
+    "Never name, imply or compare to the designer fragrance a scent is inspired by. inspiredByInternal is internal only; using it in an ad or post risks trademark and passing-off claims.",
+    "Never state a price, stock level or delivery promise: the site sells on 'price on confirmation' until payments are live.",
+    "Notes describe character, not a verified ingredient list; never call a scent hypoallergenic, natural or long-lasting for N hours."
+  ],
+  "knownGaps": [
+    "Brand name differs between the store (Maison Aurelle, in src/data/fragrances.ts and layout.tsx) and the project folder, README, deploy notes and domain (Atelier Noir, ateliernoir.co.za). Pick one before any ads run.",
+    "No payment gateway: cart, reservations and enquiries live in browser localStorage only (see DEPLOY.md)",
+    "No published prices; every size shows 'Price on confirmation' or 'Coming soon'",
+    "Only 2 scents have their own bottle photograph; the rest use house photography",
+    "Atelier desk passphrase still the default in src/components/AtelierDesk.tsx",
+    "No social accounts created; handles not reserved",
+    "Search Console and Bing Webmaster not yet set up for the domain"
+  ],
+  "expansions": ["revenue-ingest", "creative-gen", "whatsapp", "gift-season-campaigns"],
+  "notes": "Fine-fragrance storefront for Cape Town. Discovery sizes (5 ml) and the fragrance finder are the way in; gifting seasons are the volume.",
+  "envPrefix": "MAISON_AURELLE"
+}

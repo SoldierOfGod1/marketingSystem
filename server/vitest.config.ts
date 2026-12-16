@@ -25,6 +25,9 @@ export default defineConfig({
     env: {
       ...NO_LIVE_META,
       ...NO_LIVE_GOOGLE,
+      // Kairo off and keyless: no test may reach Grok. Suites inject a mock model.
+      XAI_API_KEY: "",
+      ORCHESTRATOR: "",
       DATABASE_URL: process.env.DATABASE_URL_TEST ?? "",
       // The security suite needs these present; assertSecurityConfig fails closed.
       API_KEY: process.env.API_KEY ?? "test-api-key-at-least-32-characters-long",

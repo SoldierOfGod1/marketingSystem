@@ -15,7 +15,7 @@ import {
   IconDatabase, IconCpu, IconX,
 } from "./icons";
 
-export type AppPage = "home" | "portfolio";
+export type AppPage = "home" | "portfolio" | "kairo";
 
 interface Entry {
   id: string;
@@ -28,6 +28,7 @@ interface Entry {
 const I = { width: 18, height: 18 };
 
 const GENERAL: Entry[] = [
+  { id: "kairo", label: "Kairo", icon: <IconOrbit {...I} />, route: "/kairo" },
   { id: "overview", label: "Overview", icon: <IconGrid {...I} /> },
   { id: "portfolio", label: "Approvals & portfolio", icon: <IconBriefcase {...I} />, route: "/portfolio" },
 ];

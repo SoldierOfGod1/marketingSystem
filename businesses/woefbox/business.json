@@ -1,0 +1,101 @@
+{
+  "slug": "woefbox",
+  "name": "Woefbox",
+  "tagline": "Good things for good dogs",
+  "model": "dtc-ecommerce",
+  "timezone": "Africa/Johannesburg",
+  "currency": "ZAR",
+  "accent": "--p6",
+  "site": {
+    "url": null,
+    "platform": "custom-php",
+    "commerce": "custom",
+    "editable": "source",
+    "sourcePath": "../../apps/woefbox-site",
+    "stack": "PHP + MySQL on shared cPanel",
+    "fonts": [
+      "Fraunces",
+      "Figtree"
+    ],
+    "themeColor": "#2A211C"
+  },
+  "contact": {
+    "owner": "Baptista Manuel",
+    "email": []
+  },
+  "catalogue": {
+    "categories": [
+      "Play & Enrichment",
+      "Groom & Care",
+      "Walk & Explore",
+      "Travel Together",
+      "Eat & Feed"
+    ],
+    "products": [
+      "lick mats",
+      "snuffle mats",
+      "puzzle feeders",
+      "chew and tug toys",
+      "brushes and deshedding tools",
+      "dog shampoo and paw balm",
+      "collars",
+      "leads",
+      "harnesses",
+      "poop-bag holders",
+      "travel water bottles",
+      "collapsible travel bowls",
+      "car seat covers",
+      "travel beds and mats",
+      "slow-feeder bowls",
+      "elevated and ceramic bowls",
+      "treat pouches"
+    ],
+    "priceRange": { "min": 129, "max": 1499, "currency": "ZAR" },
+    "collections": [
+      "Puppy Starter Kit",
+      "Boredom Buster Kit",
+      "Grooming Essentials Kit",
+      "Weekend Adventure Kit",
+      "Slow Feeding Kit"
+    ]
+  },
+  "social": {
+    "instagram": { "handle": null, "status": "not-created", "priority": 1 },
+    "tiktok": { "handle": null, "status": "not-created", "priority": 2 },
+    "facebook": { "handle": null, "status": "not-created", "priority": 3 }
+  },
+  "primaryMetrics": ["orders", "revenue", "aov", "repeat_rate"],
+  "secondaryMetrics": [
+    "visitors",
+    "add_to_cart",
+    "checkout_conversion",
+    "bundle_share_of_orders",
+    "newsletter_signups",
+    "post_reach"
+  ],
+  "audiences": [
+    { "id": "urban-dog-parents", "label": "Urban millennial dog parents, 25-40, Joburg / Cape Town / Durban", "priority": 1 },
+    { "id": "new-puppy", "label": "New puppy owners in their first 90 days", "priority": 2 },
+    { "id": "outdoor", "label": "Active outdoor dog owners — trails, beaches, weekends away", "priority": 3 },
+    { "id": "gifting", "label": "Gift buyers shopping for someone else's dog", "priority": 4 }
+  ],
+  "knownGaps": [
+    "Pre-launch: no live site and no domain yet — woefbox.co.za and woefbox.com both checked unregistered on 2026-11-08",
+    "Trademark not searched or filed at CIPC (classes 18, 21, 28, 31 to check)",
+    "No supplier list, stock or landed costs confirmed for any product",
+    "No product photography — every listing needs real photographs before launch",
+    "Payment gateway (PayFast / Yoco / Peach) and courier (The Courier Guy / Pargo) not chosen or contracted",
+    "No social accounts created; handles not reserved",
+    "No returns, shipping or privacy (POPIA) policy written",
+    "No contact email or phone set up"
+  ],
+  "expansions": [
+    "revenue-ingest",
+    "creative-gen",
+    "review-replies",
+    "whatsapp",
+    "subscription-refills"
+  ],
+  "notes": "Dog-first lifestyle brand, not a subscription box despite the name. Bundles (kits) are the AOV lever.",
+  "envPrefix": "WOEFBOX"
+}

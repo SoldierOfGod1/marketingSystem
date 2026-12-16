@@ -8,7 +8,7 @@
  * Every field here has a real counterpart in `businesses/{slug}/business.json`.
  */
 
-export type BusinessSlug = "expressbnb" | "novavida" | "dripfontein" | "curiosity-chronicles";
+export type BusinessSlug = "expressbnb" | "novavida" | "dripfontein" | "curiosity-chronicles" | "woefbox" | "maison-aurelle";
 export type Health = "ok" | "warn" | "down";
 export type SourceMode = "live" | "mock" | "missing";
 
@@ -192,6 +192,34 @@ export const BUSINESSES: readonly Business[] = [
     healthNote: "Posting again from 28 Oct 2026 — one kids' Short a day, made by Toni",
     youtubeChannelId: "UCmVuy4vbQ8cVGUsWaPe3KFQ",
   },
+  {
+    slug: "woefbox",
+    name: "Woefbox",
+    short: "Woefbox",
+    tagline: "Good things for good dogs.",
+    model: "DTC pet accessories",
+    url: "",
+    accent: "--p6",
+    currency: "ZAR",
+    primaryMetric: "orders",
+    primaryMetricLabel: "Orders",
+    health: "warn",
+    healthNote: "Pre-launch: research and store build in progress",
+  },
+  {
+    slug: "maison-aurelle",
+    name: "Maison Aurelle",
+    short: "Aurelle",
+    tagline: "The art of leaving an impression.",
+    model: "DTC fine fragrance",
+    url: "https://ateliernoir.co.za",
+    accent: "--p7",
+    currency: "ZAR",
+    primaryMetric: "orders",
+    primaryMetricLabel: "Orders",
+    health: "warn",
+    healthNote: "No payments yet: bag and reservations stay in the browser",
+  },
 ] as const;
 
 export const BUSINESS_BY_SLUG: Record<BusinessSlug, Business> = Object.fromEntries(
@@ -204,61 +232,61 @@ export const SOURCES: readonly SourceStatus[] = [
     id: "ga4",
     label: "Google Analytics 4",
     detail: "Visitors, sources, behaviour",
-    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock", "curiosity-chronicles": "missing" },
+    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock", "curiosity-chronicles": "missing", woefbox: "missing", "maison-aurelle": "missing" },
   },
   {
     id: "gsc",
     label: "Search Console",
     detail: "What people search to find you",
-    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock", "curiosity-chronicles": "missing" },
+    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock", "curiosity-chronicles": "missing", woefbox: "missing", "maison-aurelle": "missing" },
   },
   {
     id: "cloudflare",
     label: "Cloudflare Analytics",
     detail: "Ad-block-proof visitor count",
-    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock", "curiosity-chronicles": "missing" },
+    perBusiness: { expressbnb: "mock", novavida: "mock", dripfontein: "mock", "curiosity-chronicles": "missing", woefbox: "missing", "maison-aurelle": "missing" },
   },
   {
     id: "wordpress",
     label: "WordPress REST",
     detail: "Publish blog + SEO pages",
-    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing" },
+    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing", woefbox: "missing", "maison-aurelle": "missing" },
   },
   {
     id: "woo",
     label: "WooCommerce",
     detail: "Orders and revenue (read-only)",
-    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing" },
+    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing", woefbox: "missing", "maison-aurelle": "missing" },
   },
   {
     id: "meta",
     label: "Meta Graph",
     detail: "Instagram + Facebook — needs app review",
-    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing" },
+    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing", woefbox: "missing", "maison-aurelle": "missing" },
   },
   {
     id: "gbp",
     label: "Google Business Profile",
     detail: "Local SEO + review capture",
-    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing" },
+    perBusiness: { expressbnb: "mock", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing", woefbox: "missing", "maison-aurelle": "missing" },
   },
   {
     id: "tiktok",
     label: "TikTok Posting",
     detail: "Own approval track — drafts queue meanwhile",
-    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing" },
+    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "mock", "curiosity-chronicles": "missing", woefbox: "missing", "maison-aurelle": "missing" },
   },
   {
     id: "youtube",
     label: "YouTube Data API",
     detail: "Subscribers, views, uploads",
-    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "missing", "curiosity-chronicles": "missing" },
+    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "missing", "curiosity-chronicles": "missing", woefbox: "missing", "maison-aurelle": "missing" },
   },
   {
     id: "whatsapp",
     label: "WhatsApp Business",
     detail: "Lead capture into CRM",
-    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "missing", "curiosity-chronicles": "missing" },
+    perBusiness: { expressbnb: "missing", novavida: "missing", dripfontein: "missing", "curiosity-chronicles": "missing", woefbox: "missing", "maison-aurelle": "missing" },
     cost: "paid per conversation",
   },
 ] as const;

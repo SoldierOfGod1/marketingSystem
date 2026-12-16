@@ -15,8 +15,10 @@
     "migrate": "tsx --env-file=../.env -e \"import(\"./src/data/migrate.js\").then(m=>m.runMigrations()).then(f=>{console.error(\"applied:\",f);process.exit(0)}).catch(e=>{console.error(e.message);process.exit(1)})\""
   },
   "dependencies": {
+    "@ai-sdk/xai": "^5.0.62",
     "@anthropic-ai/claude-agent-sdk": "^0.3.228",
     "@anthropic-ai/sdk": "^0.116.0",
+    "ai": "^7.1.5",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",

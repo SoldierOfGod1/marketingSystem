@@ -79,6 +79,26 @@ export const config = {
   claudeBackend: ((env("CLAUDE_BACKEND") ?? (env("NODE_ENV") === "test" ? "off" : "agent")) === "agent"
     ? "agent"
     : "off") as "agent" | "off",
+  /**
+   * Kairo, the Grok orchestrator. Off unless ORCHESTRATOR=grok and an xAI key
+   * are both set, so removing either line restores the system exactly as it
+   * was. Kairo can only read and draft: everything it produces is a pending
+   * approval, and the budgets stop a runaway loop from running up a bill.
+   */
+  xaiApiKey: env("XAI_API_KEY"),
+  kairo: {
+    enabled: env("ORCHESTRATOR") === "grok",
+    model: env("KAIRO_MODEL") ?? "grok-4.7",
+    /** Model calls per run; each may make several tool calls. */
+    maxSteps: Number(env("KAIRO_MAX_STEPS") ?? 12),
+    maxRunUsd: Number(env("KAIRO_MAX_RUN_USD") ?? 0.5),
+    maxDayUsd: Number(env("KAIRO_MAX_DAY_USD") ?? 3),
+    /** Hours between scheduled briefs for each business; 0 turns them off. */
+    scheduleHours: Number(env("KAIRO_SCHEDULE_HOURS") ?? 24),
+    /** List prices for grok-4.7 (USD per million tokens); override for another model. */
+    inputUsdPerM: Number(env("KAIRO_INPUT_USD_PER_M") ?? 2),
+    outputUsdPerM: Number(env("KAIRO_OUTPUT_USD_PER_M") ?? 6),
+  },
   redisUrl: env("REDIS_URL"), // when set, BullMQ is used instead of the in-memory queue
   databaseUrl: env("DATABASE_URL"), // required — Postgres is the only backend
   orchestratorIntervalMs: Number(env("ORCHESTRATOR_INTERVAL_MS") ?? 15000),
